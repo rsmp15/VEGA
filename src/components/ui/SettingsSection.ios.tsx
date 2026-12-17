@@ -1,7 +1,7 @@
 import React, {ReactNode} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {useM3Colors} from '../../theme/M3PaletteContext';
-import AppText from './Text';
+import SettingsSectionHeading from './SettingsSectionHeading';
 
 interface SettingsSectionProps {
   title: string;
@@ -17,31 +17,13 @@ const SettingsSection = ({
   const colors = useM3Colors();
 
   return (
-    <View style={{marginBottom: 20}}>
+    <View style={{marginBottom: 24}}>
+      <SettingsSectionHeading title={title} action={headerAction} />
       <View
         style={{
-          marginBottom: 8,
-          paddingHorizontal: 14,
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-        }}>
-        <AppText
-          accessibilityRole="header"
-          role="titleMediumEmphasized"
-          style={{
-            color: colors.onSurface,
-            flexShrink: 1,
-          }}>
-          {title}
-        </AppText>
-        {headerAction}
-      </View>
-      <View
-        style={{
-          borderRadius: 16,
+          borderRadius: 14,
           overflow: 'hidden',
-          backgroundColor: colors.surfaceContainerLow,
+          backgroundColor: colors.surfaceContainer,
           borderWidth: StyleSheet.hairlineWidth,
           borderColor: colors.outlineVariant,
         }}>

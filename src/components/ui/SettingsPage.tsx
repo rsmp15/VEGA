@@ -5,7 +5,7 @@ import {SettingsSearchScrollView, useSettingsSearchTarget} from './SettingsSearc
 import SettingsSection from './SettingsSection';
 import {useSettingsTopBlur} from './SettingsTopBlur';
 import Surface from './Surface';
-import AppText from './Text';
+import SettingsSectionHeading from './SettingsSectionHeading';
 import {scheduleDeferredRender} from '../../lib/performance/idleWork';
 import {useFloatingTabBarInset} from '../navigation/FloatingTabBarInsetContext';
 import {useThemeBackdrop} from '../../theme/ThemeBackdropContext';
@@ -46,26 +46,26 @@ const SettingsPage = ({children, searchFallback}: {
           onScroll={handleTopBlurScroll}
           scrollEventThrottle={16}
           contentContainerStyle={{paddingBottom: 40 + floatingTabBarInset, paddingTop: 20 + topInset}}>
-          <View style={{paddingHorizontal: 20}}>{items}</View>
+          <View style={{paddingHorizontal: isTV ? 20 : 16}}>{items}</View>
         </SettingsSearchScrollView>
         {blurElement}
       </View>
     );
   }
   const rows = items.flatMap<React.ReactNode>(item => {
-    if (!React.isValidElement<{title: string; children: React.ReactNode}>(item) || item.type !== SettingsSection) return [item];
+    if (!React.isValidElement<{title: string; children: React.ReactNode; headerAction?: React.ReactNode}>(item) || item.type !== SettingsSection) return [item];
     const sectionRows = flattenSettingsChildren(item.props.children);
     return [
-      <AppText key={String(item.key) + ':title'} accessibilityRole="header" role="titleMediumEmphasized" className="mb-2 text-m3-on-surface">{item.props.title}</AppText>,
+      <SettingsSectionHeading key={String(item.key) + ':title'} title={item.props.title} action={item.props.headerAction} />,
       ...sectionRows.map((child, index) => (
-        <Surface key={String(item.key) + ':row:' + index} level="low"
+        <Surface key={String(item.key) + ':row:' + index} level="default"
           style={{
             overflow: 'hidden',
-            borderTopLeftRadius: index === 0 ? 16 : 0,
-            borderTopRightRadius: index === 0 ? 16 : 0,
-            borderBottomLeftRadius: index === sectionRows.length - 1 ? 16 : 0,
-            borderBottomRightRadius: index === sectionRows.length - 1 ? 16 : 0,
-            marginBottom: index === sectionRows.length - 1 ? 20 : 0,
+            borderTopLeftRadius: index === 0 ? 14 : 0,
+            borderTopRightRadius: index === 0 ? 14 : 0,
+            borderBottomLeftRadius: index === sectionRows.length - 1 ? 14 : 0,
+            borderBottomRightRadius: index === sectionRows.length - 1 ? 14 : 0,
+            marginBottom: index === sectionRows.length - 1 ? 24 : 0,
           }}>{child}</Surface>
       )),
     ];
@@ -88,7 +88,7 @@ const SettingsPage = ({children, searchFallback}: {
         showsVerticalScrollIndicator={false}
         onScroll={handleTopBlurScroll}
         scrollEventThrottle={16}
-        contentContainerStyle={{paddingHorizontal: 20, paddingBottom: 40 + floatingTabBarInset, paddingTop: 20 + topInset}}
+        contentContainerStyle={{paddingHorizontal: 16, paddingBottom: 40 + floatingTabBarInset, paddingTop: 20 + topInset}}
       />
       {blurElement}
     </View>

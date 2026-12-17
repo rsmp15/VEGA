@@ -184,6 +184,7 @@ import Button from '../../components/ui/Button';
 import SearchField, {type SearchFieldRef} from '../../components/ui/SearchField';
 import SettingsRow from '../../components/ui/SettingsRow';
 import SettingsSection from '../../components/ui/SettingsSection';
+import SettingsPageHeading from '../../components/ui/SettingsPageHeading';
 import {useSettingsTopBlur} from '../../components/ui/SettingsTopBlur';
 import AppText from '../../components/ui/Text';
 import {useM3Colors} from '../../theme/M3PaletteContext';
@@ -351,15 +352,11 @@ const Settings = ({navigation}: Props) => {
             paddingBottom: 24 + floatingTabBarInset,
             flexGrow: 1,
           }}>
-          <View className="p-5">
-            <AppText
-              accessibilityRole="header" role={isTV ? 'headlineLargeEmphasized' : 'headlineMediumEmphasized'} style={{flexShrink: 1}}
-              className="mb-4 text-m3-on-background">
-              Settings
-            </AppText>
+          <View className="px-4 py-5">
+            <SettingsPageHeading title="Settings" />
 
             {isTV ? (
-              <View style={{flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 20}}>
+              <View style={{flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 14}}>
                 <View style={{flex: 1}}>
                   <SearchField
                     ref={searchFieldRef}
@@ -393,7 +390,7 @@ const Settings = ({navigation}: Props) => {
                 )}
               </View>
             ) : (
-              <View style={{marginBottom: 20}}>
+              <View style={{marginBottom: 14}}>
                 <SearchField
                   ref={searchFieldRef}
                   value={searchQuery}
@@ -523,14 +520,6 @@ const Settings = ({navigation}: Props) => {
                   />
                 </SettingsSection>
 
-                <SettingsSection title="Network">
-                  {networkReady ? (
-                    <DnsPreference />
-                  ) : (
-                    <View style={{height: 520}} />
-                  )}
-                </SettingsSection>
-
                 <SettingsSection title="Updates">
                   <SettingsRow
                     title="Followed shows"
@@ -541,7 +530,7 @@ const Settings = ({navigation}: Props) => {
                   />
                 </SettingsSection>
 
-                <SettingsSection title="Options">
+                <SettingsSection title="Appearance & playback">
                   <SettingsRow
                     title="Appearance"
                     description="Theme mode, background, colors, and layout"
@@ -579,6 +568,14 @@ const Settings = ({navigation}: Props) => {
                     divider={false}
                     onPress={() => navigation.navigate('DataManagement')}
                   />
+                </SettingsSection>
+
+                <SettingsSection title="Network">
+                  {networkReady ? (
+                    <DnsPreference />
+                  ) : (
+                    <View style={{height: 520}} />
+                  )}
                 </SettingsSection>
 
                 <SettingsSection title="Vega">

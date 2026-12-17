@@ -1,7 +1,7 @@
 import React, {ReactNode} from 'react';
 import {View} from 'react-native';
 import Surface from './Surface';
-import AppText from './Text';
+import SettingsSectionHeading from './SettingsSectionHeading';
 import {isTV} from '../../lib/tv';
 
 interface SettingsSectionProps {
@@ -11,14 +11,9 @@ interface SettingsSectionProps {
 }
 
 const SettingsSection = ({title, children, headerAction}: SettingsSectionProps) => (
-  <View className="mb-5">
-    <View className="mb-2 flex-row items-center justify-between">
-      <AppText accessibilityRole="header" role="titleMediumEmphasized" className="shrink text-m3-on-surface">
-        {title}
-      </AppText>
-      {headerAction}
-    </View>
-    <Surface level="low" style={isTV ? undefined : {borderRadius: 16}} className={isTV ? undefined : 'overflow-hidden'}>
+  <View className="mb-6">
+    <SettingsSectionHeading title={title} action={headerAction} />
+    <Surface level="default" style={isTV ? undefined : {borderRadius: 14}} className={isTV ? undefined : 'overflow-hidden'}>
       {children}
     </Surface>
   </View>

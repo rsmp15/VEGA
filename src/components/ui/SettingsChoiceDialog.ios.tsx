@@ -4,6 +4,7 @@ import AppIcon from './AppIcon';
 import {useM3Colors} from '../../theme/M3PaletteContext';
 import MaterialDialogSurface from './MaterialDialogSurface';
 import AppText from './Text';
+import SettingsPressMotion from './SettingsPressMotion';
 
 type Props<T extends string> = {
   title: string;
@@ -44,35 +45,34 @@ export default function SettingsChoiceDialog<T extends string>({
               accessibilityState={{checked}}
               onPress={() => onSelect(choice.value)}
               style={({pressed}) => ({
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: 12,
-                paddingHorizontal: 14,
-                paddingVertical: 12,
                 backgroundColor: pressed
                   ? colors.surfaceContainerHighest
-                  : 'transparent',
+                  : checked ? colors.secondaryContainer : 'transparent',
               })}>
-              <View style={{flex: 1}}>
-                <AppText
-                  role="bodyLarge"
-                  style={{
-                    color: checked ? colors.primary : colors.onSurface,
-                    fontWeight: checked ? '600' : '400',
-                  }}>
-                  {choice.label}
-                </AppText>
-                {choice.description ? (
-                  <AppText
-                    role="bodySmall"
-                    style={{color: colors.onSurfaceVariant, marginTop: 2}}>
-                    {choice.description}
-                  </AppText>
-                ) : null}
-              </View>
-              {checked ? (
-                <AppIcon name="check" size={20} color={colors.primary} />
-              ) : null}
+              {({pressed}) => (
+                <SettingsPressMotion pressed={pressed} style={styles.option}>
+                  <View style={{flex: 1}}>
+                    <AppText
+                      role="bodyLarge"
+                      style={{
+                        color: checked ? colors.primary : colors.onSurface,
+                        fontWeight: checked ? '600' : '400',
+                      }}>
+                      {choice.label}
+                    </AppText>
+                    {choice.description ? (
+                      <AppText
+                        role="bodySmall"
+                        style={{color: colors.onSurfaceVariant, marginTop: 2}}>
+                        {choice.description}
+                      </AppText>
+                    ) : null}
+                  </View>
+                  {checked ? (
+                    <AppIcon name="check" size={20} color={colors.primary} accessible={false} />
+                  ) : null}
+                </SettingsPressMotion>
+              )}
             </Pressable>
             {index < choices.length - 1 ? (
               <View
@@ -119,3 +119,14 @@ export default function SettingsChoiceDialog<T extends string>({
     </MaterialDialogSurface>
   );
 }
+
+const styles = StyleSheet.create({
+  option: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    minHeight: 52,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+  },
+});

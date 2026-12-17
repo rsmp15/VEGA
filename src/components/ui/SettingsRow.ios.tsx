@@ -4,6 +4,7 @@ import React, {ReactNode} from 'react';
 import {Pressable, StyleSheet, View} from 'react-native';
 import {useM3Colors} from '../../theme/M3PaletteContext';
 import AppText from './Text';
+import SettingsPressMotion from './SettingsPressMotion';
 
 interface SettingsRowProps {
   title: string;
@@ -35,27 +36,25 @@ const SettingsRow = React.forwardRef<View, SettingsRowProps>(
         <View>
           <View
             style={{
-              minHeight: 50,
+              minHeight: 52,
               flexDirection: 'row',
               alignItems: 'center',
-              paddingHorizontal: 14,
+              paddingHorizontal: 16,
               paddingVertical: 12,
             }}>
             {icon ? (
               <View
                 style={{
-                  width: 30,
-                  height: 30,
-                  borderRadius: 10,
-                  marginRight: 12,
+                  width: 24,
+                  height: 24,
+                  marginEnd: 14,
                   alignItems: 'center',
                   justifyContent: 'center',
-                  backgroundColor: colors.secondaryContainer,
                 }}>
                 <AppIcon
                   name={icon}
-                  size={18}
-                  color={colors.onSecondaryContainer}
+                  size={21}
+                  color={colors.onSurfaceVariant}
                   pointerEvents="none"
                 />
               </View>
@@ -97,7 +96,7 @@ const SettingsRow = React.forwardRef<View, SettingsRowProps>(
             <View
               style={{
                 height: StyleSheet.hairlineWidth,
-                marginLeft: icon ? 56 : 14,
+                marginStart: icon ? 54 : 16,
                 backgroundColor: colors.outlineVariant,
               }}
             />
@@ -120,7 +119,7 @@ const SettingsRow = React.forwardRef<View, SettingsRowProps>(
             ? colors.surfaceContainerHighest
             : 'transparent',
         })}>
-        {content}
+        {({pressed}) => <SettingsPressMotion pressed={pressed}>{content}</SettingsPressMotion>}
       </Pressable>
     );
   },

@@ -6,6 +6,7 @@ import {useM3Colors} from '../../theme/M3PaletteContext';
 import {isTV} from '../../lib/tv';
 import {TVFocusable} from '../tv';
 import AppText from './Text';
+import SettingsPressMotion from './SettingsPressMotion';
 import {rippleColor} from './rippleColor';
 
 import useTVNavigationStore from '../../lib/zustand/tvNavigationStore';
@@ -45,7 +46,7 @@ const SettingsRowContent = ({
 }: SettingsRowContentProps) => (
   <SettingsSearchAnchor label={title}>
     <View
-      className="min-h-16 flex-row items-center px-4 py-3"
+      className="min-h-[52px] flex-row items-center px-4 py-3"
       style={{
         backgroundColor: isFocused
           ? colors.surfaceContainerHighest
@@ -56,12 +57,11 @@ const SettingsRowContent = ({
       }}>
       {icon ? (
         <View
-          className="mr-3 h-10 w-10 items-center justify-center rounded-xl"
-          style={{backgroundColor: colors.secondaryContainer}}>
+          className="mr-3 h-6 w-6 items-center justify-center">
           <AppIcon
             name={icon}
             size={21}
-            color={colors.onSecondaryContainer}
+            color={colors.onSurfaceVariant}
             pointerEvents="none"
           />
         </View>
@@ -210,16 +210,20 @@ const MobileSettingsRow = React.forwardRef<View, SettingsRowProps>(({
             ? colors.surfaceContainerHighest
             : 'transparent',
       })}>
-      <SettingsRowContent
-        title={title}
-        description={description}
-        icon={icon}
-        trailing={trailing}
-        divider={divider}
-        isFocused={false}
-        showChevron={true}
-        colors={colors}
-      />
+      {({pressed}) => (
+        <SettingsPressMotion pressed={pressed}>
+          <SettingsRowContent
+            title={title}
+            description={description}
+            icon={icon}
+            trailing={trailing}
+            divider={divider}
+            isFocused={false}
+            showChevron={true}
+            colors={colors}
+          />
+        </SettingsPressMotion>
+      )}
     </Pressable>
   );
 });

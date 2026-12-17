@@ -18,6 +18,7 @@ import Button from '../../components/ui/Button';
 import SearchField, {type SearchFieldRef} from '../../components/ui/SearchField';
 import SettingsRow from '../../components/ui/SettingsRow';
 import SettingsSection from '../../components/ui/SettingsSection';
+import SettingsPageHeading from '../../components/ui/SettingsPageHeading';
 import {useSettingsTopBlur} from '../../components/ui/SettingsTopBlur';
 import AppText from '../../components/ui/Text';
 import {useFloatingTabBarInset} from '../../components/navigation/FloatingTabBarInsetContext';
@@ -127,11 +128,7 @@ const Settings = ({navigation}: Props) => {
           flexGrow: 1,
         }}>
         <View style={{paddingHorizontal: 16, paddingTop: 4}}>
-          <AppText
-            accessibilityRole="header" role="headlineMediumEmphasized"
-            style={{flexShrink: 1, color: colors.onBackground, marginBottom: 14}}>
-            Settings
-          </AppText>
+          <SettingsPageHeading title="Settings" />
 
           <View style={{marginBottom: 14}}>
             <SearchField
@@ -342,11 +339,7 @@ const Settings = ({navigation}: Props) => {
                 </ScrollView>
               </View>
 
-              <SettingsSection title="Network">
-                <DnsPreference />
-              </SettingsSection>
-
-              <SettingsSection title="Options">
+              <SettingsSection title="Appearance & playback">
                 <SettingsRow
                   title="Followed shows"
                   description={followedShowsDescription}
@@ -402,6 +395,10 @@ const Settings = ({navigation}: Props) => {
                   divider={false}
                   onPress={() => navigation.navigate('Preferences')}
                 />
+              </SettingsSection>
+
+              <SettingsSection title="Network">
+                <DnsPreference />
               </SettingsSection>
 
               <SettingsSection title="Vega">
