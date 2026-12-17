@@ -1,9 +1,10 @@
+import {hideLocalStatusBar} from '../../lib/player/statusBar';
 import {iosFiles} from '../../platform/iosFiles';
 import {topControlPillStyle} from '../../lib/player/topControlPillStyle';
 import {playbackTimeline, liveTimeLabel, type LiveTimelineEvent} from '../../lib/player/liveTimeline';
 import {findSavedSubtitle, savedSubtitleLabel} from '../../lib/subtitles/savedSubtitles';
 import RemovableSubtitleRow from '../../components/RemovableSubtitleRow';
-import {getPlaybackQuality} from '../../lib/player/playbackQuality';
+import {formatPlaybackStats, getPlaybackQuality} from '../../lib/player/playbackQuality';
 import {getStreamDrm} from '../../lib/player/streamDrm';
 import {localContentId} from '../../lib/localContent/library';
 import useLocalContentStore from '../../lib/zustand/localContentStore';
@@ -375,7 +376,7 @@ function PlayerViewport({portrait, children}: {
 }
 
 const goFullScreen = () => {
-  SystemBars.setHidden(true);
+  SystemBars.setHidden({statusBar: hideLocalStatusBar(), navigationBar: true});
 };
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
@@ -1071,6 +1072,7 @@ const Player = ({route}: Props): React.JSX.Element => {
   const preferredMenuRowRef = useRef<View>(null);
   const [editingControls, setEditingControls] = useState(false);
   const [showMoreControls, setShowMoreControls] = useState(false);
+  const [showPlaybackStats] = useState(() => settingsStorage.showPlaybackStats());
   const [showPlaybackDetailsModal, setShowPlaybackDetailsModal] = useState(false);
   const nativeVideoViewRef = useRef<View>(null);
   const [hdrWidth, setHdrWidth] = useState(0);
@@ -1697,6 +1699,7 @@ const Player = ({route}: Props): React.JSX.Element => {
       settingsStorage.isAlwaysCastMode());
   const isCasting =
     !Platform.isTV && !selectedStream?.drm && (Boolean(remoteMediaClient) || isRemoteActive);
+  const statusBarHidden = !isRemoteActive && hideLocalStatusBar();
   const isRemoteActiveRef = useRef(isRemoteActive);
   isRemoteActiveRef.current = isRemoteActive;
 
@@ -1709,11 +1712,11 @@ const Player = ({route}: Props): React.JSX.Element => {
   useFocusEffect(useCallback(() => {
     navigation.setOptions({
       orientation: screenOrientation,
-      statusBarHidden: !isRemoteActive,
+      statusBarHidden,
       navigationBarHidden: !isRemoteActive,
       autoHideHomeIndicator: !isRemoteActive,
     });
-  }, [isRemoteActive, navigation, screenOrientation]));
+  }, [isRemoteActive, navigation, screenOrientation, statusBarHidden]));
 
   useFocusEffect(useCallback(() => {
     if (isTV || isRemoteActive || !autoRotate) return;
@@ -1959,6 +1962,10 @@ const Player = ({route}: Props): React.JSX.Element => {
       height: quality.height,
     };
   }, [loadedVideoSize, selectedStream?.quality, videoTracks]);
+
+  const playbackStats = showPlaybackStats && !isRemoteActive && !streamLoading
+    ? formatPlaybackStats(videoTracks, loadedVideoSize)
+    : undefined;
 
   // Memoized next episode handler
   const handleNextEpisode = useCallback(() => {
@@ -3772,7 +3779,7 @@ const Player = ({route}: Props): React.JSX.Element => {
       <SafeAreaView
         edges={{right: 'off', top: 'off', left: 'off', bottom: 'off'}}
         className="bg-black flex-1 justify-center items-center">
-        <SystemBars hidden={true} />
+        <SystemBars hidden={{statusBar: statusBarHidden, navigationBar: !isRemoteActive}} />
         {/* Same back arrow as the main player's top-left control */}
         <SafeAreaView
           style={{position: 'absolute', top: 0, left: 0, padding: 8}}>
@@ -3844,7 +3851,7 @@ const Player = ({route}: Props): React.JSX.Element => {
       <SafeAreaView
         edges={{right: 'off', top: 'off', left: 'off', bottom: 'off'}}
         className="bg-black flex-1 justify-center items-center">
-        <SystemBars hidden={true} />
+        <SystemBars hidden={{statusBar: statusBarHidden, navigationBar: !isRemoteActive}} />
         {/* create ripple effect */}
         <TouchableNativeFeedback
           background={TouchableNativeFeedback.Ripple(
@@ -3875,7 +3882,7 @@ const Player = ({route}: Props): React.JSX.Element => {
   ) {
     return wrapPlayerTheme(
       <SafeAreaView className="bg-black flex-1 justify-center items-center">
-        <SystemBars hidden={true} />
+        <SystemBars hidden={{statusBar: statusBarHidden, navigationBar: !isRemoteActive}} />
         <Text className="text-red-500 text-lg text-center mb-4">
           Failed to load stream. Please try again.
         </Text>
@@ -3942,7 +3949,7 @@ const Player = ({route}: Props): React.JSX.Element => {
   const compactSettingsTab = activeTab === 'speed' || activeTab === 'sleep';
   return wrapPlayerTheme(
     <PlayerViewport portrait={portraitPlayback}>
-      <SystemBars hidden={{statusBar: !isRemoteActive, navigationBar: !isRemoteActive && isFullScreen}} />
+      <SystemBars hidden={{statusBar: statusBarHidden, navigationBar: !isRemoteActive && isFullScreen}} />
 
       {/* Local or Remote player */}
       {isRemoteActive ? (
@@ -4062,7 +4069,7 @@ const Player = ({route}: Props): React.JSX.Element => {
           onSkipPress={handleRemoteSkip}
         />
       ) : processedStreamUrl ? (
-        <VideoPlayer {...videoPlayerProps} controlAppearance={controlStyle} subtitleStyle={playbackSubtitleStyle} nativeVideoViewRef={nativeVideoViewRef} headerStatus={torrentHeaderStatus} headerRightInset={portraitPlayback ? 0 : toolbarHeaderInset} onHeaderLayout={portraitPlayback ? measurePortraitHeader : undefined} playbackSuspended={editingControls} controlScale={controlStyle.scale} seekbarScale={controlStyle.seekbarScale} ambientVideoSize={loadedVideoSize} ambientDisabled={isCasting} />
+        <VideoPlayer {...videoPlayerProps} controlAppearance={controlStyle} subtitleStyle={playbackSubtitleStyle} nativeVideoViewRef={nativeVideoViewRef} headerStatus={torrentHeaderStatus || playbackStats} headerRightInset={portraitPlayback ? 0 : toolbarHeaderInset} onHeaderLayout={portraitPlayback ? measurePortraitHeader : undefined} playbackSuspended={editingControls} controlScale={controlStyle.scale} seekbarScale={controlStyle.seekbarScale} ambientVideoSize={loadedVideoSize} ambientDisabled={isCasting} />
       ) : (
         <View className="flex-1 justify-center items-center">
           <Animated.View style={[loadingContainerStyle]}>
@@ -4152,6 +4159,18 @@ const Player = ({route}: Props): React.JSX.Element => {
         !showEpisodeSidebar &&
         showControls && (
           <>
+            {playbackStats && !editingControls && (
+              <View pointerEvents="none" style={{
+                position: 'absolute', top: 20, left: 24, right: toolbarHeaderInset + 32,
+                alignItems: 'flex-start', zIndex: 42,
+              }}>
+                <Text numberOfLines={1} style={{
+                  color: '#fff', backgroundColor: 'rgba(0,0,0,0.68)',
+                  paddingHorizontal: 12, paddingVertical: 6, borderRadius: 12,
+                  fontSize: 14 * controlStyle.scale,
+                }}>{playbackStats}</Text>
+              </View>
+            )}
             <TVFocusPressable
               ref={playPauseTVRef}
               focusRadius={40 * controlStyle.scale}

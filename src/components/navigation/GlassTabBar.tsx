@@ -1,3 +1,4 @@
+import {useAppReducedMotion} from '../../lib/hooks/useAppReducedMotion';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {BlurView} from 'expo-blur';
 import LinearGradient from 'react-native-linear-gradient';
@@ -6,7 +7,6 @@ import Animated, {
   Easing,
   runOnJS,
   useAnimatedStyle,
-  useReducedMotion,
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
@@ -125,7 +125,7 @@ export const GlassTabBar = React.memo(function GlassBar({
   const useBlur = blurSetting && !isLight && blurStrength > 0;
   const insets = useSafeAreaInsets();
   const {width: windowWidth} = useWindowDimensions();
-  const reducedMotion = Boolean(useReducedMotion());
+  const reducedMotion = Boolean(useAppReducedMotion());
   const rtl = I18nManager.isRTL;
   const [keyboardVisible, setKeyboardVisible] = useState(false);
   const [blurActive, setBlurActive] = useState(!hidden);

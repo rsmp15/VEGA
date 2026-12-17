@@ -22,6 +22,7 @@ import {
   DownloadPauseSupportError,
 } from './downloadBackends/types';
 import {settingsStorage} from './storage';
+import {downloadStartAllowed, restrictDownloadStarts} from './downloadNetwork';
 import {ensureTorrentEnabled} from './zustand/torrentConsentStore';
 import {
   createDownloadDirectoryName,
@@ -48,6 +49,19 @@ const pauseFailedDownloads = new Set<string>();
 const lastNotificationAt = new Map<string, number>();
 const downloadNotificationColors = new Map<string, Promise<string>>();
 let schedulerRunning = false;
+let scheduleAgain = false;
+
+class DownloadNetworkHold extends Error {}
+
+const waitForNetwork = (id: string) => {
+  useDownloadsStore.getState().updateDownload(id, {
+    status: 'queued',
+    waitingForNetwork: true,
+    speed: 0,
+    canPause: false,
+    canResume: false,
+  });
+};
 const HTTP_START_RETRY_DELAYS_MS = [750, 1500];
 const HTTP_DNS_RETRY_DELAYS_MS = [1000, 2000, 4000, 8000];
 
@@ -116,6 +130,11 @@ const startBackendWithRetry = async (
   let attempt = 0;
   while (true) {
     try {
+      if (restrictDownloadStarts()) {
+        const allowed = await downloadStartAllowed();
+        if (cancelledDownloads.has(context.record.id)) throw new Error('Download cancelled');
+        if (!allowed) throw new DownloadNetworkHold();
+      }
       await backend.start(context);
       return;
     } catch (error) {
@@ -305,11 +324,25 @@ const startBackendWithFreshLink = async (
 };
 
 export const scheduleQueuedDownloads = async (): Promise<void> => {
-  if (schedulerRunning || useDownloadsStore.getState().storageFullHold) {
+  if (schedulerRunning) {
+    scheduleAgain = true;
+    return;
+  }
+  if (useDownloadsStore.getState().storageFullHold) {
     return;
   }
   schedulerRunning = true;
   try {
+    if (restrictDownloadStarts() && getQueuedDownloads().length) {
+      const allowed = await downloadStartAllowed();
+      if (useDownloadsStore.getState().storageFullHold) return;
+      if (!allowed) {
+        for (const item of getQueuedDownloads()) {
+          if (!item.waitingForNetwork) waitForNetwork(item.id);
+        }
+        return;
+      }
+    }
     const concurrency = settingsStorage.getDownloadConcurrency();
     const availableSlots = Math.max(
       concurrency - occupiedDownloadSlots.size,
@@ -333,6 +366,9 @@ export const scheduleQueuedDownloads = async (): Promise<void> => {
       startOrResumeQueuedDownload(record).catch(() => undefined);
     });
     queued.slice(availableSlots).forEach(record => {
+      if (record.waitingForNetwork) {
+        useDownloadsStore.getState().updateDownload(record.id, {waitingForNetwork: false});
+      }
       getDownloadNotificationColor(record)
         .then(color =>
           notificationService.showDownloadQueued(
@@ -346,6 +382,10 @@ export const scheduleQueuedDownloads = async (): Promise<void> => {
     });
   } finally {
     schedulerRunning = false;
+    if (scheduleAgain) {
+      scheduleAgain = false;
+      await scheduleQueuedDownloads();
+    }
   }
 };
 
@@ -388,6 +428,8 @@ export const startDownload = async (
   cancelledDownloads.delete(downloadId);
   pauseFailedDownloads.delete(downloadId);
   store.markStarting(downloadId);
+  let acquiredForeground = false;
+  let networkHold = false;
   const subscriptions: Array<() => void> = [];
   let destination: PreparedDownloadDestination | undefined;
   const throwIfCancelled = (): void => {
@@ -408,7 +450,13 @@ export const startDownload = async (
     });
 
   try {
+    if (restrictDownloadStarts()) {
+      const allowed = await downloadStartAllowed();
+      throwIfCancelled();
+      if (!allowed) throw new DownloadNetworkHold();
+    }
     try {
+      acquiredForeground = true;
       await notificationService.startForegroundTask(downloadId);
     } catch (error) {
       console.warn(
@@ -474,6 +522,7 @@ export const startDownload = async (
         }
         break;
       } catch (error) {
+        if (error instanceof DownloadNetworkHold) throw error;
         const failedRecord = store.getDownload(downloadId);
         if (!settingsStorage.isAutoDownloadServerFallbackEnabled() ||
           !failedRecord || !canTryNextDownloadServer(failedRecord, error)) throw error;
@@ -556,6 +605,12 @@ export const startDownload = async (
       await getDownloadNotificationColor(record),
     );
   } catch (error) {
+    if (error instanceof DownloadNetworkHold && !cancelledDownloads.has(downloadId)) {
+      networkHold = true;
+      await notificationService.cancelNotification(downloadId).catch(() => undefined);
+      if (!cancelledDownloads.has(downloadId)) waitForNetwork(downloadId);
+      return;
+    }
     if (error instanceof DownloadPausedError && !cancelledDownloads.has(downloadId)) return;
     const cancelled = cancelledDownloads.has(downloadId);
     const pauseFailed = pauseFailedDownloads.has(downloadId);
@@ -619,9 +674,9 @@ export const startDownload = async (
     downloadNotificationColors.delete(downloadId);
     // A stopped HLS job may immediately restart with the same ID. Release its
     // foreground reference first so old teardown cannot stop the resumed job.
-    if (backend.restartOnResume) await notificationService.stopForegroundTask(downloadId).catch(() => undefined);
-    await scheduleQueuedDownloads();
-    if (!backend.restartOnResume) await notificationService.stopForegroundTask(downloadId).catch(() => undefined);
+    if (acquiredForeground && backend.restartOnResume) await notificationService.stopForegroundTask(downloadId).catch(() => undefined);
+    if (!networkHold || !restrictDownloadStarts()) await scheduleQueuedDownloads();
+    if (acquiredForeground && !backend.restartOnResume) await notificationService.stopForegroundTask(downloadId).catch(() => undefined);
   }
 };
 
@@ -742,6 +797,20 @@ const resumeLiveDownload = async (downloadId: string): Promise<void> => {
     occupiedDownloadSlots.add(downloadId);
   }
   try {
+    if (restrictDownloadStarts()) {
+      const allowed = await downloadStartAllowed();
+      const current = useDownloadsStore.getState().getDownload(downloadId);
+      if (!current || cancelledDownloads.has(downloadId) ||
+          current.createdAt !== record.createdAt || !activeDownloads.has(downloadId)) {
+        occupiedDownloadSlots.delete(downloadId);
+        return;
+      }
+      if (!allowed) {
+        occupiedDownloadSlots.delete(downloadId);
+        waitForNetwork(downloadId);
+        return;
+      }
+    }
     await backend.resume(downloadId);
     if (record.errorCode !== 'NETWORK_INTERRUPTED') {
       useDownloadsStore.getState().updateDownload(downloadId, {

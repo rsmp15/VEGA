@@ -36,6 +36,8 @@ const Appearance = ({navigation}: Props) => {
   const floatingTabBarInset = useFloatingTabBarInset();
   const {topInset, onScroll: handleTopBlurScroll, blurElement} = useSettingsTopBlur();
   const [showBottomBarStyles, setShowBottomBarStyles] = useState(false);
+  const reduceMotion = useNavigationPreferencesStore(state => state.reduceMotion);
+  const setReduceMotion = useNavigationPreferencesStore(state => state.setReduceMotion);
   const showHamburgerMenu = useNavigationPreferencesStore(
     state => state.showHamburgerMenu,
   );
@@ -117,6 +119,15 @@ const Appearance = ({navigation}: Props) => {
           </AppText>
         </View>
         <AppearancePreference />
+        <SettingsSection title="Motion">
+          <SettingsSwitchRow
+            title="Reduce motion"
+            description="Limit transitions and stop automatic Home rotation. System Reduce Motion always applies."
+            value={reduceMotion}
+            onValueChange={setReduceMotion}
+            divider={false}
+          />
+        </SettingsSection>
         <SettingsSection title="Navigation">
           {!isTV && (
             <SettingsRow

@@ -1,3 +1,4 @@
+import {useAppReducedMotion} from '../lib/hooks/useAppReducedMotion';
 import {normalizeContentTags} from '../lib/contentTags';
 import {fitArtworkSize} from '../lib/artworkLayout';
 import AppIcon from './ui/AppIcon';
@@ -33,7 +34,6 @@ import Animated, {
   FadeInDown,
   runOnJS,
   useAnimatedStyle,
-  useReducedMotion,
   useSharedValue,
   withSpring,
 } from 'react-native-reanimated';
@@ -335,7 +335,7 @@ const Hero = memo(
     const heroes = useHeroStore(state => state.heroes);
     const isFocused = useIsFocused();
     const appActive = useAppActive();
-    const reduceMotion = useReducedMotion();
+    const reduceMotion = useAppReducedMotion();
     const {
       post: hero,
       activeIndex,

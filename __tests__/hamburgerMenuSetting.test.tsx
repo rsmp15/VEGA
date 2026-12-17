@@ -21,6 +21,8 @@ jest.mock('../src/lib/storage', () => {
     __mockBoolStorage: boolStore,
     __mockStringStorage: stringStore,
     settingsStorage: {
+      reduceMotion: () => readBool('reduceMotion', false),
+      setReduceMotion: (value: boolean) => boolStore.set('reduceMotion', value),
       showHamburgerMenu: () => readBool('showHamburgerMenu', true),
       setShowHamburgerMenu: (show: boolean) =>
         boolStore.set('showHamburgerMenu', show),
@@ -300,6 +302,22 @@ describe('Hamburger menu setting', () => {
     });
     expect(findPressableByLabel(tree, 'Open provider drawer')).toHaveLength(0);
 
+    act(() => tree.unmount());
+  });
+
+  it('persists the motion switch through the actual Appearance page and rehydration', () => {
+    let tree!: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(<Appearance navigation={{goBack: jest.fn()} as any} route={{} as any} />);
+    });
+    const row = () => tree.root.find(node =>
+      node.props.accessibilityLabel === 'Reduce motion' &&
+      node.props.accessibilityRole === 'switch' && typeof node.props.onPress === 'function');
+    expect(row().props.accessibilityState.checked).toBe(false);
+    act(() => row().props.onPress());
+    expect(mockBoolStorage.get('reduceMotion')).toBe(true);
+    act(() => useNavigationPreferencesStore.getState().syncFromStorage());
+    expect(row().props.accessibilityState.checked).toBe(true);
     act(() => tree.unmount());
   });
 

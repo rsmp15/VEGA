@@ -76,6 +76,7 @@ export interface DownloadItem {
   speed: number;
   status: DownloadStatus;
   errorCode?: string;
+  waitingForNetwork?: boolean;
   errorMessage?: string;
   retryable?: boolean;
   canPause: boolean;
@@ -437,6 +438,7 @@ export const useDownloadsStore = create<DownloadState>()(
       markStarting: id => {
         set(state => ({
           downloads: updateStatus(state.downloads, id, 'starting', {
+            waitingForNetwork: false,
             speed: 0,
           }),
         }));

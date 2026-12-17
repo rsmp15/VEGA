@@ -2,6 +2,8 @@ import {create} from 'zustand';
 import {settingsStorage} from '../storage';
 
 interface NavigationPreferencesState {
+  reduceMotion: boolean;
+  setReduceMotion: (enabled: boolean) => void;
   glassTabBar: boolean;
   setGlassTabBar: (enabled: boolean) => void;
   hideGlassTabBarInSubpages: boolean;
@@ -30,6 +32,7 @@ interface NavigationPreferencesState {
 }
 
 const readNavigationPreferences = () => ({
+  reduceMotion: settingsStorage.reduceMotion?.() ?? false,
   glassTabBar: settingsStorage.isGlassTabBarEnabled(),
   hideGlassTabBarInSubpages: settingsStorage.hideGlassTabBarInSubpages(),
   showTabBarLabels:
@@ -65,6 +68,10 @@ const readNavigationPreferences = () => ({
 const useNavigationPreferencesStore = create<NavigationPreferencesState>(
   set => ({
     ...readNavigationPreferences(),
+    setReduceMotion: enabled => {
+      settingsStorage.setReduceMotion(enabled);
+      set({reduceMotion: enabled});
+    },
     setGlassTabBar: enabled => {
       settingsStorage.setGlassTabBarEnabled(enabled);
       set({glassTabBar: enabled});

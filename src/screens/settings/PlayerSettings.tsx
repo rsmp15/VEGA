@@ -13,6 +13,7 @@ import {torrentManager} from '../../lib/torrentManager';
 import {setVideoIntentsEnabled, supportsVideoIntents} from '../../lib/services/videoIntent';
 import {useM3Colors} from '../../theme/M3PaletteContext';
 import {TVFocusable, TVFocusGuide} from '../../components/tv';
+import {isPlayerPhone} from '../../lib/player/statusBar';
 import {isTV} from '../../lib/tv';
 import AppText from '../../components/ui/Text';
 import SettingsSection from '../../components/ui/SettingsSection';
@@ -35,6 +36,10 @@ export default function PlayerSettings({navigation}: Props) {
   }, [navigation]));
   const [defaultResizeMode, setDefaultResizeMode] = useState(() =>
     settingsStorage.getDefaultResizeMode(),
+  );
+  const [showStats, setShowStats] = useState(() => settingsStorage.showPlaybackStats());
+  const [hideStatusBar, setHideStatusBar] = useState(
+    () => settingsStorage.hidePlayerStatusBar?.() ?? true,
   );
   const [autoRotate, setAutoRotate] = useState(() => settingsStorage.isPlayerAutoRotateEnabled());
   const [playbackSpeed, setPlaybackSpeed] = useState(() => settingsStorage.getPlaybackSpeed());
@@ -215,6 +220,26 @@ export default function PlayerSettings({navigation}: Props) {
             )}
           </SettingsSection>
           <SettingsSection title="Playback">
+            <SettingsSwitchRow
+              title="Show playback stats"
+              description="Show video dimensions and track bitrate with the controls when available."
+              value={showStats}
+              onValueChange={enabled => {
+                settingsStorage.setShowPlaybackStats(enabled);
+                setShowStats(enabled);
+              }}
+            />
+            {isPlayerPhone() && (
+              <SettingsSwitchRow
+                title="Hide status bar in player"
+                description="Hide the clock and battery during local playback. Casting keeps them visible."
+                value={hideStatusBar}
+                onValueChange={enabled => {
+                  settingsStorage.setHidePlayerStatusBar(enabled);
+                  setHideStatusBar(enabled);
+                }}
+              />
+            )}
             {!isTV && (
               <SettingsSwitchRow
                 title="Auto-rotate"

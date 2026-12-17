@@ -1,3 +1,4 @@
+import {isPlayerPhone} from '../../lib/player/statusBar';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import ScreenSafeArea from '../../components/ui/ScreenSafeArea';
 import ProviderAdultBadge from '../../components/ProviderAdultBadge';
@@ -229,7 +230,7 @@ const Settings = ({navigation}: Props) => {
   const isPlayStore = isIOS || isPlayStoreBuild();
   const searching = searchQuery.trim().length > 0;
   const results = useMemo(
-    () => (searching ? searchSettings(searchQuery, {isTV, isPlayStore, isIOS}) : []),
+    () => (searching ? searchSettings(searchQuery, {compact: isPlayerPhone(), isTV, isPlayStore, isIOS}) : []),
     [isIOS, isPlayStore, searchQuery, searching],
   );
   const providerManagerRowRef = React.useRef<View>(null);

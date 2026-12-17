@@ -4,6 +4,11 @@ const mockBackendCleanup = jest.fn(async () => undefined);
 const mockBackendPause = jest.fn(async () => undefined);
 const mockBackendResume = jest.fn(async () => undefined);
 let mockDownloadConcurrency = 2;
+let mockRestrict = false;
+const mockNetwork = jest.fn();
+jest.mock('expo-network', () => ({
+  getNetworkStateAsync: () => mockNetwork(),
+}));
 let mockResumableHls = false;
 
 jest.mock('../src/lib/downloadBackends/registry', () => ({
@@ -57,6 +62,7 @@ jest.mock('../src/lib/imageAccent', () => ({
 jest.mock('../src/lib/storage', () => ({
   settingsStorage: {
     getDownloadLocationConfig: () => undefined,
+    isDownloadLanOnly: () => mockRestrict,
     getDownloadConcurrency: () => mockDownloadConcurrency,
     isAutoDownloadServerFallbackEnabled: () => true,
     setDownloadConcurrency: (value: number) => { mockDownloadConcurrency = value; },
@@ -138,6 +144,8 @@ describe('download manager foreground lifecycle', () => {
     mockBackendResume.mockResolvedValue(undefined);
     mockShowStarting.mockResolvedValue(undefined);
     mockDownloadConcurrency = 2;
+    mockRestrict = false;
+    mockNetwork.mockReset().mockResolvedValue({type: 'CELLULAR', isConnected: true});
     mockResumableHls = false;
   });
 
@@ -772,6 +780,8 @@ describe('download manager foreground lifecycle', () => {
     'keeps the queue held when a concurrent download ends by %s',
     async ending => {
       mockDownloadConcurrency = 2;
+    mockRestrict = false;
+    mockNetwork.mockReset().mockResolvedValue({type: 'CELLULAR', isConnected: true});
       let finishSecond!: () => void;
       mockBackendStart.mockImplementation(async ({record}: any) => {
         if (record.id === 'second') {
@@ -794,6 +804,8 @@ describe('download manager foreground lifecycle', () => {
 
   it('sets the hold before asynchronous cleanup can release another slot', async () => {
     mockDownloadConcurrency = 2;
+    mockRestrict = false;
+    mockNetwork.mockReset().mockResolvedValue({type: 'CELLULAR', isConnected: true});
     let finishSecond!: () => void;
     let finishCleanup!: () => void;
     mockBackendStart.mockImplementation(async ({record}: any) => {
@@ -870,5 +882,104 @@ describe('download manager foreground lifecycle', () => {
     expect(useDownloadsStore.getState().downloads.first.errorCode).toBe(
       undefined,
     );
+  });
+});
+
+describe('download transport policy', () => {
+  const id = 'movie_direct_0';
+  const store = useDownloadsStore.getState;
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockRestrict = true;
+    mockBackendStart.mockReset().mockResolvedValue(undefined);
+    mockBackendResume.mockReset().mockResolvedValue(undefined);
+    mockDownloadConcurrency = 2;
+    mockNetwork.mockReset().mockResolvedValue({type: 'CELLULAR', isConnected: true});
+    useDownloadsStore.setState({downloads: {}, storageFullHold: false});
+    enqueueDownload();
+    store().updateDownload(id, {status: 'queued', downloadLocation: location});
+  });
+
+  it.each(['http', 'hls', 'torrent'] as const)('guards direct %s starts, then admits Ethernet', async sourceType => {
+    store().updateDownload(id, {sourceType});
+    await startDownload(id, location);
+    expect(store().getDownload(id)).toMatchObject({status: 'queued', waitingForNetwork: true});
+    expect(mockBackendStart).not.toHaveBeenCalled();
+    expect(mockStartForegroundTask).not.toHaveBeenCalled();
+    expect(mockBackendCleanup).not.toHaveBeenCalled();
+    mockNetwork.mockResolvedValue({type: 'ETHERNET', isConnected: true});
+    await startDownload(id, location);
+    expect(mockBackendStart).toHaveBeenCalledTimes(1);
+    expect(store().getDownload(id)?.status).toBe('completed');
+  });
+
+  it('blocks queued, manual, restart and retry paths when the transport is uncertain', async () => {
+    mockNetwork.mockRejectedValue(new Error('native module unavailable'));
+    await scheduleQueuedDownloads();
+    await startQueuedDownloadNow(id);
+    store().updateDownload(id, {status: 'paused', canResume: true});
+    await resumeDownload(id);
+    store().updateDownload(id, {status: 'error', retryable: true});
+    await retryDownload(id);
+    expect(store().getDownload(id)).toMatchObject({status: 'queued', waitingForNetwork: true});
+    expect(mockBackendStart).not.toHaveBeenCalled();
+    expect(mockBackendResume).not.toHaveBeenCalled();
+    mockNetwork.mockResolvedValue({type: 'WIFI', isConnected: true});
+    await scheduleQueuedDownloads();
+    await flushAsyncWork();
+    expect(mockBackendStart).toHaveBeenCalledTimes(1);
+  });
+
+  it('rechecks after preparation without deleting partial data or falling through to another server', async () => {
+    mockNetwork.mockResolvedValueOnce({type: 'WIFI', isConnected: true});
+    await startDownload(id, location);
+    expect(store().getDownload(id)?.status).toBe('queued');
+    expect(mockBackendStart).not.toHaveBeenCalled();
+    expect(mockBackendCleanup).not.toHaveBeenCalled();
+    expect(mockShowFailed).not.toHaveBeenCalled();
+  });
+
+  it('checks transport again before a delayed HTTP retry', async () => {
+    mockNetwork.mockResolvedValueOnce({type: 'WIFI', isConnected: true})
+      .mockResolvedValueOnce({type: 'WIFI', isConnected: true});
+    mockBackendStart.mockRejectedValueOnce(new Error('connection reset'));
+    await startDownload(id, location);
+    expect(mockBackendStart).toHaveBeenCalledTimes(1);
+    expect(store().getDownload(id)).toMatchObject({status: 'queued', waitingForNetwork: true});
+    expect(mockShowFailed).not.toHaveBeenCalled();
+  });
+
+  it('leaves active jobs alone but protects a later live resume', async () => {
+    let finish!: () => void;
+    mockRestrict = false;
+    mockBackendStart.mockImplementationOnce(() => new Promise<void>(resolve => { finish = resolve; }));
+    const running = startDownload(id, location);
+    await flushAsyncWork();
+    expect(mockNetwork).not.toHaveBeenCalled();
+    mockRestrict = true;
+    store().updateDownload(id, {status: 'downloading', canPause: true});
+    await scheduleQueuedDownloads();
+    expect(mockBackendPause).not.toHaveBeenCalled();
+    await pauseDownload(id);
+    await resumeDownload(id);
+    expect(mockBackendResume).not.toHaveBeenCalled();
+    expect(store().getDownload(id)?.status).toBe('queued');
+    mockRestrict = false;
+    await scheduleQueuedDownloads();
+    await flushAsyncWork();
+    expect(mockBackendResume).toHaveBeenCalledTimes(1);
+    finish();
+    await running;
+  });
+
+  it('cannot resurrect a canceled job during an async network check', async () => {
+    let allow!: (state: object) => void;
+    mockNetwork.mockImplementationOnce(() => new Promise(resolve => {allow = resolve;}));
+    const running = startDownload(id, location);
+    await cancelDownload(id);
+    allow({type: 'WIFI', isConnected: true});
+    await running;
+    expect(mockBackendStart).not.toHaveBeenCalled();
+    expect(store().getDownload(id)).toBeUndefined();
   });
 });

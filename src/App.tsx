@@ -39,6 +39,10 @@ import SearchResults from './screens/SearchResults';
 // import DisableProviders from './screens/settings/DisableProviders';
 import About, {checkForUpdate, startMandatoryGithubUpdate} from './screens/settings/About';
 import {hideBootSplash, SPLASH_FALLBACK_HIDE_MS} from './lib/utils/bootSplash';
+import {watchDownloadNetwork, restrictDownloadStarts} from './lib/downloadNetwork';
+import {ReducedMotionConfig, ReduceMotion} from 'react-native-reanimated';
+import {AppMotionContext, useMotionPreference, useAppReducedMotion} from './lib/hooks/useAppReducedMotion';
+import {hideLocalStatusBar} from './lib/player/statusBar';
 import {SystemBars} from 'react-native-edge-to-edge';
 import {StatusBar} from 'expo-status-bar';
 import {enableFreeze, enableScreens} from 'react-native-screens';
@@ -459,7 +463,7 @@ const playerScreenOptions = ({route}: {route: {params?: object}}) => {
       autoRotate,
       manual: autoRotate ? null : settingsStorage.getPlayerManualOrientation(),
     }),
-    statusBarHidden: isTV || !isRemotePortrait,
+    statusBarHidden: isTV || (!isRemotePortrait && hideLocalStatusBar()),
     navigationBarHidden: isTV || !isRemotePortrait,
     autoHideHomeIndicator: isTV || !isRemotePortrait,
   };
@@ -542,11 +546,18 @@ function TabScreenInsetProvider({
   );
 }
 
+function useMenuStackOptions() {
+  const reduce = useAppReducedMotion();
+  return useMemo(() => reduce
+    ? {...menuStackScreenOptions, animation: 'none' as const}
+    : menuStackScreenOptions, [reduce]);
+}
+
 function HomeStackScreen() {
   return (
     <HomeStack.Navigator
       screenListeners={navigationWorkListeners}
-      screenOptions={menuStackScreenOptions}>
+      screenOptions={useMenuStackOptions()}>
       <HomeStack.Screen name="Home" component={Home} />
       <HomeStack.Screen name="Info" component={Info} />
       <HomeStack.Screen name="ScrollList" component={ScrollList} />
@@ -559,7 +570,7 @@ function SearchStackScreen() {
   return (
     <SearchStack.Navigator
       screenListeners={navigationWorkListeners}
-      screenOptions={menuStackScreenOptions}>
+      screenOptions={useMenuStackOptions()}>
       <SearchStack.Screen name="Search" component={Search} />
       <SearchStack.Screen name="ScrollList" component={ScrollList} />
       <SearchStack.Screen name="Info" component={Info} />
@@ -573,7 +584,7 @@ function WatchListStackScreen() {
   return (
     <WatchListStack.Navigator
       screenListeners={navigationWorkListeners}
-      screenOptions={menuStackScreenOptions}>
+      screenOptions={useMenuStackOptions()}>
       <WatchListStack.Screen name="WatchList" component={Library} />
       <WatchListStack.Screen name="LocalContent" component={LocalContent} />
       <WatchListStack.Screen name="Info" component={Info} />
@@ -585,7 +596,7 @@ function DownloadsStackScreen() {
   return (
     <DownloadsStack.Navigator
       screenListeners={navigationWorkListeners}
-      screenOptions={menuStackScreenOptions}>
+      screenOptions={useMenuStackOptions()}>
       <DownloadsStack.Screen name="Downloads" component={Downloads} />
       <DownloadsStack.Screen
         name="DownloadedDetails"
@@ -610,7 +621,7 @@ function SettingsStackScreen() {
     <SettingsStack.Navigator
       initialRouteName="Settings"
       screenListeners={navigationWorkListeners}
-      screenOptions={menuStackScreenOptions}>
+      screenOptions={useMenuStackOptions()}>
       <SettingsStack.Screen name="Settings" component={Settings} />
       <SettingsStack.Screen
         name="Appearance"
@@ -667,6 +678,7 @@ type TabScreenLayoutProps = Parameters<
 >[0];
 
 function TabStack() {
+  const reducedMotion = useAppReducedMotion();
   // Native tab retention can leave inactive Screen roots above Home on Android.
   // On iOS, detaching or fading tabs during fast tab switches can blank nested stacks.
   const insets = useSafeAreaInsets();
@@ -685,14 +697,14 @@ function TabStack() {
       : 0;
   const screenOptions = useMemo(
     () => ({
-      animation: isTV ? ('shift' as const) : ('none' as const),
+      animation: isTV && !reducedMotion ? ('shift' as const) : ('none' as const),
       popToTopOnBlur: isTV ? true : false,
       tabBarPosition: isLargeScreen ? ('left' as const) : ('bottom' as const),
       headerShown: false,
       freezeOnBlur: Platform.OS !== 'ios',
       tabBarHideOnKeyboard: true,
     }),
-    [isLargeScreen],
+    [isLargeScreen, reducedMotion],
   );
   const useAndroidBlurTarget = Platform.OS === 'android' && !isTV;
   const useGlassOverlay = !isLargeScreen && glassTabBar;
@@ -790,6 +802,8 @@ function ThemedAppShell({
   onStateChange: () => void;
 }) {
   const colors = useM3Colors();
+  const preferLessMotion = useNavigationPreferencesStore(state => state.reduceMotion);
+  const reducedMotion = useMotionPreference(preferLessMotion);
   const hostTheme = useM3HostTheme();
   const isDark = hostTheme.colorScheme === 'dark';
 
@@ -811,6 +825,7 @@ function ThemedAppShell({
 
   return (
     <>
+      <ReducedMotionConfig mode={reducedMotion ? ReduceMotion.Always : ReduceMotion.System} />
       <SystemBars style={isDark ? 'light' : 'dark'} />
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <AppDialogHost />
@@ -818,22 +833,24 @@ function ThemedAppShell({
         <QueryClientProvider client={queryClient}>
           <GestureHandlerRootView
             style={{flex: 1, backgroundColor: colors.background}}>
-            <NavigationContainer
-              ref={navigationRef}
-              onReady={onReady}
-              onStateChange={onStateChange}
-              theme={navigationTheme}>
-              <Stack.Navigator
-                screenListeners={navigationWorkListeners}
-                screenOptions={rootStackScreenOptions}>
-                <Stack.Screen name="TabStack" component={TabStack} />
-                <Stack.Screen
-                  name="Player"
-                  component={Player}
-                  options={playerScreenOptions}
-                />
-              </Stack.Navigator>
-            </NavigationContainer>
+            <AppMotionContext.Provider value={reducedMotion}>
+              <NavigationContainer
+                ref={navigationRef}
+                onReady={onReady}
+                onStateChange={onStateChange}
+                theme={navigationTheme}>
+                <Stack.Navigator
+                  screenListeners={navigationWorkListeners}
+                  screenOptions={reducedMotion ? {...rootStackScreenOptions, animation: 'none'} : rootStackScreenOptions}>
+                  <Stack.Screen name="TabStack" component={TabStack} />
+                  <Stack.Screen
+                    name="Player"
+                    component={Player}
+                    options={playerScreenOptions}
+                  />
+                </Stack.Navigator>
+              </NavigationContainer>
+            </AppMotionContext.Provider>
             {/* Global WAF / captcha solving dialog, triggered by providers via
               providerContext.openWebView */}
             <VerificationConsentDialog />
@@ -884,6 +901,8 @@ const App = () => {
 
   // Reconcile downloads once the store hydrates, then start shared folder sync.
   useEffect(() => {
+    let mounted = true;
+    let stopNetwork: (() => void) | undefined;
     let reconciled = false;
     const reconcile = () => {
       if (reconciled) {
@@ -891,15 +910,32 @@ const App = () => {
       }
       reconciled = true;
       reconcileDownloadState()
-        .then(() => initializeSyncService())
+        .then(() => {
+          if (!mounted) return;
+          const wake = () => {
+            const {scheduleQueuedDownloads} = require('./lib/downloadManager') as typeof import('./lib/downloadManager');
+            scheduleQueuedDownloads().catch(console.error);
+          };
+          const unwatch = watchDownloadNetwork(wake);
+          const listener = AppState.addEventListener('change', state => {
+            if (state === 'active' && restrictDownloadStarts()) wake();
+          });
+          stopNetwork = () => {
+            unwatch();
+            listener.remove();
+          };
+          return initializeSyncService();
+        })
         .catch(error => console.error('Download startup failed:', error));
     };
 
-    if (useDownloadsStore.persist.hasHydrated()) {
-      reconcile();
-      return;
-    }
-    return useDownloadsStore.persist.onFinishHydration(reconcile);
+    const unsubscribe = useDownloadsStore.persist.onFinishHydration(reconcile);
+    if (useDownloadsStore.persist.hasHydrated()) reconcile();
+    return () => {
+      mounted = false;
+      unsubscribe();
+      stopNetwork?.();
+    };
   }, []);
 
   // One AppState listener and one timer. They were registered twice, so every

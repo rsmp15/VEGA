@@ -295,6 +295,38 @@ export class SettingsStorage {
   }
 
   // UI preferences
+  showPlaybackStats(): boolean {
+    return mainStorage.getBool(SettingsKeys.SHOW_PLAYBACK_STATS, false);
+  }
+
+  setShowPlaybackStats(value: boolean): void {
+    mainStorage.setBool(SettingsKeys.SHOW_PLAYBACK_STATS, value);
+  }
+
+  reduceMotion(): boolean {
+    return mainStorage.getBool(SettingsKeys.REDUCE_MOTION, false);
+  }
+
+  setReduceMotion(value: boolean): void {
+    mainStorage.setBool(SettingsKeys.REDUCE_MOTION, value);
+  }
+
+  hidePlayerStatusBar(): boolean {
+    return mainStorage.getBool(SettingsKeys.HIDE_PLAYER_STATUS_BAR, true);
+  }
+
+  setHidePlayerStatusBar(value: boolean): void {
+    mainStorage.setBool(SettingsKeys.HIDE_PLAYER_STATUS_BAR, value);
+  }
+
+  isDownloadLanOnly(): boolean {
+    return mainStorage.getBool(SettingsKeys.DOWNLOAD_LAN_ONLY, false);
+  }
+
+  setDownloadLanOnly(value: boolean): void {
+    mainStorage.setBool(SettingsKeys.DOWNLOAD_LAN_ONLY, value);
+  }
+
   showTabBarLabels(): boolean {
     return mainStorage.getBool(SettingsKeys.SHOW_TAB_BAR_LABELS, true);
   }

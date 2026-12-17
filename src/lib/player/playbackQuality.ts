@@ -67,3 +67,25 @@ export function getPlaybackQuality(
     ? {height: fallbackHeight, label: `${fallbackHeight}p`}
     : {height: 0, label: 'Auto'};
 }
+
+// Use measured dimensions or a selected track, never a provider's quality label.
+// The track's declared bitrate is not the current network throughput.
+export function formatPlaybackStats(
+  tracks: Array<VideoTrack & {bitrate?: number}>,
+  loaded: VideoSize | null,
+): string | undefined {
+  const selected = tracks.find(track => track.selected);
+  const dimensions = (size?: VideoSize | null) => {
+    const width = positiveHeight(size?.width);
+    const height = positiveHeight(size?.height);
+    return width && height ? `${width} × ${height}` : undefined;
+  };
+  const size = dimensions(selected) ?? dimensions(loaded);
+  const bits = selected?.bitrate;
+  const bitrate = typeof bits === 'number' && Number.isFinite(bits) && bits >= 1000
+    ? bits >= 1000000
+      ? `${(bits / 1000000).toFixed(1)} Mbps`
+      : `${Math.round(bits / 1000)} kbps`
+    : undefined;
+  return [size, bitrate].filter(Boolean).join(' · ') || undefined;
+}

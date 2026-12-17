@@ -40,3 +40,14 @@ describe('settingsSearch', () => {
     },
   );
 });
+
+it.each([false, true])('matches the phone settings and their destinations on iOS=%s', isIOS => {
+  const phone = {isIOS, isPlayStore: true, isTV: false, compact: true};
+  expect(searchSettings('animations', phone)[0].route).toBe('Appearance');
+  expect(searchSettings('wifi downloads', phone)[0].route).toBe('Preferences');
+  expect(searchSettings('nerd stats', {...phone, isTV: true})[0].route).toBe('PlayerSettings');
+  expect(searchSettings('status bar', phone)[0].route).toBe('PlayerSettings');
+  expect(searchSettings('status bar', {...phone, compact: false})).toHaveLength(0);
+  expect(searchSettings('status bar', {...phone, isTV: true})).toHaveLength(0);
+  expect(searchSettings('reduce motion', {...phone, isTV: true})).toHaveLength(1);
+});

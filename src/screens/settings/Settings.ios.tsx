@@ -1,3 +1,4 @@
+import {isPlayerPhone} from '../../lib/player/statusBar';
 import React, {useCallback, useMemo, useRef, useState} from 'react';
 import {
   Keyboard,
@@ -81,7 +82,7 @@ const Settings = ({navigation}: Props) => {
   const results = useMemo(
     () =>
       searching
-        ? searchSettings(searchQuery, {isTV: false, isPlayStore: true, isIOS: true})
+        ? searchSettings(searchQuery, {compact: isPlayerPhone(), isTV: false, isPlayStore: true, isIOS: true})
         : [],
     [searchQuery, searching],
   );

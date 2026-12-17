@@ -37,6 +37,21 @@ describe('settings defaults', () => {
     mockArrayValues.clear();
   });
 
+  it('persists motion, player status bar and download transport independently', () => {
+    expect(settingsStorage.showPlaybackStats()).toBe(false);
+    settingsStorage.setShowPlaybackStats(true);
+    expect(settingsStorage.showPlaybackStats()).toBe(true);
+    expect(settingsStorage.reduceMotion()).toBe(false);
+    expect(settingsStorage.hidePlayerStatusBar()).toBe(true);
+    expect(settingsStorage.isDownloadLanOnly()).toBe(false);
+    settingsStorage.setReduceMotion(true);
+    settingsStorage.setHidePlayerStatusBar(false);
+    settingsStorage.setDownloadLanOnly(true);
+    expect(settingsStorage.reduceMotion()).toBe(true);
+    expect(settingsStorage.hidePlayerStatusBar()).toBe(false);
+    expect(settingsStorage.isDownloadLanOnly()).toBe(true);
+  });
+
   it('enables default-on preferences when no value is stored', () => {
     expect(settingsStorage.isHapticFeedbackEnabled()).toBe(true);
     expect(settingsStorage.isNotificationsEnabled()).toBe(true);

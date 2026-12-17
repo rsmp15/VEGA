@@ -1,10 +1,10 @@
+import {useAppReducedMotion} from '../../../lib/hooks/useAppReducedMotion';
 import AppIcon from '../../../components/ui/AppIcon';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {Image, Text, View} from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
-  useReducedMotion,
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
@@ -121,7 +121,7 @@ const CurrentDownloadRow = ({
     state => state.details[item.id],
   );
   const [expanded, setExpanded] = useState(false);
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useAppReducedMotion();
   const chevronProgress = useSharedValue(0);
   const canExpand =
     !!details && (Boolean(details.parts?.length) || item.totalBytes > 0);
@@ -283,13 +283,15 @@ const CurrentDownloadRow = ({
                 {getSubtitle(item)}
               </Text>
             </View>
-            <View className="flex-row items-center">
+            <View style={{maxWidth: '48%'}}>
               <Text
                 className="text-xs font-medium"
                 style={{
                   color: failed ? colors.error : colors.onSurfaceVariant,
                 }}>
-                {statusLabels[item.status]}
+                {item.status === 'queued' && item.waitingForNetwork
+                  ? 'Waiting for Wi-Fi or Ethernet'
+                  : statusLabels[item.status]}
               </Text>
             </View>
           </View>

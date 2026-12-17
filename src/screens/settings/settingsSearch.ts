@@ -8,6 +8,7 @@ type SearchEntry = {
   keywords?: string;
   standalone?: boolean;
   phoneOnly?: boolean;
+  compactOnly?: boolean;
   androidOnly?: boolean;
 };
 
@@ -27,6 +28,11 @@ const ANDROID_ONLY_PLAYER_SETTINGS = new Set([
 ]);
 
 const entries: SearchEntry[] = [
+  {label: 'Reduce motion', page: 'Appearance', route: 'Appearance', keywords: 'accessibility animations transitions carousel rotation'},
+  {label: 'Show playback stats', page: 'Player settings', route: 'PlayerSettings', keywords: 'nerd statistics diagnostics resolution dimensions quality bitrate'},
+  {label: 'Hide status bar in player', page: 'Player settings', route: 'PlayerSettings', keywords: 'clock battery fullscreen immersive', phoneOnly: true, compactOnly: true},
+  {label: 'Start or resume downloads on Wi-Fi or Ethernet only', page: 'Preferences', route: 'Preferences', keywords: 'wifi cellular mobile data offline network download queue'},
+
   {label: 'DNS', page: 'Network', route: 'Settings', keywords: 'dns over https doh network', androidOnly: true},
   {label: 'Route torrents via WARP', page: 'Network', route: 'Settings', keywords: 'warp torrent p2p socks5 vpn proxy network', androidOnly: true},
   {label: 'Torrent WARP kill switch', page: 'Network', route: 'Settings', keywords: 'warp torrent kill switch leak ip vpn p2p block pause network', androidOnly: true},
@@ -144,7 +150,7 @@ const entries: SearchEntry[] = [
 
 export function searchSettings(
   query: string,
-  platform: {isTV: boolean; isPlayStore: boolean; isIOS?: boolean},
+  platform: {isTV: boolean; isPlayStore: boolean; isIOS?: boolean; compact?: boolean},
 ) {
   const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
   if (!terms.length) return [];
@@ -152,6 +158,7 @@ export function searchSettings(
   return entries
     .filter(
       entry =>
+        !(entry.compactOnly && platform.compact === false) &&
         !(entry.phoneOnly && platform.isTV) &&
         !(entry.standalone && platform.isPlayStore) &&
         !(entry.androidOnly && platform.isIOS),

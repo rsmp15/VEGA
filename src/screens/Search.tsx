@@ -1,3 +1,4 @@
+import {useAppReducedMotion} from '../lib/hooks/useAppReducedMotion';
 import {View, FlatList, Keyboard, StyleSheet} from 'react-native';
 import React, {useState, useEffect, useCallback, memo, useRef} from 'react';
 import {useNavigation} from '@react-navigation/native';
@@ -7,7 +8,7 @@ import {SearchStackParamList, TabStackParamList} from '../App';
 import AppIcon from '../components/ui/AppIcon';
 import {MMKV} from '../lib/Mmkv';
 import ScreenSafeArea from '../components/ui/ScreenSafeArea';
-import Animated, {FadeInDown, useReducedMotion} from 'react-native-reanimated';
+import Animated, {FadeInDown} from 'react-native-reanimated';
 import {searchOMDB} from '../lib/services/omdb';
 import {OMDBResult} from '../types/omdb';
 import {fetchIMDbSuggestions, type IMDbSuggestion} from '../lib/services/imdbSuggestions';
@@ -101,7 +102,7 @@ const AnimatedContainer = Animated.View;
 
 const Search = () => {
   const colors = useM3Colors();
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useAppReducedMotion();
   const darkGlass = !isLightHex(colors.background);
   const floatingTabBarInset = useFloatingTabBarInset();
   const navigation =

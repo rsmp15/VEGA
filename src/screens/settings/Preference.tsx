@@ -113,6 +113,7 @@ const Preferences = ({navigation}: any) => {
     state => state.setHoldPreviewOnlyWhileHolding,
   );
 
+  const [lanOnly, setLanOnly] = useState(() => settingsStorage.isDownloadLanOnly?.() ?? false);
   const [hapticFeedback, setHapticFeedback] = useState(() =>
     settingsStorage.isHapticFeedbackEnabled(),
   );
@@ -336,6 +337,20 @@ const Preferences = ({navigation}: any) => {
           </View>
           <TmdbApiKeyPreference draft={{inputKey: tmdbInputKey, setInputKey: setTmdbInputKey}} />
 
+          <SettingsSection title="Download network">
+            <SettingsSwitchRow
+              title="Start or resume downloads on Wi-Fi or Ethernet only"
+              description="Applies to the Vega queue. Active and background transfers continue. External apps use their own rules."
+              value={lanOnly}
+              divider={false}
+              onValueChange={enabled => {
+                settingsStorage.setDownloadLanOnly(enabled);
+                setLanOnly(enabled);
+                const {scheduleQueuedDownloads} = require('../../lib/downloadManager') as typeof import('../../lib/downloadManager');
+                scheduleQueuedDownloads().catch(console.error);
+              }}
+            />
+          </SettingsSection>
           <DownloadLocationPreference primary={colors.primary} />
 
           <DownloadConcurrencyPreference primary={colors.primary} />
