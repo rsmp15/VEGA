@@ -18,7 +18,8 @@ import SearchSuggestions from '../components/search/SearchSuggestions';
 import SearchHistory from '../components/search/SearchHistory';
 import IconButton from '../components/ui/IconButton';
 import AppText from '../components/ui/Text';
-import SearchField, {type SearchFieldRef} from '../components/ui/SearchField';
+import GlassSearchField from '../components/search/GlassSearchField';
+import type {SearchFieldRef} from '../components/ui/SearchField';
 import {useM3Colors} from '../theme/M3PaletteContext';
 import {isLightHex} from '../theme/seeds';
 import CinemaGlass from '../components/ui/CinemaGlass';
@@ -370,7 +371,7 @@ const Search = () => {
         )}
         <View className="flex-row items-center space-x-3 mb-3">
           <View className="flex-1">
-            <SearchField
+            <GlassSearchField
               ref={searchFieldRef}
               value={searchText}
               onChangeText={handleTextChange}
