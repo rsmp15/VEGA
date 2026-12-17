@@ -1,6 +1,11 @@
 import {Keyboard, Pressable, ScrollView, View, StyleSheet} from 'react-native';
 import AppIcon from '../components/ui/AppIcon';
 import Slider from '../components/Slider';
+import useNavigationPreferencesStore from '../lib/zustand/navigationPreferencesStore';
+import type {SearchGridItem} from '../lib/search/searchGridData';
+import type {PreviewStart} from '../components/search/SearchPosterGrid';
+import ProviderFilterGrid from '../components/search/ProviderFilterGrid';
+import type {Post} from '../lib/providers/types';
 import useTitlePreviewStore from '../lib/zustand/titlePreviewStore';
 import ScreenSafeArea from '../components/ui/ScreenSafeArea';
 import React, {useEffect, useState, useRef, useCallback, useMemo} from 'react';
@@ -27,7 +32,7 @@ type Props = NativeStackScreenProps<SearchStackParamList, 'SearchResults'>;
 
 interface SearchPageData {
   title: string;
-  Posts: any[];
+  Posts: Post[];
   filter: string;
   providerValue: string;
   value: string;
@@ -46,6 +51,7 @@ const activeFirst = (providers: ProviderExtension[]) => {
 const SearchResults = ({route, navigation}: Props): React.ReactElement => {
   const holdPreviewActive = useTitlePreviewStore(state => state.activePreview?.dismissOnRelease === true);
   const colors = useM3Colors();
+  const holdEnabled = useNavigationPreferencesStore(state => state.holdPreviewEnabled ?? true);
   const floatingTabBarInset = useFloatingTabBarInset();
   const storeProviders = useVisibleInstalledProviders();
   // Reordering providers in the drawer makes a new array with the same
@@ -223,7 +229,7 @@ const SearchResults = ({route, navigation}: Props): React.ReactElement => {
   );
 
   const searchSliders = useMemo(
-    () => searchData.map((item, index) => renderSlider(item, index, false)),
+    () => isTV ? searchData.map((item, index) => renderSlider(item, index, false)) : [],
     [searchData, renderSlider],
   );
 
@@ -240,6 +246,68 @@ const SearchResults = ({route, navigation}: Props): React.ReactElement => {
 
   const EmptyResultsButton = isTV ? TVFocusable : Pressable;
   const emptyCount = emptyResults.length + failed.length;
+
+  const chooseResult = useCallback(({post, provider}: SearchGridItem) => {
+    navigation.navigate('Info', {link: post.link, provider, poster: post.image});
+  }, [navigation]);
+  const startPreview = useCallback<PreviewStart>((item, preview) => (
+    useTitlePreviewStore.getState().showPreview({
+      preview,
+      dismissOnRelease: useNavigationPreferencesStore.getState().holdPreviewOnlyWhileHolding,
+      onOpenDetails: () => chooseResult(item),
+    })
+  ), [chooseResult]);
+  const releasePreview = useCallback((session: number) => {
+    const store = useTitlePreviewStore.getState();
+    if (store.activePreview?.dismissOnRelease) store.dismissPreview(session);
+  }, []);
+
+  if (!isTV) {
+    return (
+      <ScreenSafeArea className="flex-1" style={{backgroundColor: isLightHex(colors.background) ? colors.background : '#15161D'}}>
+        <ProviderFilterGrid
+          key={route.params.filter}
+          groups={searchData}
+          editQuery={editQuery}
+          setEditQuery={setEditQuery}
+          onSubmit={submitEditedSearch}
+          onBack={navigation.goBack}
+          onChoose={chooseResult}
+          onPreview={holdEnabled ? startPreview : undefined}
+          onRelease={releasePreview}
+          onOpenSource={providerValue => navigation.navigate('ScrollList', {filter: route.params.filter, providerValue, isSearch: true})}
+          scrollEnabled={!holdPreviewActive}
+          bottom={floatingTabBarInset + 24}
+          tail={<>
+            {!isAllLoaded && <View style={{alignItems: 'center', padding: 16}}><LoadingIndicator size={28} /></View>}
+            {isAllLoaded && searchData.length === 0 && (
+              <AppText role="titleMediumEmphasized" style={{color: colors.onSurfaceVariant, textAlign: 'center', marginVertical: 20}}>
+                {failed.length > 0 && failed.length === loading.length ? 'Could not search for' : 'No results found for'} "{route.params.filter}"
+              </AppText>
+            )}
+            {isAllLoaded && failed.length > 0 && (
+              <>
+                <AppText role="bodySmall" style={{color: colors.onSurfaceVariant, marginBottom: 8}}>
+                  {failed.length === 1 ? '1 source failed to search.' : `${failed.length} sources failed to search.`}
+                </AppText>
+                <Button variant="tonal" compact onPress={retryFailed}>{`Retry failed (${failed.length})`}</Button>
+              </>
+            )}
+            {emptyCount > 0 && (
+              <Pressable accessibilityRole="button" accessibilityLabel={showEmptyResults ? 'Hide empty results' : 'Show empty results'}
+                accessibilityState={{expanded: showEmptyResults}} onPress={() => setShowEmptyResults(previous => !previous)}
+                style={{minHeight: 44, justifyContent: 'center', paddingHorizontal: 10}}>
+                <AppText role="labelLarge" style={{color: colors.primary}}>
+                  {showEmptyResults ? 'Hide empty results' : 'Show empty results'} ({emptyCount})
+                </AppText>
+              </Pressable>
+            )}
+            {showEmptyResults && <>{emptySliders}{failedSliders}</>}
+          </>}
+        />
+      </ScreenSafeArea>
+    );
+  }
 
   return (
     <ScreenSafeArea className="h-full w-full bg-m3-background">

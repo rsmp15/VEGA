@@ -24,7 +24,7 @@ import CinemaGlass from '../ui/CinemaGlass';
 import CinemaGlassButton from '../ui/CinemaGlassButton';
 import SearchField, {type SearchFieldRef} from '../ui/SearchField';
 
-type Props = React.ComponentPropsWithoutRef<typeof SearchField>;
+type Props = React.ComponentPropsWithoutRef<typeof SearchField> & {presentation?: 'apple' | 'castle'};
 
 const RADIUS = 999;
 const PRESS_SPRING = {damping: 20, stiffness: 280, mass: 0.62};
@@ -40,6 +40,7 @@ const MobileGlassSearchField = forwardRef<SearchFieldRef, Props>(
       onFocusChange,
       onNodeHandle,
       placeholder = 'Search',
+      presentation,
     },
     ref,
   ) {
@@ -47,7 +48,9 @@ const MobileGlassSearchField = forwardRef<SearchFieldRef, Props>(
     const colors = useM3Colors();
     const dark = !isLightHex(colors.background);
     const intensity = useThemeStore(state => state.glassIntensity);
-    const glassEnabled = normalizeGlassIntensity(intensity) > 0;
+    const castle = presentation === 'castle';
+    const radius = presentation === 'apple' ? 9 : RADIUS;
+    const glassEnabled = !presentation && normalizeGlassIntensity(intensity) > 0;
     const reduceMotion = useAppReducedMotion();
     const animateGlass = glassEnabled && !reduceMotion;
     const [focused, setFocused] = useState(false);
@@ -92,10 +95,11 @@ const MobileGlassSearchField = forwardRef<SearchFieldRef, Props>(
         <Animated.View
           style={[
             styles.field,
+            presentation && {borderRadius: radius, borderWidth: 0},
             glassEnabled
               ? {borderColor: 'transparent'}
               : {
-                  backgroundColor: colors.surfaceContainerHigh,
+                  backgroundColor: presentation && dark ? (castle ? '#25262C' : '#1C1C1E') : colors.surfaceContainerHigh,
                   borderColor: colors.outlineVariant,
                 },
             fieldMotion,
@@ -113,7 +117,7 @@ const MobileGlassSearchField = forwardRef<SearchFieldRef, Props>(
             accessible={false}
             style={[
               styles.focusRing,
-              {borderColor: colors.primary},
+              {borderColor: colors.primary, borderRadius: radius},
               ringMotion,
             ]}
           />
@@ -142,7 +146,7 @@ const MobileGlassSearchField = forwardRef<SearchFieldRef, Props>(
             returnKeyType="search"
             autoCorrect={false}
             autoCapitalize="none"
-            style={[styles.input, {color: colors.onSurface}]}
+            style={[styles.input, presentation && {minHeight: castle ? 44 : 57}, {color: colors.onSurface}]}
           />
           <View
             pointerEvents="none"
@@ -180,11 +184,11 @@ const MobileGlassSearchField = forwardRef<SearchFieldRef, Props>(
 // This screen opts into the glass field; other shared SearchField call sites
 // (Settings, Results and TV navigation) keep their current rendering and focus.
 export default forwardRef<SearchFieldRef, Props>(
-  function GlassSearchField(props, ref) {
+  function GlassSearchField({presentation, ...props}, ref) {
     return isTV ? (
       <SearchField {...props} ref={ref} />
     ) : (
-      <MobileGlassSearchField {...props} ref={ref} />
+      <MobileGlassSearchField {...props} presentation={presentation} ref={ref} />
     );
   },
 );

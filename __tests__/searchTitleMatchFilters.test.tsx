@@ -38,6 +38,9 @@ jest.mock('../src/components/ui/ScreenSafeArea', () => 'Screen');
 jest.mock('../src/components/ui/Text', () => 'Text');
 jest.mock('../src/components/motion/StateAccentMotion', () => 'AccentMotion');
 jest.mock('../src/components/search/GlassSearchField', () => 'SearchField');
+jest.mock('../src/components/search/SearchDiscoveryGrid', () =>
+  ({fallback}: any) => require('react').createElement('DiscoveryGrid', {}, fallback),
+);
 jest.mock('../src/components/search/SearchSuggestions', () => 'Suggestions');
 jest.mock('../src/components/search/SearchHistory', () => 'History');
 jest.mock('../src/components/navigation/FloatingTabBarInsetContext', () => ({
@@ -199,4 +202,14 @@ it('centers fresh Search and keeps its accent static when the field is focused',
   });
   act(() => field(tree).onFocusChange(true));
   expect(accent()).toMatchObject({enabled: false, compact: true});
+});
+
+
+it('shows the separate poster discovery only while mobile Search is idle', () => {
+  act(() => {tree = renderer.create(<Search />);});
+  expect(tree.root.findByType('DiscoveryGrid' as any)).toBeDefined();
+  expect(field(tree).presentation).toBe('apple');
+  act(() => field(tree).onFocusChange(true));
+  expect(tree.root.findAllByType('DiscoveryGrid' as any)).toHaveLength(0);
+  expect(tree.root.findByType('History' as any)).toBeDefined();
 });

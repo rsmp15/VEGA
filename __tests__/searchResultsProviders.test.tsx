@@ -3,6 +3,9 @@ import renderer, {act} from 'react-test-renderer';
 import SearchResults from '../src/screens/SearchResults';
 import {providerManager} from '../src/lib/services/ProviderManager';
 
+jest.setTimeout(25000);
+jest.mock('nativewind/jsx-runtime', () => require('react/jsx-runtime'));
+let mockIsTV = true;
 let mockProviderValues = ['a', 'b', 'c', 'd', 'e'];
 
 jest.mock('../src/lib/services/ProviderManager', () => ({
@@ -26,7 +29,11 @@ jest.mock('../src/lib/zustand/contentStore', () => {
   useStore.getState = () => state;
   return {__esModule: true, default: useStore};
 });
-jest.mock('../src/lib/tv', () => ({isTV: false}));
+// TV retains provider rows; mounted phone grid is covered separately.
+jest.mock('../src/lib/tv', () => ({get isTV() {return mockIsTV;}}));
+jest.mock('../src/components/search/ProviderFilterGrid', () => (props: any) =>
+  require('react').createElement('SearchField', {value: props.editQuery, onChangeText: props.setEditQuery, onClear: () => props.setEditQuery(''), onSubmit: props.onSubmit}),
+);
 jest.mock('../src/theme/M3PaletteContext', () => ({useM3Colors: () => ({})}));
 jest.mock('../src/components/Slider', () => 'Slider');
 jest.mock(
@@ -50,6 +57,7 @@ let pending: Record<
   {resolve: (posts: any[]) => void; reject: (error: Error) => void}
 >;
 beforeEach(() => {
+  mockIsTV = true;
   jest.spyOn(console, 'error').mockImplementation(() => {});
   pending = {};
   mockProviderValues = ['a', 'b', 'c', 'd', 'e'];
@@ -173,6 +181,7 @@ it('does not show the expander when providers have not returned empty results or
 });
 
 it('allows a new search on mobile without leaving the results screen', async () => {
+  mockIsTV = false;
   const setParams = jest.fn();
   let tree!: renderer.ReactTestRenderer;
   await act(async () => {

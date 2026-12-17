@@ -17,6 +17,7 @@ import {fetchIMDbSuggestions, type IMDbSuggestion} from '../lib/services/imdbSug
 import {sanitizeSearchQuery} from '../lib/utils/helpers';
 import SearchSuggestions from '../components/search/SearchSuggestions';
 import SearchHistory from '../components/search/SearchHistory';
+import SearchDiscoveryGrid from '../components/search/SearchDiscoveryGrid';
 import TitleMatchTypeFilters, {
   TITLE_MATCH_TYPES,
   titleMatchType,
@@ -395,28 +396,53 @@ const Search = () => {
     ? searchResults.filter(item => item.Type === effectiveMatchFilter)
     : searchResults;
 
+  const historyOrPrompt = searchHistory.length > 0 ? (
+    <View style={{flex: 1}}>
+      <SearchHistory history={searchHistory} onSelectSearch={handleSearch}
+        onRemoveSearch={removeHistoryItem} onClearHistory={clearHistory}
+        searchFieldNodeHandle={searchFieldNode} onFirstItemNodeHandle={setFirstItemNode} />
+    </View>
+  ) : (
+    <CenteredStateViewport centered={!isTV} bottomClearance={searchFieldFocused ? 0 : floatingTabBarInset}>
+      <View style={isTV ? styles.tvEmpty : styles.phoneEmpty}>
+        {isTV ? (
+          <View style={[styles.tvEmptyIcon, {borderColor: colors.outlineVariant, backgroundColor: colors.surfaceContainerHigh}]}>
+            <CinemaGlass dark={darkGlass} />
+            <AppIcon name="magnify" size={32} color={colors.onSurface} />
+          </View>
+        ) : (
+          <StateAccentMotion accent="search" size={42} color={colors.primary}
+            enabled={showFreshSearchAccent} compact={!showFreshSearchAccent}>
+            <AppIcon name="magnify" size={42} color={colors.onSurface} />
+          </StateAccentMotion>
+        )}
+        <AppText role="bodyLarge" className="text-center text-m3-on-surface">Search by title</AppText>
+        <AppText role="bodyMedium" className="mt-1 text-center text-m3-on-surface-variant">
+          Find movies, series and anime across your installed providers.
+        </AppText>
+      </View>
+    </CenteredStateViewport>
+  );
+  const showDiscovery = !isTV && !searchText.trim() && !searchFieldFocused;
   return (
-    <ScreenSafeArea className="flex-1 bg-m3-background">
+    <ScreenSafeArea className="flex-1 bg-m3-background" style={!isTV && darkGlass ? styles.black : undefined}>
       {/* Title Section */}
       <HeaderContainer
         {...(!isTV && !reduceMotion ? {entering: FadeInDown.duration(300)} : {})}
-        className="px-4 pt-5">
+        style={isTV ? styles.tvHeader : [styles.phoneHeader, darkGlass && styles.black]}>
         {isTV ? (
           <AppText role="bodyLarge" style={{color: colors.onSurfaceVariant, marginBottom: 18}}>
             Search across all providers
           </AppText>
         ) : (
-          <View style={[styles.searchIntro, {borderColor: colors.outlineVariant, backgroundColor: colors.surfaceContainerHigh}]}>
-            <CinemaGlass dark={darkGlass} />
-            <AppText accessibilityRole="header" role="headlineSmallEmphasized" style={{color: colors.onSurface}}>
-              Search
-            </AppText>
-          </View>
+          <AppText accessibilityRole="header" role="headlineLargeEmphasized"
+            style={{color: colors.onSurface, marginBottom: 16}}>Search</AppText>
         )}
-        <View className="flex-row items-center space-x-3 mb-3">
+        <View className="flex-row items-center space-x-3" style={{marginBottom: isTV ? 12 : 22}}>
           <View className="flex-1">
             <GlassSearchField
               ref={searchFieldRef}
+              presentation={!isTV ? 'apple' : undefined}
               value={searchText}
               onFocusChange={isTV ? undefined : setSearchFieldFocused}
               onChangeText={handleTextChange}
@@ -453,7 +479,7 @@ const Search = () => {
       </HeaderContainer>
 
       {/* Search Content */}
-      <View className="flex-1">
+      <View className="flex-1" style={!isTV && darkGlass ? styles.black : undefined}>
         <View className="flex-1">
           {showSuggestions ? (
             <View style={{flex: 1}}>
@@ -481,50 +507,9 @@ const Search = () => {
                 keyboardShouldPersistTaps="handled"
               />
             </TVFocusGuide>
-          ) : searchHistory.length > 0 ? (
-            <View style={{flex: 1}}>
-              <SearchHistory
-                history={searchHistory}
-                onSelectSearch={handleSearch}
-                onRemoveSearch={removeHistoryItem}
-                onClearHistory={clearHistory}
-                searchFieldNodeHandle={searchFieldNode}
-                onFirstItemNodeHandle={setFirstItemNode}
-              />
-            </View>
-          ) : (
-            <CenteredStateViewport
-              centered={!isTV}
-              bottomClearance={searchFieldFocused ? 0 : floatingTabBarInset}>
-              <View style={isTV ? styles.tvEmpty : styles.phoneEmpty}>
-                {isTV ? (
-                  <View style={[styles.tvEmptyIcon, {borderColor: colors.outlineVariant, backgroundColor: colors.surfaceContainerHigh}]}>
-                    <CinemaGlass dark={darkGlass} />
-                    <AppIcon name="magnify" size={32} color={colors.onSurface} />
-                  </View>
-                ) : (
-                  <StateAccentMotion
-                    accent="search"
-                    size={42}
-                    color={colors.primary}
-                    enabled={showFreshSearchAccent}
-                    compact={!showFreshSearchAccent}>
-                    <AppIcon name="magnify" size={42} color={colors.onSurface} />
-                  </StateAccentMotion>
-                )}
-                <AppText
-                  role="bodyLarge"
-                  className="text-center text-m3-on-surface">
-                  Search by title
-                </AppText>
-                <AppText
-                  role="bodyMedium"
-                  className="mt-1 text-center text-m3-on-surface-variant">
-                  Find movies, series and anime across your installed providers.
-                </AppText>
-              </View>
-            </CenteredStateViewport>
-          )}
+          ) : showDiscovery ? (
+            <SearchDiscoveryGrid fallback={historyOrPrompt} bottom={floatingTabBarInset + 16} />
+          ) : historyOrPrompt}
         </View>
       </View>
     </ScreenSafeArea>
@@ -532,15 +517,9 @@ const Search = () => {
 };
 
 const styles = StyleSheet.create({
-  searchIntro: {
-    borderRadius: 18,
-    borderWidth: StyleSheet.hairlineWidth,
-    gap: 6,
-    marginBottom: 14,
-    overflow: 'hidden',
-    paddingHorizontal: 19,
-    paddingVertical: 10,
-  },
+  black: {backgroundColor: '#000000'},
+  phoneHeader: {paddingHorizontal: 20, paddingTop: 9},
+  tvHeader: {paddingHorizontal: 16, paddingTop: 20},
   phoneEmpty: {alignItems: 'center', justifyContent: 'center'},
   tvEmpty: {flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32},
   tvEmptyIcon: {
