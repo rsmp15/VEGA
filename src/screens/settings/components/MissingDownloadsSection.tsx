@@ -1,4 +1,4 @@
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from '../../../components/ui/AppIcon';
 import React, {useState} from 'react';
 import {reconcileCompletedDownloadOutputs} from '../../../lib/downloadReconciliation';
 import {Text, View} from 'react-native';
@@ -68,7 +68,7 @@ const MissingDownloadsSection = ({primary: _primary}: {primary: string}) => {
               backgroundColor: colors.error,
               borderRadius: 16,
             }}>
-            <MaterialCommunityIcons
+            <AppIcon
               name="file-alert-outline"
               size={24}
               color={colors.onError}

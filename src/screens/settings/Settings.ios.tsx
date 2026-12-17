@@ -9,7 +9,7 @@ import {
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {NativeStackNavigationProp, NativeStackScreenProps} from '@react-navigation/native-stack';
 import {useNavigation} from '@react-navigation/native';
-import {MaterialIcons} from '@expo/vector-icons';
+import AppIcon from '../../components/ui/AppIcon';
 import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
 import ScreenSafeArea from '../../components/ui/ScreenSafeArea';
 import ProviderAdultBadge from '../../components/ProviderAdultBadge';
@@ -317,7 +317,7 @@ const Settings = ({navigation}: Props) => {
                             </AppText>
                             {item.adult === true ? <ProviderAdultBadge /> : null}
                             {isSelected ? (
-                              <MaterialIcons
+                              <AppIcon
                                 name="check-circle"
                                 size={16}
                                 color={colors.primary}

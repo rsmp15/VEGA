@@ -1,4 +1,4 @@
-import {MaterialCommunityIcons} from '@expo/vector-icons';
+import AppIcon from './ui/AppIcon';
 import React from 'react';
 import {ActivityIndicator, Modal, ScrollView, Text as ReactNativeText, View} from 'react-native';
 import Markdown, {MarkdownIt} from 'react-native-markdown-display';
@@ -40,7 +40,7 @@ export interface AppDialogProps {
 export const variantStyles: Record<
   AppDialogVariant,
   {
-    icon: React.ComponentProps<typeof MaterialCommunityIcons>['name'];
+    icon: React.ComponentProps<typeof AppIcon>['name'];
     colorRole: 'primary' | 'tertiary' | 'secondary' | 'error';
   }
 > = {
@@ -100,7 +100,7 @@ const AppDialogModal = ({
       accessibilityState={{checked}}
       registerScreenFocus={false}
       style={{alignItems: 'center', flexDirection: 'row', gap: 8, minHeight: 48}}>
-      <MaterialCommunityIcons
+      <AppIcon
         name={checked ? 'checkbox-marked' : 'checkbox-blank-outline'}
         size={24}
         color={checked ? colors.primary : colors.onSurfaceVariant}
@@ -164,7 +164,7 @@ const AppDialogModal = ({
               flexDirection: 'row',
               marginBottom: 16,
             }}>
-            <MaterialCommunityIcons
+            <AppIcon
               name={appearance.icon}
               size={24}
               color={iconColor}

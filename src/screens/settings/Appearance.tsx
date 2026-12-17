@@ -1,6 +1,6 @@
 import {SettingsSearchScrollView} from '../../components/ui/SettingsSearchTarget';
 import {useFocusEffect} from '@react-navigation/native';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from '../../components/ui/AppIcon';
 import type {NativeStackScreenProps} from '@react-navigation/native-stack';
 import React, {useCallback, useState} from 'react';
 import {BackHandler, View} from 'react-native';
@@ -36,12 +36,6 @@ const Appearance = ({navigation}: Props) => {
   const floatingTabBarInset = useFloatingTabBarInset();
   const {topInset, onScroll: handleTopBlurScroll, blurElement} = useSettingsTopBlur();
   const [showBottomBarStyles, setShowBottomBarStyles] = useState(false);
-  const showTabBarLabels = useNavigationPreferencesStore(
-    state => state.showTabBarLabels,
-  );
-  const setShowTabBarLabels = useNavigationPreferencesStore(
-    state => state.setShowTabBarLabels,
-  );
   const showHamburgerMenu = useNavigationPreferencesStore(
     state => state.showHamburgerMenu,
   );
@@ -110,7 +104,7 @@ const Appearance = ({navigation}: Props) => {
               marginRight: 10,
               width: 44,
             }}>
-            <MaterialCommunityIcons
+            <AppIcon
               name="arrow-left"
               size={28}
               color={colors.onBackground}
@@ -139,12 +133,6 @@ const Appearance = ({navigation}: Props) => {
               onValueChange={setHideGlassTabBarInSubpages}
             />
           )}
-          <SettingsSwitchRow
-            title="Tab bar labels"
-            description="Show destination names below navigation icons"
-            value={showTabBarLabels}
-            onValueChange={setShowTabBarLabels}
-          />
           <SettingsSwitchRow
             title="Hide downloads tab"
             description="Move Downloads from the tab bar to Settings"

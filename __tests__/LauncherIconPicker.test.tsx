@@ -35,7 +35,6 @@ jest.mock('../src/platform/feedback', () => ({
   Toast: {show: jest.fn(), LONG: 1},
 }));
 
-jest.mock('@expo/vector-icons/MaterialCommunityIcons', () => 'Mark');
 jest.mock('react-native-linear-gradient', () => 'LinearGradient');
 
 import React from 'react';

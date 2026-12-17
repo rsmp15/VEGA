@@ -1,4 +1,4 @@
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from './ui/AppIcon';
 import {StyleSheet, useWindowDimensions, View} from 'react-native';
 import {FlatList} from 'react-native-gesture-handler';
 import React, {
@@ -328,7 +328,7 @@ const Slider = ({
                 style={{color: colors.primary, marginRight: 2}}>
                 See all
               </AppText>
-              <MaterialCommunityIcons
+              <AppIcon
                 name="chevron-right"
                 color={colors.primary}
                 size={18}
@@ -442,7 +442,7 @@ const Slider = ({
                       justifyContent: 'center',
                       marginBottom: 10,
                     }}>
-                    <MaterialCommunityIcons
+                    <AppIcon
                       name="arrow-right"
                       color={colors.primary}
                       size={26}

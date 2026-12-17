@@ -1,4 +1,4 @@
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from '../ui/AppIcon';
 import React, {useEffect, useState} from 'react';
 import {Image, View} from 'react-native';
 import AppText from '../ui/Text';
@@ -82,7 +82,7 @@ export const RemoteMediaCard: React.FC<RemoteMediaCardProps> = ({
               style={{height: '100%', width: '100%'}}
             />
           ) : poster ? null : (
-            <MaterialCommunityIcons
+            <AppIcon
               name="movie-open-outline"
               size={56}
               color={colors.onSurfaceVariant}

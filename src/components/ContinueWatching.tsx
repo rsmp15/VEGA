@@ -1,5 +1,5 @@
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import AppIcon from './ui/AppIcon';
+
 import {useNavigation, type CompositeNavigationProp} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import React, {useCallback, useMemo, useState} from 'react';
@@ -294,7 +294,7 @@ const ContinueWatching = ({localOnly = false}: {localOnly?: boolean}) => {
                 accessibilityLabel="Exit Continue Watching selection"
                 onPress={handleExitSelection}
                 style={{padding: 6}}>
-                <MaterialCommunityIcons
+                <AppIcon
                   name="close"
                   size={22}
                   color={colors.onBackground}
@@ -305,7 +305,7 @@ const ContinueWatching = ({localOnly = false}: {localOnly?: boolean}) => {
                 activeOpacity={0.7}
                 onPress={handleExitSelection}
                 hitSlop={{top: 8, bottom: 8, left: 8, right: 8}}>
-                <MaterialCommunityIcons
+                <AppIcon
                   name="close"
                   size={22}
                   color={colors.onBackground}
@@ -340,7 +340,7 @@ const ContinueWatching = ({localOnly = false}: {localOnly?: boolean}) => {
                   justifyContent: 'center',
                   padding: 6,
                 }}>
-                <MaterialIcons
+                <AppIcon
                   name="select-all"
                   size={22}
                   color={
@@ -358,7 +358,7 @@ const ContinueWatching = ({localOnly = false}: {localOnly?: boolean}) => {
                   justifyContent: 'center',
                   padding: 6,
                 }}>
-                <MaterialIcons
+                <AppIcon
                   name="select-all"
                   size={22}
                   color={
@@ -381,7 +381,7 @@ const ContinueWatching = ({localOnly = false}: {localOnly?: boolean}) => {
                   width: 32,
                   height: 32,
                 }}>
-                <MaterialCommunityIcons
+                <AppIcon
                   name="trash-can-outline"
                   size={18}
                   color={colors.onErrorContainer}
@@ -401,7 +401,7 @@ const ContinueWatching = ({localOnly = false}: {localOnly?: boolean}) => {
                   width: 32,
                   height: 32,
                 }}>
-                <MaterialCommunityIcons
+                <AppIcon
                   name="trash-can-outline"
                   size={18}
                   color={colors.onErrorContainer}

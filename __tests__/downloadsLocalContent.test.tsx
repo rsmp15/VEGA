@@ -19,10 +19,6 @@ jest.mock('react-native-haptic-feedback', () => ({
   default: {trigger: jest.fn()},
   HapticFeedbackTypes: {},
 }));
-jest.mock(
-  '@expo/vector-icons/MaterialCommunityIcons',
-  () => 'MaterialCommunityIcons',
-);
 jest.mock('../src/theme/M3PaletteContext', () => ({
   useM3Colors: () => ({background: '#000', primary: '#abc'}),
 }));

@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import {Image, ScrollView, View} from 'react-native';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from './ui/AppIcon';
 import {isTV} from '../lib/tv';
 import {useM3Colors} from '../theme/M3PaletteContext';
 import {useTVFocusBorderColor} from '../lib/tv/useTVFocusBorderColor';
@@ -54,7 +54,7 @@ export const EpisodeDetailsDialog: React.FC<EpisodeDetailsDialogProps> = ({
             justifyContent: 'center',
             width: '100%',
           }}>
-          <MaterialCommunityIcons
+          <AppIcon
             name="image-off-outline"
             size={44}
             color={colors.onSurfaceVariant}
@@ -89,7 +89,7 @@ export const EpisodeDetailsDialog: React.FC<EpisodeDetailsDialogProps> = ({
               focusBorderColor={focusBorderColor}
               onPress={onDismiss}
               style={{padding: 4}}>
-              <MaterialCommunityIcons
+              <AppIcon
                 name="close"
                 size={24}
                 color={colors.onSurfaceVariant}

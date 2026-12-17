@@ -1,4 +1,4 @@
-import type MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from '../../components/ui/AppIcon';
 import type React from 'react';
 
 /**
@@ -7,7 +7,7 @@ import type React from 'react';
  * src/lib/library/libraryIcons.ts there), so a category made on one app
  * shows the same icon on the other after sync.
  */
-type IconName = React.ComponentProps<typeof MaterialCommunityIcons>['name'];
+type IconName = React.ComponentProps<typeof AppIcon>['name'];
 
 export const LIBRARY_ICONS: Record<string, IconName> = {
   bookmark: 'bookmark',

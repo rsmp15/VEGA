@@ -11,7 +11,7 @@ import {
 import {useIsFocused} from '@react-navigation/native';
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {SettingsStackParamList} from '../../App';
-import {MaterialCommunityIcons, FontAwesome6} from '@expo/vector-icons';
+import AppIcon from '../../components/ui/AppIcon';
 import useContentStore from '../../lib/zustand/contentStore';
 import {
   extensionStorage,
@@ -836,7 +836,7 @@ const Extensions = ({navigation, route}: Props) => {
               backgroundColor: colors.surfaceContainerHigh,
               borderRadius: 16,
             }}>
-            <FontAwesome6 name="arrow-left" size={20} color={colors.onSurface} />
+            <AppIcon name="arrow-left" size={20} color={colors.onSurface} />
           </TVFocusable>
           <View className="mx-4 flex-1">
             <AppText
@@ -862,7 +862,7 @@ const Extensions = ({navigation, route}: Props) => {
             backgroundColor: colors.surfaceContainerHigh,
             borderRadius: 16,
           }}>
-          <MaterialCommunityIcons
+          <AppIcon
             name="refresh"
             size={22}
             color={colors.primary}
@@ -948,7 +948,7 @@ const Extensions = ({navigation, route}: Props) => {
         }>
         {currentData.length === 0 ? (
           <View className="flex-1 justify-center items-center py-20">
-            <MaterialCommunityIcons
+            <AppIcon
               name="package-variant"
               size={64}
               color={colors.onSecondaryContainer}
@@ -987,7 +987,7 @@ const Extensions = ({navigation, route}: Props) => {
         onScroll={handleScroll}
         scrollEventThrottle={32}
         ListEmptyComponent={<View className="flex-1 justify-center items-center py-20">
-            <MaterialCommunityIcons
+            <AppIcon
               name="package-variant"
               size={64}
               color={colors.onSecondaryContainer}

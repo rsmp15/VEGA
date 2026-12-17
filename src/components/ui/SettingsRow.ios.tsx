@@ -1,5 +1,5 @@
 import {SettingsSearchAnchor} from './SettingsSearchTarget';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from './AppIcon';
 import React, {ReactNode} from 'react';
 import {Pressable, StyleSheet, View} from 'react-native';
 import {useM3Colors} from '../../theme/M3PaletteContext';
@@ -8,7 +8,7 @@ import AppText from './Text';
 interface SettingsRowProps {
   title: string;
   description?: string;
-  icon?: React.ComponentProps<typeof MaterialCommunityIcons>['name'];
+  icon?: React.ComponentProps<typeof AppIcon>['name'];
   onPress?: () => void;
   onFocus?: () => void;
   trailing?: ReactNode;
@@ -52,7 +52,7 @@ const SettingsRow = React.forwardRef<View, SettingsRowProps>(
                   justifyContent: 'center',
                   backgroundColor: colors.secondaryContainer,
                 }}>
-                <MaterialCommunityIcons
+                <AppIcon
                   name={icon}
                   size={18}
                   color={colors.onSecondaryContainer}
@@ -76,7 +76,7 @@ const SettingsRow = React.forwardRef<View, SettingsRowProps>(
               <View style={{flexDirection: 'row', alignItems: 'center', gap: 6}}>
                 {trailing}
                 {onPress ? (
-                  <MaterialCommunityIcons
+                  <AppIcon
                     name="chevron-right"
                     size={20}
                     color={colors.onSurfaceVariant}
@@ -85,7 +85,7 @@ const SettingsRow = React.forwardRef<View, SettingsRowProps>(
                 ) : null}
               </View>
             ) : onPress ? (
-              <MaterialCommunityIcons
+              <AppIcon
                 name="chevron-right"
                 size={20}
                 color={colors.onSurfaceVariant}

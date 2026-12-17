@@ -1,7 +1,7 @@
 import React, {useState} from 'react';
 import {Image, Text, View} from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from '../../../components/ui/AppIcon';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {useM3Colors} from '../../../theme/M3PaletteContext';
 import {isTV} from '../../../lib/tv';
@@ -113,7 +113,7 @@ export default function DetailsHero({
             marginTop: isTV ? 24 : insets.top + 12,
             width: 48,
           }}>
-          <MaterialCommunityIcons
+          <AppIcon
             name="arrow-left"
             size={26}
             color="#FFFFFF"

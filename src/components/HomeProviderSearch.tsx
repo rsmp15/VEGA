@@ -1,7 +1,7 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {Keyboard, Modal, Pressable, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from './ui/AppIcon';
 import {useNavigation} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import type {HomeStackParamList} from '../App';
@@ -150,7 +150,7 @@ export default function HomeProviderSearch({searchActive, setSearchActive}: {sea
                 justifyContent: 'center',
                 width: 44,
               }}>
-              <MaterialCommunityIcons
+              <AppIcon
                 name="arrow-left"
                 size={26}
                 color={colors.onSurface}
@@ -172,7 +172,7 @@ export default function HomeProviderSearch({searchActive, setSearchActive}: {sea
                 opacity: pressed ? 0.62 : 1,
                 width: 44,
               })}>
-              <MaterialCommunityIcons
+              <AppIcon
                 name="arrow-left"
                 size={26}
                 color={colors.onSurface}
@@ -213,7 +213,7 @@ export default function HomeProviderSearch({searchActive, setSearchActive}: {sea
                 justifyContent: 'center',
                 width: 44,
               }}>
-              <MaterialCommunityIcons
+              <AppIcon
                 name="close"
                 size={22}
                 color={colors.onSurfaceVariant}

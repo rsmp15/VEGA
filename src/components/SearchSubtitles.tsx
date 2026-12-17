@@ -16,7 +16,7 @@ import {
 } from 'react-native';
 import {Toast} from '../platform/feedback';
 import {SafeAreaView} from 'react-native-safe-area-context';
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import AppIcon from './ui/AppIcon';
 import React, {useEffect, useRef, useState} from 'react';
 import {TextTrackType} from 'react-native-video';
 import DropdownField from './ui/DropdownField';
@@ -307,7 +307,7 @@ const SearchSubtitles = ({
 
                 }}
                 onPress={() => setSearchModalVisible(false)}>
-                <MaterialIcons name="arrow-back" size={25} color={colors.onSurface} />
+                <AppIcon name="arrow-back" size={25} color={colors.onSurface} />
               </Pressable>
               <View className="ml-3" style={{flex: 1, minWidth: 0}}>
                 <AppText className="text-xl font-bold" style={{color: colors.onSurface}}>
@@ -418,7 +418,7 @@ const SearchSubtitles = ({
                   {loading ? (
                     <ActivityIndicator size="small" color={colors.onSurfaceVariant} />
                   ) : (
-                    <MaterialIcons name="search" size={24}
+                    <AppIcon name="search" size={24}
                       color={!searchQuery.trim() ? colors.onSurfaceVariant : colors.onPrimary} />
                   )}
                   <AppText role="labelLarge" style={{fontWeight: '700',
@@ -515,13 +515,13 @@ const SearchSubtitles = ({
                         )}
                       </View>
                     )}
-                    <MaterialIcons name="add" size={22} color={primary} />
+                    <AppIcon name="add" size={22} color={primary} />
                   </Pressable>
                 ))
               )}
               {searchResults.length === 0 && !loading && (
                 <View className="w-full h-full justify-center items-center">
-                  <MaterialIcons
+                  <AppIcon
                     name={error ? 'error-outline' : 'subtitles'}
                     size={38}
                     color={error ? colors.error : colors.onSurfaceVariant}

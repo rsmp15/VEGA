@@ -1,6 +1,6 @@
 import {normalizeContentTags} from '../lib/contentTags';
 import {fitArtworkSize} from '../lib/artworkLayout';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from './ui/AppIcon';
 import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
 import {settingsStorage} from '../lib/storage';
 import {useIsFocused, useNavigation} from '@react-navigation/native';
@@ -172,7 +172,7 @@ export const HeroTopButton = React.forwardRef<
   {
     disabled?: boolean;
     filled?: boolean;
-    icon: React.ComponentProps<typeof MaterialCommunityIcons>['name'];
+    icon: React.ComponentProps<typeof AppIcon>['name'];
     iconColor: string;
     label: string;
     onPress: () => void;
@@ -232,7 +232,7 @@ export const HeroTopButton = React.forwardRef<
             width: 48,
           }}>
           {({focused}) => (
-            <MaterialCommunityIcons
+            <AppIcon
               name={icon}
               size={28}
               color={filled ? '#FFFFFF' : focused ? '#FFFFFF' : iconColor}
@@ -264,7 +264,7 @@ export const HeroTopButton = React.forwardRef<
           width: 48,
         }}>
         <CinemaGlass dark={glassDark} />
-        <MaterialCommunityIcons
+        <AppIcon
           name={icon}
           size={filled ? 25 : 23}
           color={filled ? '#FFFFFF' : iconColor}
@@ -866,7 +866,7 @@ const Hero = memo(
                     styles.playButton,
                     {backgroundColor: pressed ? '#CED7E8' : '#F3F6FC'},
                   ]}>
-                  <MaterialCommunityIcons name="play" size={20} color="#111627" />
+                  <AppIcon name="play" size={20} color="#111627" />
                   <AppText numberOfLines={1} role="labelLargeEmphasized" style={{color: '#111627'}}>
                     Watch options
                   </AppText>
@@ -897,7 +897,7 @@ const Hero = memo(
                   onPress={toggleLibrary}
                   style={({pressed}) => [styles.saveButton, pressed && {opacity: 0.75}]}>
                   <CinemaGlass dark />
-                  <MaterialCommunityIcons name={inLibrary ? 'check' : 'plus'} size={19} color="#FFFFFF" />
+                  <AppIcon name={inLibrary ? 'check' : 'plus'} size={19} color="#FFFFFF" />
                   <AppText numberOfLines={1} role="labelLargeEmphasized" style={{color: '#FFFFFF'}}>
                     {inLibrary ? 'Saved' : 'My List'}
                   </AppText>

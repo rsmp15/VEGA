@@ -6,7 +6,7 @@ import type {NativeStackScreenProps} from '@react-navigation/native-stack';
 import React, {useState, useCallback} from 'react';
 import {View, BackHandler, Platform} from 'react-native';
 import {Toast} from '../../platform/feedback';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from '../../components/ui/AppIcon';
 import type {SettingsStackParamList} from '../../App';
 import {settingsStorage, PLAYER_RESIZE_MODES, SEEK_INTERVAL_OPTIONS, PLAYBACK_SPEED_MIN, PLAYBACK_SPEED_MAX, PLAYBACK_SPEED_STEP} from '../../lib/storage';
 import {torrentManager} from '../../lib/torrentManager';
@@ -138,7 +138,7 @@ export default function PlayerSettings({navigation}: Props) {
                 marginRight: 10,
                 width: 44,
               }}>
-              <MaterialCommunityIcons
+              <AppIcon
                 name="arrow-left"
                 size={28}
                 color={colors.onBackground}

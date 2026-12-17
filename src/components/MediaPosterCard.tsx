@@ -1,5 +1,5 @@
 import {NavigationContext} from '@react-navigation/native';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from './ui/AppIcon';
 import React from 'react';
 import {
   Image,
@@ -322,7 +322,7 @@ const MediaPosterCardBase = React.forwardRef<View, MediaPosterCardProps>(
                           : 'rgba(255,255,255,0.6)',
                       }}>
                       {selected ? (
-                        <MaterialCommunityIcons
+                        <AppIcon
                           name="check"
                           size={14}
                           color={colors.onPrimary}

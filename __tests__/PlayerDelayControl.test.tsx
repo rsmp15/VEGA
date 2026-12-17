@@ -2,15 +2,6 @@ import React, {useState} from 'react';
 import renderer, {act} from 'react-test-renderer';
 import PlayerDelayControl from '../src/components/PlayerDelayControl';
 
-jest.mock('@expo/vector-icons/MaterialIcons', () => {
-  const ReactModule = require('react');
-  const {View} = require('react-native');
-
-  return {
-    __esModule: true,
-    default: (props: object) => ReactModule.createElement(View, props),
-  };
-});
 
 jest.mock('../src/lib/tv/useTVFocusBorderColor', () => ({
   useTVFocusBorderColor: (color: string) => color,

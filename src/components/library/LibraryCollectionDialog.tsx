@@ -1,4 +1,4 @@
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from '../ui/AppIcon';
 import React, {useEffect, useMemo, useState} from 'react';
 import {
   Keyboard,
@@ -275,7 +275,7 @@ const LibraryCollectionDialog = ({
             justifyContent: 'center',
             width: 40,
           }}>
-          <MaterialCommunityIcons
+          <AppIcon
             name="arrow-left"
             size={22}
             color={colors.onSurfaceVariant}
@@ -349,7 +349,7 @@ const LibraryCollectionDialog = ({
                   }}>
                   {row.name}
                 </AppText>
-                <MaterialCommunityIcons
+                <AppIcon
                   name={
                     checked ? 'checkbox-marked-circle' : 'checkbox-blank-circle-outline'
                   }
@@ -390,7 +390,7 @@ const LibraryCollectionDialog = ({
                 justifyContent: 'center',
                 width: isTV ? 36 : 32,
               }}>
-              <MaterialCommunityIcons
+              <AppIcon
                 name="plus"
                 size={24}
                 color={colors.primary}
@@ -574,7 +574,7 @@ const LibraryCollectionDialog = ({
                   width: isTV ? 30 : 26,
                 }}>
                 {selected ? (
-                  <MaterialCommunityIcons
+                  <AppIcon
                     name="check"
                     size={16}
                     color={

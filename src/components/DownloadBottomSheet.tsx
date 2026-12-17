@@ -1,6 +1,6 @@
 import DownloadPreview from './DownloadPreview';
 import {usesExternalApp} from '../lib/externalApps';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from './ui/AppIcon';
 import {Platform, Text, TouchableOpacity, View, Modal, ScrollView, StyleSheet, UIManager, findNodeHandle, type StyleProp, type ViewStyle} from 'react-native';
 import {Toast} from '../platform/feedback';
 import {isTorrentStream} from '../lib/torrentStream';
@@ -296,7 +296,7 @@ const DownloadBottomSheet = ({
                 justifyContent: 'center',
                 width: 38,
               }}>
-              <MaterialCommunityIcons
+              <AppIcon
                 name="check-circle"
                 size={22}
                 color={colors.onPrimaryContainer}
@@ -339,7 +339,7 @@ const DownloadBottomSheet = ({
               justifyContent: 'center',
               width: 38,
             }}>
-            <MaterialCommunityIcons
+            <AppIcon
               name="delete-outline"
               size={20}
               color={colors.onErrorContainer}
@@ -360,7 +360,7 @@ const DownloadBottomSheet = ({
     if (error && streams.length === 0) {
       return (
         <View style={{ alignItems: 'center', paddingVertical: 36 }}>
-          <MaterialCommunityIcons
+          <AppIcon
             name="alert-circle-outline"
             size={40}
             color={colors.error}
@@ -382,7 +382,7 @@ const DownloadBottomSheet = ({
     if (streams.length === 0) {
       return (
         <View style={{ alignItems: 'center', paddingVertical: 36 }}>
-          <MaterialCommunityIcons
+          <AppIcon
             name="cloud-off-outline"
             size={40}
             color={colors.onSurfaceVariant}
@@ -546,7 +546,7 @@ const DownloadBottomSheet = ({
               justifyContent: 'center',
               padding: 8,
             }}>
-            <MaterialCommunityIcons
+            <AppIcon
               name="content-copy"
               size={18}
               color={colors.onSurfaceVariant}
@@ -573,7 +573,7 @@ const DownloadBottomSheet = ({
               justifyContent: 'center',
               padding: 8,
             }}>
-            <MaterialCommunityIcons
+            <AppIcon
               name={isAlwaysExternal ? 'download-outline' : 'open-in-new'}
               size={18}
               color={colors.onSurfaceVariant}
@@ -604,7 +604,7 @@ const DownloadBottomSheet = ({
     if (!hasSubtitles) {
       return (
         <View style={{ alignItems: 'center', paddingVertical: 36 }}>
-          <MaterialCommunityIcons
+          <AppIcon
             name="subtitles-outline"
             size={40}
             color={colors.onSurfaceVariant}
@@ -646,7 +646,7 @@ const DownloadBottomSheet = ({
           gap: 10,
           flex: 1,
         }}>
-        <MaterialCommunityIcons
+        <AppIcon
           name="check-circle"
           size={20}
           color={colors.primary}
@@ -677,7 +677,7 @@ const DownloadBottomSheet = ({
           justifyContent: 'center',
           width: 34,
         }}>
-        <MaterialCommunityIcons
+        <AppIcon
           name="delete-outline"
           size={18}
           color={colors.onErrorContainer}
@@ -776,7 +776,7 @@ const DownloadBottomSheet = ({
               justifyContent: 'center',
               padding: 8,
             }}>
-            <MaterialCommunityIcons
+            <AppIcon
               name="content-copy"
               size={18}
               color={colors.onSurfaceVariant}
@@ -803,7 +803,7 @@ const DownloadBottomSheet = ({
               justifyContent: 'center',
               padding: 8,
             }}>
-            <MaterialCommunityIcons
+            <AppIcon
               name="open-in-new"
               size={18}
               color={colors.onSurfaceVariant}
@@ -827,7 +827,7 @@ const DownloadBottomSheet = ({
                 justifyContent: 'center',
                 width: 34,
               }}>
-              <MaterialCommunityIcons
+              <AppIcon
                 name="delete-outline"
                 size={18}
                 color={colors.onErrorContainer}
@@ -902,7 +902,7 @@ const DownloadBottomSheet = ({
                 paddingHorizontal: 14,
                 paddingVertical: 12,
               }}>
-              <MaterialCommunityIcons
+              <AppIcon
                 name="earth"
                 size={22}
                 color={colors.onSurfaceVariant}

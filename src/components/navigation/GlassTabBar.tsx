@@ -56,7 +56,7 @@ const LIGHT_GLASS_GRADIENT_COLORS = [
   'rgba(242, 242, 247, 0.74)',
 ];
 
-const GlassTabBarBackdrop = React.memo(function GlassTabBarBackdrop({
+const GlassTabBarBackdrop = React.memo(function BarBackdrop({
   blurActive,
   blurTarget,
   isLight,
@@ -100,7 +100,7 @@ const GlassTabBarBackdrop = React.memo(function GlassTabBarBackdrop({
   );
 });
 
-export const GlassTabBar = React.memo(function GlassTabBar({
+export const GlassTabBar = React.memo(function GlassBar({
   items,
   selectedIndex,
   showLabels,

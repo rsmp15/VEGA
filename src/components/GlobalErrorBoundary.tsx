@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import useThemeStore from '../lib/zustand/themeStore';
 import TVTouchable from './tv/TVTouchable';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import AppIcon from './ui/AppIcon';
 import * as Application from 'expo-application';
 import * as Updates from 'expo-updates';
 import {getEmbeddedAppExtra} from '../lib/appBuildConfig';
@@ -227,7 +227,7 @@ const ErrorFallbackUI: React.FC<ErrorFallbackUIProps> = ({
           <View
             className="w-20 h-20 rounded-full items-center justify-center mb-4"
             style={{backgroundColor: `${primary}20`}}>
-            <Ionicons name="warning" size={40} color="#ef4444" />
+            <AppIcon name="warning" size={40} color="#ef4444" />
           </View>
 
           <Text className="text-white text-2xl font-bold text-center mb-2">
@@ -274,7 +274,7 @@ const ErrorFallbackUI: React.FC<ErrorFallbackUIProps> = ({
             className="bg-red-600 rounded-lg py-4 px-6 items-center"
             activeOpacity={0.8}>
             <View className="flex-row items-center">
-              <Ionicons name="refresh" size={20} color="white" />
+              <AppIcon name="refresh" size={20} color="white" />
               <Text className="text-white font-semibold text-base ml-2">
                 Restart App
               </Text>
@@ -287,7 +287,7 @@ const ErrorFallbackUI: React.FC<ErrorFallbackUIProps> = ({
             style={{backgroundColor: `${primary}20`}}
             activeOpacity={0.8}>
             <View className="flex-row items-center">
-              <Ionicons name="arrow-back" size={20} color={primary} />
+              <AppIcon name="arrow-back" size={20} color={primary} />
               <Text
                 className="font-semibold text-base ml-2"
                 style={{color: primary}}>
@@ -302,7 +302,7 @@ const ErrorFallbackUI: React.FC<ErrorFallbackUIProps> = ({
               className="flex-1 bg-gray-800 rounded-lg py-3 px-4 items-center"
               activeOpacity={0.8}>
               <View className="flex-row items-center">
-                <Ionicons
+                <AppIcon
                   name={showDetails ? 'eye-off' : 'eye'}
                   size={16}
                   color="#9ca3af"
@@ -318,7 +318,7 @@ const ErrorFallbackUI: React.FC<ErrorFallbackUIProps> = ({
               className="flex-1 bg-gray-800 rounded-lg py-3 px-4 items-center"
               activeOpacity={0.8}>
               <View className="flex-row items-center">
-                <Ionicons name="bug" size={16} color="#9ca3af" />
+                <AppIcon name="bug" size={16} color="#9ca3af" />
                 <Text className="text-gray-400 text-sm ml-2">Report</Text>
               </View>
             </TVTouchable>

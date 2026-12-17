@@ -1,6 +1,6 @@
 import ImportedFileDetails from './components/ImportedFileDetails';
 import DetailsHero from './components/DetailsHero';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from '../../components/ui/AppIcon';
 import type {CompositeScreenProps} from '@react-navigation/native';
 import type {NativeStackScreenProps} from '@react-navigation/native-stack';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
@@ -306,7 +306,7 @@ const DownloadedFileDetails = ({navigation, route}: DownloadedDetailsProps) => {
           synopsis={metadata.synopsis}
           subtitleRow={
             <View className="mt-3 flex-row items-center">
-              <MaterialCommunityIcons
+              <AppIcon
                 name="download-circle-outline"
                 size={18}
                 color={colors.primary}

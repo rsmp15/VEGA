@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Image, View } from 'react-native';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from '../../../../components/ui/AppIcon';
 import AppText from '../../../../components/ui/Text';
 import { useM3Colors } from '../../../../theme/M3PaletteContext';
 import type { TmdbStoryData } from '../../../../lib/hooks/useTmdbStory';
@@ -95,7 +95,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
               paddingHorizontal: 10,
               paddingVertical: 5,
             }}>
-            <MaterialCommunityIcons name="star" size={16} color="#000000" />
+            <AppIcon name="star" size={16} color="#000000" />
             <AppText
               role="labelLargeEmphasized"
               style={{ color: '#000000', fontWeight: 'bold' }}>
@@ -117,7 +117,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
               paddingHorizontal: 10,
               paddingVertical: 5,
             }}>
-            <MaterialCommunityIcons
+            <AppIcon
               name="pound"
               size={16}
               color={colors.primary}
@@ -142,7 +142,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
               paddingHorizontal: 10,
               paddingVertical: 5,
             }}>
-            <MaterialCommunityIcons
+            <AppIcon
               name="trending-up"
               size={16}
               color={colors.primary}

@@ -1,4 +1,4 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
+import AppIcon from './ui/AppIcon';
 import React, {useEffect, useState} from 'react';
 import {Image, StyleSheet, View} from 'react-native';
 import {useM3Colors} from '../theme/M3PaletteContext';
@@ -20,7 +20,7 @@ const PlayPill = () => (
       justifyContent: 'center',
       width: 22,
     }}>
-    <Ionicons
+    <AppIcon
       name="play"
       size={11}
       color="#FFFFFF"
@@ -95,7 +95,7 @@ export default function EpisodeThumbnail({
           justifyContent: 'center',
           width: COMPACT_SIZE,
         }}>
-        <Ionicons
+        <AppIcon
           name="play"
           size={16}
           color={accentColor || colors.onSurfaceVariant}
@@ -162,7 +162,7 @@ export default function EpisodeThumbnail({
           justifyContent: 'center',
           width: 24,
         }}>
-        <Ionicons
+        <AppIcon
           name="play"
           size={12}
           color={colors.onSurfaceVariant}

@@ -1,4 +1,4 @@
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from '../../../components/ui/AppIcon';
 import React, { useEffect, useState } from 'react';
 import {
   Pressable,
@@ -392,7 +392,7 @@ const DnsPreference = () => {
           <View
             className="mr-4 h-10 w-10 items-center justify-center rounded-full"
             style={{ backgroundColor: colors.secondaryContainer }}>
-            <MaterialCommunityIcons
+            <AppIcon
               name="cloud-outline"
               size={21}
               color={colors.onSecondaryContainer}
@@ -476,7 +476,7 @@ const DnsPreference = () => {
             <View
               className="mr-4 h-10 w-10 items-center justify-center rounded-full"
               style={{ backgroundColor: colors.secondaryContainer }}>
-              <MaterialCommunityIcons
+              <AppIcon
                 name="shield-lock-outline"
                 size={21}
                 color={colors.onSecondaryContainer}
@@ -548,7 +548,7 @@ const DnsPreference = () => {
             <View
               className="mr-4 h-10 w-10 items-center justify-center rounded-full"
               style={{ backgroundColor: colors.secondaryContainer }}>
-              <MaterialCommunityIcons
+              <AppIcon
                 name="shield-alert-outline"
                 size={21}
                 color={colors.onSecondaryContainer}
@@ -621,7 +621,7 @@ const DnsPreference = () => {
             <View
               className="mr-4 h-10 w-10 items-center justify-center rounded-full"
               style={{ backgroundColor: colors.secondaryContainer }}>
-              <MaterialCommunityIcons
+              <AppIcon
                 name="shield-half"
                 size={21}
                 color={colors.onSecondaryContainer}
@@ -675,7 +675,7 @@ const DnsPreference = () => {
               style={{ color: colors.primary, marginRight: 4 }}>
               {showArgsEditor ? 'Hide parameters' : 'Configure parameters'}
             </AppText>
-            <MaterialCommunityIcons
+            <AppIcon
               name={showArgsEditor ? 'chevron-up' : 'chevron-down'}
               size={16}
               color={colors.primary}
@@ -804,7 +804,7 @@ const DnsPreference = () => {
           <View
             className="mr-4 h-10 w-10 items-center justify-center rounded-full"
             style={{ backgroundColor: colors.secondaryContainer }}>
-            <MaterialCommunityIcons
+            <AppIcon
               name="shield-lock-outline"
               size={21}
               color={colors.onSecondaryContainer}
@@ -979,7 +979,7 @@ const DnsPreference = () => {
               <View
                 className="mr-4 h-10 w-10 items-center justify-center rounded-full"
                 style={{backgroundColor: colors.secondaryContainer}}>
-                <MaterialCommunityIcons
+                <AppIcon
                   name={item.icon}
                   size={21}
                   color={colors.onSecondaryContainer}

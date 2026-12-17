@@ -1,6 +1,6 @@
 import React, {forwardRef, useEffect, useState} from 'react';
 import {ScrollView, Text, View} from 'react-native';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from './ui/AppIcon';
 import {Host, Slider} from '../platform/controls';
 import {fillMaxWidth} from '../platform/controlModifiers';
 import {
@@ -101,7 +101,7 @@ const PlayerSpeedControl = forwardRef<View, Props>(
               alignItems: 'center',
               justifyContent: 'center',
             }}>
-            <MaterialCommunityIcons
+            <AppIcon
               name="minus"
               size={22}
               color={draft <= MIN ? '#777777' : 'white'}
@@ -167,7 +167,7 @@ const PlayerSpeedControl = forwardRef<View, Props>(
               alignItems: 'center',
               justifyContent: 'center',
             }}>
-            <MaterialCommunityIcons
+            <AppIcon
               name="plus"
               size={22}
               color={draft >= MAX ? '#777777' : 'white'}

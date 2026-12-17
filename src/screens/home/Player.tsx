@@ -40,8 +40,8 @@ import VideoPlayer from '../../components/media-console';
 import {playPauseRef} from '../../components/media-console/components/PlayPause/PlayPause';
 import {Back} from '../../components/media-console/components/Back';
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from '../../components/ui/AppIcon';
+
 import {
   VideoRef,
   SelectedVideoTrackType,
@@ -139,7 +139,7 @@ import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
 import {syncParallelStreaming} from '../../lib/parallelStreaming';
 import {EpisodeLink, SkipInterval, Stream} from '../../lib/providers/types';
 import {getValidImageUri} from '../../components/EpisodeRowContent';
-import {Feather} from '@expo/vector-icons';
+
 import {isTV, usePlayerTVControls} from '../../lib/tv';
 import {TVFocusable, TVFocusGuide} from '../../components/tv';
 import AutoNextOverlay from '../../components/AutoNextOverlay';
@@ -501,7 +501,7 @@ const SidebarEpisodeRow = React.memo<SidebarEpisodeRowProps>(
             />
           ) : (
             <View style={{alignItems: 'center', justifyContent: 'center'}}>
-              <MaterialCommunityIcons
+              <AppIcon
                 name="movie-outline"
                 size={20}
                 color="rgba(255,255,255,0.4)"
@@ -529,7 +529,7 @@ const SidebarEpisodeRow = React.memo<SidebarEpisodeRowProps>(
                 justifyContent: 'center',
                 alignItems: 'center',
               }}>
-              <MaterialCommunityIcons
+              <AppIcon
                 name="play-circle"
                 size={24}
                 color={primaryColor}
@@ -3785,7 +3785,7 @@ const Player = ({route}: Props): React.JSX.Element => {
           />
         </SafeAreaView>
         <View className="w-full max-w-md px-6 items-center">
-          <MaterialIcons name="folder-open" size={44} color={primary} />
+          <AppIcon name="folder-open" size={44} color={primary} />
           <Text className="text-white text-xl font-bold mt-3 text-center">
             Play a file from this device?
           </Text>
@@ -4088,7 +4088,7 @@ const Player = ({route}: Props): React.JSX.Element => {
                 setActiveTab('server');
                 setShowSettings(true);
               }}>
-              <MaterialIcons
+              <AppIcon
                 name={selectedPlayerQuality.icon}
                 size={24}
                 color="white"
@@ -4104,7 +4104,7 @@ const Player = ({route}: Props): React.JSX.Element => {
                 setActiveTab('server');
                 setShowSettings(true);
               }}>
-              <MaterialIcons
+              <AppIcon
                 name={selectedPlayerQuality.icon}
                 size={24}
                 color="white"
@@ -4183,7 +4183,7 @@ const Player = ({route}: Props): React.JSX.Element => {
                 opacity: controlStyle.controlOpacity,
                 zIndex: 65,
               }}>
-              <MaterialIcons
+              <AppIcon
                 name={isPaused ? 'play-arrow' : 'pause'}
                 size={44 * controlStyle.scale}
                 color="white"
@@ -4287,7 +4287,7 @@ const Player = ({route}: Props): React.JSX.Element => {
           pointerEvents={!streamLoading && !editingControls && (isPlayerLocked ? showUnlockButton : showControls) && !showSettings && !showEpisodeSidebar ? 'box-none' : 'none'}>
           {isPlayerLocked && (
             <TouchableOpacity onPress={togglePlayerLock} accessibilityRole="button" accessibilityLabel="Unlock player" className="p-2 items-center justify-center rounded-full">
-              <MaterialCommunityIcons name="lock-outline" color={controlIconColor} size={24 * controlStyle.scale} />
+              <AppIcon name="lock-outline" color={controlIconColor} size={24 * controlStyle.scale} />
             </TouchableOpacity>
           )}
             <View style={{flexDirection: 'row', alignItems: 'center', display: isPlayerLocked ? 'none' : 'flex'}}>
@@ -4329,7 +4329,7 @@ const Player = ({route}: Props): React.JSX.Element => {
             ) : (
               <EditControlsButton {...getTVFocusProps('edit_controls')} accessibilityRole="button" accessibilityLabel="Edit player controls" onPress={openControlEditor}
                 className="p-2 items-center justify-center rounded-full">
-                <MaterialCommunityIcons name="tune" size={24 * controlStyle.scale} color={controlIconColor} />
+                <AppIcon name="tune" size={24 * controlStyle.scale} color={controlIconColor} />
               </EditControlsButton>
             )}
             </View>
@@ -4501,7 +4501,7 @@ const Player = ({route}: Props): React.JSX.Element => {
                       borderRadius: 20,
                       backgroundColor: 'transparent',
                     }}>
-                    <MaterialIcons name="close" size={22} color="white" />
+                    <AppIcon name="close" size={22} color="white" />
                   </Pressable>
                 )}
                 {/* Audio Tab */}
@@ -4900,7 +4900,7 @@ const Player = ({route}: Props): React.JSX.Element => {
                       alignItems: 'center',
                       gap: 8,
                     }}>
-                    <MaterialCommunityIcons
+                    <AppIcon
                       name="playlist-play"
                       size={24}
                       color={primary}
@@ -4943,7 +4943,7 @@ const Player = ({route}: Props): React.JSX.Element => {
                         borderRadius: 20,
                         backgroundColor: 'rgba(255, 255, 255, 0.08)',
                       }}>
-                      <MaterialIcons name="close" size={20} color="#FFFFFF" />
+                      <AppIcon name="close" size={20} color="#FFFFFF" />
                     </TVFocusable>
                   ) : (
                     <Pressable
@@ -4954,7 +4954,7 @@ const Player = ({route}: Props): React.JSX.Element => {
                         borderRadius: 20,
                         backgroundColor: 'rgba(255, 255, 255, 0.08)',
                       }}>
-                      <MaterialIcons name="close" size={20} color="#FFFFFF" />
+                      <AppIcon name="close" size={20} color="#FFFFFF" />
                     </Pressable>
                   )}
                 </View>
@@ -5135,7 +5135,7 @@ const SkipButton = ({
           }}>
           {label}
         </Text>
-        <Feather
+        <AppIcon
           name="chevrons-right"
           size={18}
           color={contentColor}

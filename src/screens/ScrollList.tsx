@@ -1,6 +1,6 @@
 import ScreenSafeArea from '../components/ui/ScreenSafeArea';
 import {View, Pressable, StyleSheet, useWindowDimensions} from 'react-native';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from '../components/ui/AppIcon';
 import React, {
   useEffect,
   useState,
@@ -171,7 +171,7 @@ const ScrollListCard = memo(
             />
           ) : (
             <View style={styles.posterFallback}>
-              <MaterialCommunityIcons
+              <AppIcon
                 name="movie-outline"
                 size={25}
                 color={colors.onSurfaceVariant}
@@ -201,7 +201,7 @@ const ScrollListCard = memo(
           {item.title}
         </AppText>
         {viewType !== 1 && (
-          <MaterialCommunityIcons
+          <AppIcon
             name="chevron-right"
             size={21}
             color={colors.onSurfaceVariant}
@@ -391,7 +391,7 @@ const ScrollList = ({route}: Props): React.ReactElement => {
           borderColor: colors.outlineVariant,
         },
       ]}>
-      <MaterialCommunityIcons
+      <AppIcon
         name={failed ? 'cloud-alert-outline' : 'movie-search-outline'}
         size={27}
         color={colors.primary}

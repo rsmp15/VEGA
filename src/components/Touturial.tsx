@@ -8,7 +8,7 @@ import {
   useFocusEffect,
   useNavigation,
 } from '@react-navigation/native';
-import {MaterialCommunityIcons} from '@expo/vector-icons';
+import AppIcon from './ui/AppIcon';
 import {settingsStorage} from '../lib/storage';
 import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
 import {RootStackParamList} from '../App';
@@ -19,7 +19,7 @@ import {isTV} from '../lib/tv/constants';
 
 type TutorialActionButtonProps = {
   label: string;
-  icon: React.ComponentProps<typeof MaterialCommunityIcons>['name'];
+  icon: React.ComponentProps<typeof AppIcon>['name'];
   onPress: () => void;
   primary?: boolean;
   buttonRef?: React.RefObject<View | null>;
@@ -67,7 +67,7 @@ const TutorialActionButton = ({
                 borderWidth: 1,
               }
         }>
-        <MaterialCommunityIcons
+        <AppIcon
           name={icon}
           size={20}
           color={foregroundColor}
@@ -198,7 +198,7 @@ const Tutorial = () => {
       <Animated.View
         entering={FadeInRight.duration(500)}
         className="rounded-2xl p-6 w-full max-w-sm items-center">
-        <MaterialCommunityIcons
+        <AppIcon
           name="package-variant-closed"
           size={64}
           color={colors.onSurfaceVariant}

@@ -1,3 +1,4 @@
+import AppIcon from '../src/components/ui/AppIcon';
 jest.mock('../src/components/media-console/VideoSurface', () => {
   const ReactMod = require('react');
   return {
@@ -67,11 +68,6 @@ jest.mock('react-native-svg', () => {
   };
 });
 
-jest.mock('@expo/vector-icons/MaterialIcons', () => {
-  const ReactMod = require('react');
-  return (props: Record<string, unknown>) =>
-    ReactMod.createElement('MaterialIcon', props);
-});
 
 jest.mock('react-native-haptic-feedback', () => {
   const trigger = jest.fn();
@@ -208,7 +204,7 @@ describe('PlayPause button appearance', () => {
       );
     });
 
-    const icon = tree.root.findByType('MaterialIcon' as any);
+    const icon = tree.root.findByType(AppIcon);
     expect(icon.props.name).toBe('play-arrow');
     expect(icon.props.size).toBe(70);
     expect(icon.props.color).toBe('rgba(255,255,255,1)');
@@ -234,7 +230,7 @@ describe('PlayPause button appearance', () => {
       );
     });
 
-    const pauseIcon = tree.root.findByType('MaterialIcon' as any);
+    const pauseIcon = tree.root.findByType(AppIcon);
     expect(pauseIcon.props.name).toBe('pause');
     expect(pauseIcon.props.size).toBe(84);
 

@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import {ScrollView, View, useWindowDimensions} from 'react-native';
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import AppIcon from './ui/AppIcon';
 import {useTorrentConsentStore, type TorrentConsentRequest} from '../lib/zustand/torrentConsentStore';
 import {getWarpStatus} from '../lib/services/warpService';
 import {settingsStorage} from '../lib/storage';
@@ -48,7 +48,7 @@ const TorrentConsentContent = ({request}: {request: TorrentConsentRequest}) => {
   return (
     <MaterialDialogSurface visible onDismiss={() => request.finish(false)}>
       <ScrollView style={{maxHeight: height * 0.55}}>
-        <MaterialIcons name="warning" size={26} color={colors.primary} />
+        <AppIcon name="warning" size={26} color={colors.primary} />
         <AppText role="titleLarge" style={{color: colors.onSurface, marginTop: 12}}>
           Enable P2P Torrenting?
         </AppText>

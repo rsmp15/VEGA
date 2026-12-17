@@ -34,8 +34,6 @@ jest.mock('../src/lib/tv/constants', () => ({
     return mockIsTV;
   },
 }));
-jest.mock('@expo/vector-icons/MaterialCommunityIcons', () => 'Icon');
-jest.mock('@expo/vector-icons/MaterialIcons', () => 'Icon');
 jest.mock('../src/lib/tv/useTVFocusBorderColor', () => ({
   useTVFocusBorderColor: () => '#fff',
 }));

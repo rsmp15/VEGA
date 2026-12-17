@@ -1,8 +1,3 @@
-jest.mock('@expo/vector-icons/Ionicons', () => {
-  const ReactMod = require('react');
-  return (props: Record<string, unknown>) =>
-    ReactMod.createElement('Ionicons', props);
-});
 
 let mockIsTV = false;
 jest.mock('../src/lib/tv', () => ({

@@ -1,6 +1,6 @@
 import React, {memo, useCallback, useState, useRef, useEffect, useMemo} from 'react';
 import {View, ScrollView, Pressable, findNodeHandle, UIManager} from 'react-native';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from '../ui/AppIcon';
 import {useM3Colors} from '../../theme/M3PaletteContext';
 import AppText from '../ui/Text';
 import Button from '../ui/Button';
@@ -99,7 +99,7 @@ const HistoryRow = memo(
             borderWidth: 2.5,
             borderColor: isFocused ? focusBorderColor : 'transparent',
           }}>
-          <MaterialCommunityIcons
+          <AppIcon
             name="history"
             size={22}
             color={isFocused ? colors.primary : colors.onSurfaceVariant}
@@ -129,7 +129,7 @@ const HistoryRow = memo(
                   ? colors.surfaceContainerHighest
                   : 'transparent',
               })}>
-              <MaterialCommunityIcons
+              <AppIcon
                 name="close"
                 size={20}
                 color={colors.onSurfaceVariant}
@@ -166,7 +166,7 @@ const HistoryRow = memo(
               borderWidth: 2.5,
               borderColor: removeFocused ? focusBorderColor : 'transparent',
             }}>
-            <MaterialCommunityIcons
+            <AppIcon
               name="close"
               size={22}
               color={removeFocused ? colors.primary : colors.onSurfaceVariant}

@@ -1,6 +1,6 @@
 import React from 'react';
 import { View } from 'react-native';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from '../../../../components/ui/AppIcon';
 import { Host, LoadingIndicator } from '../../../../platform/controls';
 import { size as indicatorSize } from '../../../../platform/controlModifiers';
 import AppText from '../../../../components/ui/Text';
@@ -39,7 +39,7 @@ export const StoryFallbackView: React.FC<StoryFallbackViewProps> = ({
         </Host>
       ) : (
         <>
-          <MaterialCommunityIcons
+          <AppIcon
             name="book-alert-outline"
             size={54}
             color={colors.error}

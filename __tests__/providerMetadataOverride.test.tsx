@@ -1,7 +1,3 @@
-jest.mock(
-  '@expo/vector-icons/MaterialCommunityIcons',
-  () => 'MaterialCommunityIcons',
-);
 import React from 'react';
 import renderer, {act} from 'react-test-renderer';
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';

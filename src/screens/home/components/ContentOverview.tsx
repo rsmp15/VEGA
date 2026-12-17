@@ -1,7 +1,7 @@
 import {normalizeContentTags} from '../../../lib/contentTags';
 import {fitArtworkSize} from '../../../lib/artworkLayout';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from '../../../components/ui/AppIcon';
 import React, {useEffect, useMemo, useState} from 'react';
 import {
   Image,
@@ -81,7 +81,7 @@ const HeaderIconButton = ({
   onLayout,
   preferredFocus = true,
 }: {
-  icon: React.ComponentProps<typeof MaterialCommunityIcons>['name'];
+  icon: React.ComponentProps<typeof AppIcon>['name'];
   label: string;
   onPress: () => void;
   focusRef?: React.RefObject<View | null>;
@@ -108,7 +108,7 @@ const HeaderIconButton = ({
       <View pointerEvents="none" style={styles.headerGlass}>
         <CinemaGlass dark />
       </View>
-      <MaterialCommunityIcons name={icon} size={23} color="#FFFFFF" />
+      <AppIcon name={icon} size={23} color="#FFFFFF" />
     </TVFocusable>
   );
 };
@@ -121,7 +121,7 @@ const InfoAction = ({
   selected,
   compact,
 }: {
-  icon: React.ComponentProps<typeof MaterialCommunityIcons>['name'];
+  icon: React.ComponentProps<typeof AppIcon>['name'];
   label: string;
   onPress: () => void;
   focusRef?: React.RefObject<View | null>;
@@ -157,7 +157,7 @@ const InfoAction = ({
               : colors.surfaceContainerHighest,
           },
         ]}>
-        <MaterialCommunityIcons
+        <AppIcon
           name={icon}
           size={21}
           color={selected ? colors.onPrimaryContainer : colors.onSurface}
@@ -468,7 +468,7 @@ const ContentOverview = ({
                     borderColor: colors.outlineVariant,
                   },
                 ]}>
-                <MaterialCommunityIcons
+                <AppIcon
                   name="star"
                   size={14}
                   color={isDark ? '#FFD47A' : '#845400'}
@@ -524,7 +524,7 @@ const ContentOverview = ({
                     borderColor: colors.outlineVariant,
                   },
                 ]}>
-                <MaterialCommunityIcons
+                <AppIcon
                   name="layers-outline"
                   size={15}
                   color={colors.onSurfaceVariant}

@@ -1,4 +1,4 @@
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from '../../../components/ui/AppIcon';
 import React from 'react';
 import {
   Pressable,
@@ -26,7 +26,7 @@ const safeMix = (color: string, target: string, amount: number): string =>
 export interface ThemeSegmentedOption<T extends string> {
   value: T;
   label: string;
-  icon?: React.ComponentProps<typeof MaterialCommunityIcons>['name'];
+  icon?: React.ComponentProps<typeof AppIcon>['name'];
   testID?: string;
   accessibilityLabel: string;
 }
@@ -104,7 +104,7 @@ function ThemeSegmentedControl<T extends string>({
         const content = (
           <>
             {option.icon ? (
-              <MaterialCommunityIcons
+              <AppIcon
                 name={option.icon}
                 size={16}
                 color={iconColor}

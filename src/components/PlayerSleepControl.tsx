@@ -1,6 +1,6 @@
 import React, {forwardRef, useEffect, useRef, useState} from 'react';
 import {ScrollView, Text, View} from 'react-native';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from './ui/AppIcon';
 import {Host, Slider} from '../platform/controls';
 import {fillMaxWidth} from '../platform/controlModifiers';
 import {isTV} from '../lib/tv';
@@ -102,7 +102,7 @@ const PlayerSleepControl = forwardRef<View, Props>(
             borderRadius={18}
             focusBorderColor={accentColor}
             style={roundButton}>
-            <MaterialCommunityIcons
+            <AppIcon
               name="minus"
               size={22}
               color={draft === 0 ? '#777777' : 'white'}
@@ -162,7 +162,7 @@ const PlayerSleepControl = forwardRef<View, Props>(
             borderRadius={18}
             focusBorderColor={accentColor}
             style={roundButton}>
-            <MaterialCommunityIcons
+            <AppIcon
               name="plus"
               size={22}
               color={draft >= MAX_SLEEP_MINUTES ? '#777777' : 'white'}

@@ -1,5 +1,5 @@
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import AppIcon from '../../../components/ui/AppIcon';
+
 import React from 'react';
 import {Platform, View} from 'react-native';
 import {TVFocusable} from '../../../components/tv';
@@ -58,7 +58,7 @@ export const DownloadsSelectionHeader: React.FC<DownloadsSelectionHeaderProps> =
             minWidth: 40,
             padding: 4,
           }}>
-          <MaterialCommunityIcons
+          <AppIcon
             name="close"
             size={26}
             color={colors.onSurface}
@@ -87,7 +87,7 @@ export const DownloadsSelectionHeader: React.FC<DownloadsSelectionHeaderProps> =
             minWidth: 40,
             padding: 4,
           }}>
-          <MaterialCommunityIcons
+          <AppIcon
             name="select-inverse"
             size={24}
             color={colors.onSurfaceVariant}
@@ -108,7 +108,7 @@ export const DownloadsSelectionHeader: React.FC<DownloadsSelectionHeaderProps> =
             minWidth: 40,
             padding: 4,
           }}>
-          <MaterialIcons
+          <AppIcon
             name="select-all"
             size={24}
             color={isAllSelected ? colors.primary : colors.onSurface}

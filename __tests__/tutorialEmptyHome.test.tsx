@@ -22,13 +22,6 @@ jest.mock('react-native-reanimated', () => {
   };
 });
 
-jest.mock('@expo/vector-icons', () => {
-  const ReactMod = require('react');
-  return {
-    MaterialCommunityIcons: (props: Record<string, unknown>) =>
-      ReactMod.createElement('MaterialCommunityIcons', props),
-  };
-});
 
 const mockGetDocumentAsync = jest.fn();
 jest.mock('expo-document-picker', () => ({

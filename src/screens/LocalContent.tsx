@@ -2,7 +2,7 @@ import {
   ImportAction,
   MetadataPicker,
 } from '../components/metadata/MetadataPicker';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from '../components/ui/AppIcon';
 import LibraryIcon from '../components/library/LibraryIcon';
 import {Host, Switch} from '../platform/controls';
 import React, {useEffect, useRef, useState} from 'react';
@@ -259,7 +259,7 @@ function ImportReview({
                     style={{flex: 1, color: colors.onSurface}}>
                     {collection.name}
                   </AppText>
-                  <MaterialCommunityIcons
+                  <AppIcon
                     name={
                       selected
                         ? 'checkbox-marked-circle'

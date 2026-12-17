@@ -1,4 +1,4 @@
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from '../../../components/ui/AppIcon';
 import React, {useRef, useState} from 'react';
 import {
   Image,
@@ -154,7 +154,7 @@ export default function LauncherIconPicker({
                           styles.status,
                           {backgroundColor: colors.primary},
                         ]}>
-                        <MaterialCommunityIcons
+                        <AppIcon
                           name={isPending ? 'dots-horizontal' : 'check'}
                           size={13}
                           color={colors.onPrimary}

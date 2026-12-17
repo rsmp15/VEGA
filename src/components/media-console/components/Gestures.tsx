@@ -11,8 +11,8 @@ import Animated, {
   cancelAnimation,
 } from 'react-native-reanimated';
 import type { SharedValue } from 'react-native-reanimated';
-import Icon from '@expo/vector-icons/MaterialIcons';
-import AntDesign from '@expo/vector-icons/AntDesign';
+import AppIcon from '../../ui/AppIcon';
+
 import * as Brightness from 'expo-brightness';
 import { VolumeManager } from 'react-native-volume-manager';
 import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
@@ -164,14 +164,14 @@ const Ripple = React.memo(
       <View style={containerStyle as any} pointerEvents="none">
         <Animated.View style={[innerStyle, rippleStyle]} />
         <Animated.View style={[contentStyle, contentRippleStyle]}>
-          {isLeft && <AntDesign name="double-left" size={24} color="white" />}
+          {isLeft && <AppIcon name="double-left" size={24} color="white" />}
           {!isNaN(totalTime) && totalTime > 0 && (
             <Text style={textStyle}>
               {isLeft ? '-' : '+'}
               {Math.floor(totalTime)}
             </Text>
           )}
-          {!isLeft && <AntDesign name="double-right" size={24} color="white" />}
+          {!isLeft && <AppIcon name="double-right" size={24} color="white" />}
         </Animated.View>
       </View>
     ) : null;
@@ -303,7 +303,7 @@ const ControlOverlay = React.memo(
           <View style={fillStyle} />
         </View>
         <View style={iconStyle}>
-          <Icon name={iconName} size={22} color="white" />
+          <AppIcon name={iconName} size={22} color="white" />
         </View>
       </Animated.View>
     );

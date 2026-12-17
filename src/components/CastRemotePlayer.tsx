@@ -7,7 +7,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import AppIcon from './ui/AppIcon';
 import GoogleCast, {
   CastButton,
   MediaPlayerState,
@@ -47,7 +47,7 @@ const formatTime = (seconds: number) => {
   return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
 };
 
-type IconName = React.ComponentProps<typeof MaterialIcons>['name'];
+type IconName = React.ComponentProps<typeof AppIcon>['name'];
 
 // MaterialIcons only has numbered seek glyphs for these steps.
 const SEEK_BACK_ICONS: Record<number, IconName> = {
@@ -175,7 +175,7 @@ const CastRemotePlayer = ({
             accessibilityLabel="Leave player"
             onPress={onBack}
             className="w-11 h-11 rounded-full bg-black/45 items-center justify-center mr-3">
-            <MaterialIcons name="arrow-back" size={27} color="white" />
+            <AppIcon name="arrow-back" size={27} color="white" />
           </TouchableOpacity>
           <View className="flex-1">
             <Text className="text-white text-lg font-semibold" numberOfLines={1}>
@@ -202,7 +202,7 @@ const CastRemotePlayer = ({
         <View
           className="w-20 h-20 rounded-full items-center justify-center mb-5"
           style={{backgroundColor: `${accentColor}33`}}>
-          <MaterialIcons name="cast-connected" size={42} color={accentColor} />
+          <AppIcon name="cast-connected" size={42} color={accentColor} />
         </View>
         <Text className="text-white/65 text-sm">Playing on</Text>
         <Text className="text-white text-2xl font-semibold mt-1" numberOfLines={1}>
@@ -274,7 +274,7 @@ const CastRemotePlayer = ({
             disabled={pendingAction}
             onPress={() => seekBy(-seekSeconds)}
             className="w-11 h-11 rounded-full bg-white/10 items-center justify-center">
-            <MaterialIcons
+            <AppIcon
               name={SEEK_BACK_ICONS[seekSeconds] ?? 'fast-rewind'}
               size={26}
               color="white"
@@ -287,7 +287,7 @@ const CastRemotePlayer = ({
             onPress={togglePlayback}
             className="w-14 h-14 rounded-full items-center justify-center"
             style={{backgroundColor: accentColor}}>
-            <MaterialIcons
+            <AppIcon
               name={isBuffering ? 'hourglass-top' : isPlaying ? 'pause' : 'play-arrow'}
               size={34}
               color="black"
@@ -299,7 +299,7 @@ const CastRemotePlayer = ({
             disabled={pendingAction}
             onPress={() => seekBy(seekSeconds)}
             className="w-11 h-11 rounded-full bg-white/10 items-center justify-center">
-            <MaterialIcons
+            <AppIcon
               name={SEEK_FORWARD_ICONS[seekSeconds] ?? 'fast-forward'}
               size={26}
               color="white"
@@ -311,7 +311,7 @@ const CastRemotePlayer = ({
             disabled={pendingAction}
             onPress={stopCasting}
             className="absolute right-0 flex-row items-center rounded-full bg-white/10 px-4 h-11">
-            <MaterialIcons name="stop-circle" size={22} color="white" />
+            <AppIcon name="stop-circle" size={22} color="white" />
             <Text className="text-white text-xs ml-2">Stop casting</Text>
           </TouchableOpacity>
         </View>

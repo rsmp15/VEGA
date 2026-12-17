@@ -1,6 +1,6 @@
 import React from 'react';
 import {Platform, StyleSheet, View} from 'react-native';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from '../../../components/ui/AppIcon';
 import {Gesture, GestureDetector} from 'react-native-gesture-handler';
 import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
 import Animated, {
@@ -81,7 +81,7 @@ export default function SwipeToUnfollow({children, onUnfollow}: {
             paddingHorizontal: 16,
           },
         ]}>
-        <MaterialCommunityIcons name="bell-off-outline" size={20} color={colors.onErrorContainer} />
+        <AppIcon name="bell-off-outline" size={20} color={colors.onErrorContainer} />
         <AppText role="labelLarge" style={{color: colors.onErrorContainer}}>Unfollow</AppText>
       </View>
       <GestureDetector gesture={swipe}>

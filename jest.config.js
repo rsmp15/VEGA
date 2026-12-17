@@ -4,7 +4,10 @@ module.exports = {
     defaultPlatform: 'android',
     platforms: ['android', 'ios', 'native'],
   },
-  setupFilesAfterEnv: ['<rootDir>/__mocks__/toastAndroidSetup.js'],
+  setupFilesAfterEnv: [
+    '<rootDir>/__mocks__/toastAndroidSetup.js',
+    '<rootDir>/__mocks__/hugeiconsSetup.js',
+  ],
   transformIgnorePatterns: [
     'node_modules/(?!((jest-)?react-native|@react-native(-community|-tvos)?)/)',
   ],

@@ -1,3 +1,4 @@
+import AppIcon from '../src/components/ui/AppIcon';
 jest.mock('../src/components/ui/SettingsSliderRow', () => () => null);
 jest.mock('../src/lib/zustand/navigationPreferencesStore', () => {
   const state = {glassTabBar: true};
@@ -64,11 +65,6 @@ jest.mock('react-native-linear-gradient', () => {
     ReactMod.createElement('LinearGradient', props);
 });
 
-jest.mock('@expo/vector-icons/MaterialCommunityIcons', () => {
-  const ReactMod = require('react');
-  return (props: Record<string, unknown>) =>
-    ReactMod.createElement('MaterialCommunityIcons', props);
-});
 
 jest.mock('../src/components/ui/SettingsSearchTarget', () => ({
   SettingsSearchAnchor: ({children}: {children: unknown}) => children,
@@ -233,7 +229,7 @@ describe('AppearancePreference', () => {
     const whiteSeedPressable = findPressableByTestId(tree, 'accent-seed-White');
     const whiteCheck = whiteSeedPressable.find(
       node =>
-        node.type === ('MaterialCommunityIcons' as any) &&
+        node.type === AppIcon &&
         node.props.name === 'check',
     );
     expect(whiteCheck.props.color).toBe('#17100F');
@@ -261,7 +257,7 @@ describe('AppearancePreference', () => {
     const whiteSeedPressable = findPressableByTestId(tree, 'accent-seed-White');
     const whiteCheck = whiteSeedPressable.find(
       node =>
-        node.type === ('MaterialCommunityIcons' as any) &&
+        node.type === AppIcon &&
         node.props.name === 'check',
     );
     expect(whiteCheck.props.color).toBe('#17100F');

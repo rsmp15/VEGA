@@ -1,4 +1,4 @@
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from '../ui/AppIcon';
 import React, {useState} from 'react';
 import {ActivityIndicator, Pressable, View} from 'react-native';
 import IconButton from '../ui/IconButton';
@@ -8,7 +8,7 @@ import {useM3Colors} from '../../theme/M3PaletteContext';
 import {isTV} from '../../lib/tv';
 import {settingsStorage} from '../../lib/storage';
 
-type IconName = React.ComponentProps<typeof MaterialCommunityIcons>['name'];
+type IconName = React.ComponentProps<typeof AppIcon>['name'];
 
 // MaterialCommunityIcons only has numbered seek glyphs for these steps.
 const SEEK_BACK_ICONS: Record<number, IconName> = {
@@ -100,7 +100,7 @@ export const RemoteControls: React.FC = () => {
         {isBuffering ? (
           <ActivityIndicator size="small" color={colors.onPrimary} />
         ) : (
-          <MaterialCommunityIcons
+          <AppIcon
             name={isError ? 'refresh' : isPlaying ? 'pause' : 'play'}
             size={36}
             color={colors.onPrimary}

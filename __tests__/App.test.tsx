@@ -44,7 +44,6 @@ jest.mock('react-native-bootsplash', () => ({hide: jest.fn(async () => undefined
 jest.mock('react-native-edge-to-edge', () => ({SystemBars: 'SystemBars'}));
 jest.mock('expo-status-bar', () => ({StatusBar: 'StatusBar'}));
 jest.mock('expo-blur', () => ({BlurTargetView: 'BlurTarget'}));
-jest.mock('@expo/vector-icons/MaterialCommunityIcons', () => 'Icon');
 jest.mock('../src/theme/M3ThemeProvider', () => ({
   M3ThemeProvider: 'ThemeProvider',
   useM3Colors: () => ({background: '#000'}),

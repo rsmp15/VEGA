@@ -1,7 +1,7 @@
 import {NavigationContext} from '@react-navigation/native';
 import React, {useContext, useRef, useState} from 'react';
 import {ActivityIndicator, View} from 'react-native';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from './ui/AppIcon';
 import {TVFocusable} from './tv';
 import EpisodeRowContent from './EpisodeRowContent';
 import {useM3Colors} from '../theme/M3PaletteContext';
@@ -107,7 +107,7 @@ export default function ManagedEpisodeRow({
           paddingVertical: 8,
         }}>
         {selecting && (
-          <MaterialCommunityIcons
+          <AppIcon
             name={selected ? 'checkbox-marked' : 'checkbox-blank-outline'}
             size={24}
             color={colors.primary}
@@ -138,7 +138,7 @@ export default function ManagedEpisodeRow({
             alignItems: 'center',
             justifyContent: 'center',
           }}>
-          <MaterialCommunityIcons
+          <AppIcon
             name="information-outline"
             size={24}
             color={colors.primary}
@@ -163,7 +163,7 @@ export default function ManagedEpisodeRow({
           {busy ? (
             <ActivityIndicator color={colors.error} />
           ) : (
-            <MaterialCommunityIcons
+            <AppIcon
               name="delete-outline"
               size={24}
               color={colors.error}

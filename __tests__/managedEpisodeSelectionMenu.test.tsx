@@ -4,8 +4,6 @@ import ManagedEpisodeSelectionBar from '../src/components/ManagedEpisodeSelectio
 import {DownloadsSelectionBottomBar} from '../src/screens/downloads/components/DownloadsSelectionBottomBar';
 
 jest.mock('../src/components/tv', () => ({TVFocusable: 'TVFocusable'}));
-jest.mock('@expo/vector-icons/MaterialIcons', () => 'Icon');
-jest.mock('@expo/vector-icons/MaterialCommunityIcons', () => 'Icon');
 jest.mock('../src/components/ui/Text', () => 'Text');
 jest.mock('../src/theme/M3PaletteContext', () => ({useM3Colors: () => ({})}));
 jest.mock('../src/lib/tv', () => ({isTV: true}));

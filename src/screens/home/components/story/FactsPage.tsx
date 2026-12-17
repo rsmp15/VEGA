@@ -1,6 +1,6 @@
 import React from 'react';
 import { View } from 'react-native';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from '../../../../components/ui/AppIcon';
 import AppText from '../../../../components/ui/Text';
 import { useM3Colors } from '../../../../theme/M3PaletteContext';
 import type { TmdbStoryData } from '../../../../lib/hooks/useTmdbStory';
@@ -21,7 +21,7 @@ const FactCard = ({
   label,
   value,
 }: {
-  icon: React.ComponentProps<typeof MaterialCommunityIcons>['name'];
+  icon: React.ComponentProps<typeof AppIcon>['name'];
   label: string;
   value: string;
 }) => {
@@ -39,7 +39,7 @@ const FactCard = ({
         minHeight: 108,
         padding: 16,
       }}>
-      <MaterialCommunityIcons name={icon} size={26} color={colors.primary} />
+      <AppIcon name={icon} size={26} color={colors.primary} />
       <AppText
         role="titleMediumEmphasized"
         style={{ color: colors.onSurface, marginTop: 12 }}>
@@ -135,7 +135,7 @@ export const FactsPage: React.FC<FactsPageProps> = ({ data }) => {
       }
       : null,
   ].filter(Boolean) as {
-    icon: React.ComponentProps<typeof MaterialCommunityIcons>['name'];
+    icon: React.ComponentProps<typeof AppIcon>['name'];
     label: string;
     value: string;
   }[];

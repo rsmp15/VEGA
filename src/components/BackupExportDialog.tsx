@@ -1,6 +1,6 @@
 import React, {useState} from 'react';
 import {ScrollView, useWindowDimensions, View} from 'react-native';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from './ui/AppIcon';
 import type {BackupSelection} from '../lib/backup';
 import {useM3Colors} from '../theme/M3PaletteContext';
 import MaterialDialogSurface from './ui/MaterialDialogSurface';
@@ -31,7 +31,7 @@ export default function BackupExportDialog({onClose, onExport}: {
         <TVFocusable registerScreenFocus={false} accessibilityRole="button"
           accessibilityLabel="Close backup options" onPress={onClose} borderRadius={22}
           style={{width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center'}}>
-          <MaterialCommunityIcons name="close" size={24} color={colors.onSurfaceVariant} />
+          <AppIcon name="close" size={24} color={colors.onSurfaceVariant} />
         </TVFocusable>
       </View>
       <AppText role="bodyMedium" style={{color: colors.onSurfaceVariant, marginBottom: 12}}>

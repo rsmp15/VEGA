@@ -23,6 +23,24 @@ const proxyApiUrl =
   process.env.META_PROXY_URL ||
   '';
 
+const vegaFontFamilies = [
+  {
+    fontFamily: 'Inter',
+    fontDefinitions: [
+      {path: './assets/fonts/Inter-Regular.ttf', weight: 400},
+      {path: './assets/fonts/Inter-Medium.ttf', weight: 500},
+      {path: './assets/fonts/Inter-Bold.ttf', weight: 700},
+    ],
+  },
+  {
+    fontFamily: 'Inter Display',
+    fontDefinitions: [
+      {path: './assets/fonts/InterDisplay-Medium.ttf', weight: 500},
+      {path: './assets/fonts/InterDisplay-Bold.ttf', weight: 700},
+    ],
+  },
+];
+
 module.exports = () => {
   const {isPlayStore: IS_PLAYSTORE, channel: DISTRIBUTION_CHANNEL} =
     resolveDistributionChannel();
@@ -138,7 +156,17 @@ module.exports = () => {
         launchMode: 'most-recent',
       },
     ],
-    'expo-font',
+    [
+      'expo-font',
+      {
+        android: {fonts: vegaFontFamilies},
+        ios: {
+          fonts: vegaFontFamilies.flatMap(({fontDefinitions}) =>
+            fontDefinitions.map(({path: fontPath}) => fontPath),
+          ),
+        },
+      },
+    ],
     'expo-status-bar',
     ...(IS_TV
       ? [

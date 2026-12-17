@@ -1,4 +1,4 @@
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import AppIcon from '../ui/AppIcon';
 import React, {useEffect, useState} from 'react';
 import {Clipboard, Platform, Pressable, StyleSheet, Text, View} from 'react-native';
 import {Toast} from '../../platform/feedback';
@@ -31,7 +31,7 @@ function ActionButton({
   hasTVPreferredFocus,
 }: {
   label: string;
-  icon: React.ComponentProps<typeof MaterialIcons>['name'];
+  icon: React.ComponentProps<typeof AppIcon>['name'];
   isTV: boolean;
   backgroundColor: string;
   borderColor?: string;
@@ -49,7 +49,7 @@ function ActionButton({
   ];
   const inner = (
     <View style={styles.buttonContent}>
-      <MaterialIcons name={icon} size={18} color={textColor} />
+      <AppIcon name={icon} size={18} color={textColor} />
       <Text style={[styles.buttonText, {color: textColor}]}>{label}</Text>
     </View>
   );
@@ -119,7 +119,7 @@ export default function PlayerErrorOverlay({
       <View style={styles.card}>
         <View style={styles.headerRow}>
           <View style={styles.iconBadge}>
-            <MaterialIcons name="error-outline" size={24} color="#F87171" />
+            <AppIcon name="error-outline" size={24} color="#F87171" />
           </View>
           <View style={styles.headerText}>
             <Text style={styles.title}>{error.title}</Text>

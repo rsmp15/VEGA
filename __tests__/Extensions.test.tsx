@@ -205,12 +205,6 @@ jest.mock('../src/components/RenderProviderFLagIcon', () => ({
   default: () => null,
 }));
 
-jest.mock('@expo/vector-icons', () => ({
-  MaterialCommunityIcons: () => null,
-  Feather: () => null,
-  FontAwesome6: () => null,
-  MaterialIcons: () => null,
-}));
 
 jest.mock('react-native-haptic-feedback', () => ({
   trigger: jest.fn(),

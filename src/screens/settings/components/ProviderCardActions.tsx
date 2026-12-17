@@ -1,4 +1,4 @@
-import {MaterialCommunityIcons} from '@expo/vector-icons';
+import AppIcon from '../../../components/ui/AppIcon';
 import React, {useEffect, useRef} from 'react';
 import {
   ActivityIndicator,
@@ -86,7 +86,7 @@ export const ProviderCardActions: React.FC<ProviderCardActionsProps> = ({
           {installing ? (
             <ActivityIndicator size="small" color={colors.onPrimary} />
           ) : (
-            <MaterialCommunityIcons
+            <AppIcon
               name="download"
               size={20}
               color={colors.onPrimary}
@@ -131,7 +131,7 @@ export const ProviderCardActions: React.FC<ProviderCardActionsProps> = ({
         {testStatus === 'testing' ? (
           <ActivityIndicator size="small" color={primary} />
         ) : (
-          <MaterialCommunityIcons name="flask" size={18} color={primary} />
+          <AppIcon name="flask" size={18} color={primary} />
         )}
         <Text
           numberOfLines={1}
@@ -164,7 +164,7 @@ export const ProviderCardActions: React.FC<ProviderCardActionsProps> = ({
             backgroundColor: colors.surfaceContainerHighest,
             borderRadius: 16,
           }}>
-          <MaterialCommunityIcons
+          <AppIcon
             name="cog"
             size={18}
             color={colors.onSurface}
@@ -200,7 +200,7 @@ export const ProviderCardActions: React.FC<ProviderCardActionsProps> = ({
           backgroundColor: colors.surfaceContainerHighest,
           borderRadius: 16,
         }}>
-        <MaterialCommunityIcons
+        <AppIcon
           name="delete-outline"
           size={18}
           color={colors.onErrorContainer}

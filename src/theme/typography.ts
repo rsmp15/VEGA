@@ -1,71 +1,115 @@
-import type {TextStyle} from 'react-native';
+import {Platform, type TextStyle} from 'react-native';
 
 type TypographyToken = Pick<
   TextStyle,
   'fontFamily' | 'fontSize' | 'fontWeight' | 'letterSpacing' | 'lineHeight'
 >;
+type Face = 'display' | 'ui';
+type Weight = '400' | '500' | '700';
 
-const brand = (
-  fontSize: number,
-  lineHeight: number,
-  emphasized = false,
-): TypographyToken => ({
-  fontFamily: emphasized ? 'Inter_500Medium' : 'Inter_400Regular',
-  fontSize,
-  lineHeight,
-  letterSpacing: 0,
-  fontWeight: emphasized ? '500' : '400',
-});
+const IOS_FACES = {
+  display: {
+    '400': 'InterDisplay-Medium',
+    '500': 'InterDisplay-Medium',
+    '700': 'InterDisplay-Bold',
+  },
+  ui: {
+    '400': 'Inter-Regular',
+    '500': 'Inter-Medium',
+    '700': 'Inter-Bold',
+  },
+} as const;
 
-const plain = (
+export const vegaFontFamily = (
+  face: Face,
+  weight: Weight,
+  platform: string = Platform.OS,
+): TextStyle['fontFamily'] =>
+  platform === 'ios'
+    ? IOS_FACES[face][weight]
+    : platform === 'android'
+      ? face === 'display'
+        ? 'Inter Display'
+        : 'Inter'
+      : undefined;
+
+const display = (
   fontSize: number,
   lineHeight: number,
   letterSpacing: number,
-  fontWeight: TypographyToken['fontWeight'] = '400',
+  fontWeight: Exclude<Weight, '400'> = '500',
 ): TypographyToken => ({
-  fontFamily:
-    fontWeight === '700'
-      ? 'Inter_700Bold'
-      : fontWeight === '500'
-        ? 'Inter_500Medium'
-        : 'Inter_400Regular',
+  fontFamily: vegaFontFamily('display', fontWeight),
   fontSize,
   lineHeight,
   letterSpacing,
   fontWeight,
 });
 
+const ui = (
+  fontSize: number,
+  lineHeight: number,
+  letterSpacing: number,
+  fontWeight: Weight = '400',
+): TypographyToken => ({
+  fontFamily: vegaFontFamily('ui', fontWeight),
+  fontSize,
+  lineHeight,
+  letterSpacing,
+  fontWeight,
+});
+
+// Inter does not cover these scripts. Let the platform select appropriately
+// shaped glyphs, and do not impose editorial tracking on connected writing.
+const NATIVE_SCRIPT =
+  /[\u0590-\u109f\u1780-\u18af\u1cd0-\u1cff\u3040-\u30ff\u31f0-\u31ff\u3400-\u9fff\ua8e0-\ua8ff\uac00-\ud7af\uf900-\ufaff\ufb1d-\ufdff\ufe70-\ufeff\u{20000}-\u{3134f}]/u;
+const NATIVE_SCRIPT_STYLE: TextStyle = {
+  fontFamily: Platform.select({
+    android: 'sans-serif',
+    ios: 'System',
+  }),
+  letterSpacing: 0,
+};
+
+const hasNativeScript = (text: unknown): boolean =>
+  typeof text === 'string'
+    ? NATIVE_SCRIPT.test(text)
+    : Array.isArray(text) && text.some(hasNativeScript);
+
+export const nativeScriptTypography = (text: unknown): TextStyle | undefined =>
+  hasNativeScript(text) ? NATIVE_SCRIPT_STYLE : undefined;
+
 export const M3_TYPE = {
-  displayLarge: brand(57, 64),
-  displayMedium: brand(45, 52),
-  displaySmall: brand(36, 44),
-  headlineLarge: brand(32, 40),
-  headlineMedium: brand(28, 36),
-  headlineSmall: brand(24, 32),
-  titleLarge: brand(22, 28),
-  titleMedium: plain(16, 24, 0.2, '500'),
-  titleSmall: plain(14, 20, 0.1, '500'),
-  bodyLarge: plain(16, 24, 0.5),
-  bodyMedium: plain(14, 20, 0.2),
-  bodySmall: plain(12, 16, 0.4),
-  labelLarge: plain(14, 20, 0.1, '500'),
-  labelMedium: plain(12, 16, 0.5, '500'),
-  labelSmall: plain(11, 16, 0.5, '500'),
-  displayLargeEmphasized: brand(57, 64, true),
-  displayMediumEmphasized: brand(45, 52, true),
-  displaySmallEmphasized: brand(36, 44, true),
-  headlineLargeEmphasized: brand(32, 40, true),
-  headlineMediumEmphasized: brand(28, 36, true),
-  headlineSmallEmphasized: brand(24, 32, true),
-  titleLargeEmphasized: brand(22, 28, true),
-  titleMediumEmphasized: plain(16, 24, 0.15, '700'),
-  titleSmallEmphasized: plain(14, 20, 0.1, '700'),
-  bodyLargeEmphasized: plain(16, 24, 0.15, '500'),
-  bodyMediumEmphasized: plain(14, 20, 0.25, '500'),
-  bodySmallEmphasized: plain(12, 16, 0.4, '500'),
-  labelLargeEmphasized: plain(14, 20, 0.1, '700'),
-  labelMediumEmphasized: plain(12, 16, 0.5, '700'),
-  labelSmallEmphasized: plain(11, 16, 0.5, '700'),
+  displayLarge: display(57, 64, -1.3),
+  displayMedium: display(45, 52, -1.05),
+  displaySmall: display(36, 44, -0.75),
+  headlineLarge: display(32, 40, -0.55),
+  headlineMedium: display(28, 36, -0.4),
+  headlineSmall: display(24, 32, -0.28),
+  titleLarge: display(22, 28, -0.2),
+  titleMedium: ui(16, 24, 0.05, '500'),
+  titleSmall: ui(14, 20, 0.05, '500'),
+  bodyLarge: ui(16, 25, 0.1),
+  bodyMedium: ui(14, 21, 0.1),
+  bodySmall: ui(12, 17, 0.15),
+  labelLarge: ui(14, 20, 0.12, '500'),
+  labelMedium: ui(12, 17, 0.18, '500'),
+  labelSmall: ui(11, 16, 0.2, '500'),
+  displayLargeEmphasized: display(57, 64, -1.3, '700'),
+  displayMediumEmphasized: display(45, 52, -1.05, '700'),
+  displaySmallEmphasized: display(36, 44, -0.75, '700'),
+  headlineLargeEmphasized: display(32, 40, -0.55, '700'),
+  headlineMediumEmphasized: display(28, 36, -0.4, '700'),
+  headlineSmallEmphasized: display(24, 32, -0.28, '700'),
+  titleLargeEmphasized: display(22, 28, -0.2, '700'),
+  titleMediumEmphasized: ui(16, 24, 0.05, '700'),
+  titleSmallEmphasized: ui(14, 20, 0.05, '700'),
+  bodyLargeEmphasized: ui(16, 25, 0.1, '500'),
+  bodyMediumEmphasized: ui(14, 21, 0.1, '500'),
+  bodySmallEmphasized: ui(12, 17, 0.15, '500'),
+  labelLargeEmphasized: ui(14, 20, 0.12, '700'),
+  labelMediumEmphasized: ui(12, 17, 0.18, '700'),
+  labelSmallEmphasized: ui(11, 16, 0.2, '700'),
 } as const satisfies Record<string, TypographyToken>;
 
 export type M3TypeRole = keyof typeof M3_TYPE;

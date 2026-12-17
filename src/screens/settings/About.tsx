@@ -21,7 +21,7 @@ import useAppDialogStore, {
   showAppDialog,
   type GlobalAppDialog,
 } from '../../lib/zustand/appDialogStore';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from '../../components/ui/AppIcon';
 import {useM3Colors} from '../../theme/M3PaletteContext';
 import {TVFocusable, TVFocusGuide} from '../../components/tv';
 import {isTV} from '../../lib/tv';
@@ -551,7 +551,7 @@ const About = ({navigation}: any) => {
                 marginRight: 10,
                 width: 44,
               }}>
-              <MaterialCommunityIcons
+              <AppIcon
                 name="arrow-left"
                 size={28}
                 color={colors.onBackground}

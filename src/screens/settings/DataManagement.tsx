@@ -1,7 +1,7 @@
 import React, {useCallback, useEffect, useState} from 'react';
 import {BackHandler, DevSettings, View} from 'react-native';
 import {Toast} from '../../platform/feedback';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from '../../components/ui/AppIcon';
 import {useFocusEffect} from '@react-navigation/native';
 import type {NativeStackScreenProps} from '@react-navigation/native-stack';
 import * as Updates from 'expo-updates';
@@ -251,7 +251,7 @@ export default function DataManagement({navigation}: Props) {
               marginRight: 10,
               width: 44,
             }}>
-            <MaterialCommunityIcons
+            <AppIcon
               name="arrow-left"
               size={28}
               color={colors.onBackground}

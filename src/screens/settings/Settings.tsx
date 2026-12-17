@@ -52,7 +52,7 @@ function ProviderItemContent({
       </AppText>
       {isSelected && (
         <View style={{position: 'absolute', right: 8, top: 8}}>
-          <MaterialIcons
+          <AppIcon
             name="check-circle"
             size={18}
             color={colors.onSecondaryContainer}
@@ -167,7 +167,7 @@ import {
   NativeStackNavigationProp,
 } from '@react-navigation/native-stack';
 import {SettingsStackParamList, TabStackParamList} from '../../App';
-import {MaterialIcons} from '@expo/vector-icons';
+import AppIcon from '../../components/ui/AppIcon';
 import {
   useFocusEffect,
   useIsFocused,
@@ -387,7 +387,7 @@ const Settings = ({navigation}: Props) => {
                       justifyContent: 'center',
                       width: 48,
                     }}>
-                    <MaterialIcons name="close" size={22} color={colors.onSurfaceVariant} />
+                    <AppIcon name="close" size={22} color={colors.onSurfaceVariant} />
                   </TVFocusable>
                 )}
               </View>

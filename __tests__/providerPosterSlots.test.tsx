@@ -16,7 +16,6 @@ jest.mock('../src/theme/M3PaletteContext', () => ({useM3Colors: () => ({})}));
 jest.mock('../src/lib/tv/useTVFocusBorderColor', () => ({useTVFocusBorderColor: () => ''}));
 jest.mock('../src/components/tv', () => ({TVFocusGuide: require('react-native').View, TVFocusable: require('react-native').View}));
 jest.mock('../src/components/ui/Text', () => require('react-native').Text);
-jest.mock('@expo/vector-icons/MaterialCommunityIcons', () => 'Icon');
 jest.mock('../src/components/Skeleton', () => 'Skeleton');
 jest.mock('../src/components/MediaPosterCard', () => {
   const ReactRuntime = require('react');

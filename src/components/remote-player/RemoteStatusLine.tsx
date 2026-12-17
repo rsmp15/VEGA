@@ -1,4 +1,4 @@
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from '../ui/AppIcon';
 import React from 'react';
 import {ActivityIndicator, View} from 'react-native';
 import AppText from '../ui/Text';
@@ -46,7 +46,7 @@ export const RemoteStatusLine: React.FC<RemoteStatusLineProps> = ({
   if (errorMessage || status === 'error') {
     content = (
       <View style={{alignItems: 'center', flexDirection: 'row', gap: 8}}>
-        <MaterialCommunityIcons name="alert-circle-outline" size={18} color={colors.error} />
+        <AppIcon name="alert-circle-outline" size={18} color={colors.error} />
         <AppText
           role="bodyMedium"
           numberOfLines={2}

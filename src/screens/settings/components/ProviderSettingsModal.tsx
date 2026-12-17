@@ -1,4 +1,4 @@
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import AppIcon from '../../../components/ui/AppIcon';
 import React, { useCallback, useEffect, useState } from 'react';
 import {ActivityIndicator, Animated, BackHandler, Easing, Image, Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, TextInput, View, findNodeHandle, useWindowDimensions} from 'react-native';
 import {Toast} from '../../../platform/feedback';
@@ -244,7 +244,7 @@ export const ProviderSettingsModal: React.FC<ProviderSettingsModalProps> = ({
         minHeight: 48,
         paddingHorizontal: 12,
       }}>
-      <MaterialCommunityIcons
+      <AppIcon
         name={
           multiple
             ? selected
@@ -372,7 +372,7 @@ export const ProviderSettingsModal: React.FC<ProviderSettingsModalProps> = ({
                 {summary}
               </AppText>
             </View>
-            <MaterialCommunityIcons
+            <AppIcon
               name={expanded ? 'chevron-up' : 'chevron-down'}
               size={24}
               color={colors.onSurfaceVariant}
@@ -531,7 +531,7 @@ export const ProviderSettingsModal: React.FC<ProviderSettingsModalProps> = ({
                     resizeMethod="resize"
                   />
                 ) : (
-                  <MaterialCommunityIcons
+                  <AppIcon
                     name="cog-outline"
                     size={24}
                     color={colors.primary}
@@ -565,7 +565,7 @@ export const ProviderSettingsModal: React.FC<ProviderSettingsModalProps> = ({
                   justifyContent: 'center',
                   width: 40,
                 }}>
-                <MaterialCommunityIcons
+                <AppIcon
                   name="close"
                   size={20}
                   color={colors.onSurfaceVariant}
@@ -585,7 +585,7 @@ export const ProviderSettingsModal: React.FC<ProviderSettingsModalProps> = ({
               </View>
             ) : fields.length === 0 ? (
               <View className="items-center justify-center py-10">
-                <MaterialCommunityIcons
+                <AppIcon
                   name="tune-vertical"
                   size={40}
                   color={colors.onSurfaceVariant}
@@ -638,7 +638,7 @@ export const ProviderSettingsModal: React.FC<ProviderSettingsModalProps> = ({
                   opacity: actionsDisabled ? 0.4 : 1,
                   width: 48,
                 }}>
-                <MaterialCommunityIcons
+                <AppIcon
                   name="restore"
                   size={22}
                   color={colors.onSurfaceVariant}

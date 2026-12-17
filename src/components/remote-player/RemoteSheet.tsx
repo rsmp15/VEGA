@@ -1,4 +1,4 @@
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from '../ui/AppIcon';
 import BottomSheet, {
   BottomSheetBackdrop,
   BottomSheetScrollView,
@@ -94,7 +94,7 @@ interface RemoteSheetOptionProps {
   title: string;
   supportingText?: string;
   selected?: boolean;
-  icon?: React.ComponentProps<typeof MaterialCommunityIcons>['name'];
+  icon?: React.ComponentProps<typeof AppIcon>['name'];
   thumbnail?: string;
   thumbnailPlaceholder?: boolean;
   onPress: () => void;
@@ -150,10 +150,10 @@ export const RemoteSheetOption: React.FC<RemoteSheetOptionProps> = ({
         />
       ) : thumbnailPlaceholder ? (
         <View style={{backgroundColor: colors.surfaceContainerHighest, borderRadius: 8, height: 40, width: 64, alignItems: 'center', justifyContent: 'center'}}>
-          <MaterialCommunityIcons name={icon || 'play-circle'} size={28} color={supportingColor} />
+          <AppIcon name={icon || 'play-circle'} size={28} color={supportingColor} />
         </View>
       ) : icon ? (
-        <MaterialCommunityIcons name={icon} size={22} color={supportingColor} />
+        <AppIcon name={icon} size={22} color={supportingColor} />
       ) : null}
       <View style={{flex: 1, minWidth: 0}}>
         <AppText role="bodyLarge" numberOfLines={1} style={{color: contentColor}}>
@@ -169,7 +169,7 @@ export const RemoteSheetOption: React.FC<RemoteSheetOptionProps> = ({
         )}
       </View>
       {selected && (
-        <MaterialCommunityIcons name="check" size={22} color={contentColor} />
+        <AppIcon name="check" size={22} color={contentColor} />
       )}
     </Pressable>
   );

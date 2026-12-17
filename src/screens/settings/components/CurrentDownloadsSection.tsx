@@ -1,5 +1,5 @@
 import React, {useMemo, useState} from 'react';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from '../../../components/ui/AppIcon';
 import {Text, View} from 'react-native';
 import {
   cancelDownload,
@@ -141,7 +141,7 @@ const CurrentDownloadsSection = ({
               focusScale={1.05}
               focusBorderColor={focusBorderColor}
               style={pillStyle}>
-              <MaterialCommunityIcons
+              <AppIcon
                 name="play"
                 size={16}
                 color={colors.primary}
@@ -167,7 +167,7 @@ const CurrentDownloadsSection = ({
               focusScale={1.05}
               focusBorderColor={focusBorderColor}
               style={pillStyle}>
-              <MaterialCommunityIcons
+              <AppIcon
                 name="pause"
                 size={16}
                 color={colors.primary}
@@ -188,7 +188,7 @@ const CurrentDownloadsSection = ({
             focusScale={1.05}
             focusBorderColor={focusBorderColor}
             style={pillStyle}>
-            <MaterialCommunityIcons
+            <AppIcon
               name="sort"
               size={16}
               color={colors.primary}
@@ -199,7 +199,7 @@ const CurrentDownloadsSection = ({
               style={{color: colors.onSurface}}>
               {currentSortOption.label}
             </Text>
-            <MaterialCommunityIcons
+            <AppIcon
               name="chevron-down"
               size={16}
               color={colors.onSurfaceVariant}

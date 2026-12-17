@@ -7,8 +7,8 @@ import {
   BackHandler,
 } from 'react-native';
 import React, {useState, useCallback} from 'react';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import AppIcon from '../../components/ui/AppIcon';
+
 import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
 import {settingsStorage} from '../../lib/storage';
 import SettingsRow from '../../components/ui/SettingsRow';
@@ -284,7 +284,7 @@ const SubtitlePreference = ({navigation}: any) => {
                 marginRight: 10,
                 width: 44,
               }}>
-              <MaterialCommunityIcons
+              <AppIcon
                 name="arrow-left"
                 size={28}
                 color={colors.onBackground}
@@ -345,7 +345,7 @@ const SubtitlePreference = ({navigation}: any) => {
                     gap: 6,
                     opacity: previewBg === 'dark' ? 0.6 : 0.7,
                   }}>
-                  <MaterialCommunityIcons
+                  <AppIcon
                     name="play-circle-outline"
                     size={16}
                     color={previewBg === 'dark' ? 'white' : '#12131a'}
@@ -395,7 +395,7 @@ const SubtitlePreference = ({navigation}: any) => {
                         ? 'rgba(255, 255, 255, 0.15)'
                         : 'rgba(0, 0, 0, 0.1)',
                   }}>
-                  <MaterialCommunityIcons
+                  <AppIcon
                     name={
                       previewBg === 'dark' ? 'weather-sunny' : 'weather-night'
                     }
@@ -486,7 +486,7 @@ const SubtitlePreference = ({navigation}: any) => {
                       borderColor: colors.outlineVariant,
                     }}
                   />
-                  <MaterialCommunityIcons
+                  <AppIcon
                     name="chevron-right"
                     size={22}
                     color={colors.onSurfaceVariant}
@@ -519,7 +519,7 @@ const SubtitlePreference = ({navigation}: any) => {
                           borderColor: colors.outlineVariant,
                         }}
                       />
-                      <MaterialCommunityIcons
+                      <AppIcon
                         name="chevron-right"
                         size={22}
                         color={colors.onSurfaceVariant}
@@ -670,7 +670,7 @@ const SubtitlePreference = ({navigation}: any) => {
                         {opt.name}
                       </AppText>
                       {selected && (
-                        <MaterialIcons
+                        <AppIcon
                           name="check"
                           size={20}
                           color={colors.onSecondaryContainer}
@@ -749,7 +749,7 @@ const SubtitlePreference = ({navigation}: any) => {
                         </AppText>
                       </View>
                       {selected && (
-                        <MaterialIcons
+                        <AppIcon
                           name="check"
                           size={20}
                           color={colors.onSecondaryContainer}
@@ -827,7 +827,7 @@ const SubtitlePreference = ({navigation}: any) => {
                         </AppText>
                       </View>
                       {selected && (
-                        <MaterialIcons
+                        <AppIcon
                           name="check"
                           size={20}
                           color={colors.onSecondaryContainer}
@@ -906,7 +906,7 @@ const SubtitlePreference = ({navigation}: any) => {
                         </AppText>
                       </View>
                       {selected && (
-                        <MaterialIcons
+                        <AppIcon
                           name="check"
                           size={20}
                           color={colors.onSecondaryContainer}

@@ -1,6 +1,6 @@
 import {SettingsSearchAnchor} from './SettingsSearchTarget';
 import {registerInteractionCommit} from '../../lib/performance/idleWork';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from './AppIcon';
 import {Host, Slider} from '../../platform/controls';
 import {fillMaxWidth} from '../../platform/controlModifiers';
 import React, {useCallback, useRef} from 'react';
@@ -15,7 +15,7 @@ import AppText from './Text';
 interface SettingsSliderRowProps {
   title: string;
   description?: string;
-  icon?: React.ComponentProps<typeof MaterialCommunityIcons>['name'];
+  icon?: React.ComponentProps<typeof AppIcon>['name'];
   value: number;
   min: number;
   max: number;
@@ -125,7 +125,7 @@ const SettingsSliderRow = ({
               <View
                 className="mr-4 h-10 w-10 items-center justify-center rounded-full"
                 style={{backgroundColor: colors.secondaryContainer}}>
-                <MaterialCommunityIcons
+                <AppIcon
                   name={icon}
                   size={21}
                   color={colors.onSecondaryContainer}
@@ -197,7 +197,7 @@ const SettingsSliderRow = ({
                   alignItems: 'center',
                   justifyContent: 'center',
                 }}>
-                <MaterialCommunityIcons
+                <AppIcon
                   name="minus"
                   size={24}
                   color={colors.onSurface}
@@ -247,7 +247,7 @@ const SettingsSliderRow = ({
                   alignItems: 'center',
                   justifyContent: 'center',
                 }}>
-                <MaterialCommunityIcons
+                <AppIcon
                   name="plus"
                   size={24}
                   color={colors.onSurface}

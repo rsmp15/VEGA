@@ -1,6 +1,6 @@
 import React from 'react';
 import {View} from 'react-native';
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import AppIcon from './ui/AppIcon';
 import {TVFocusable} from './tv';
 
 export default function RemovableSubtitleRow({children, title, onRemove, color = 'rgba(255,255,255,0.8)', onTVFocus}: {
@@ -12,7 +12,7 @@ export default function RemovableSubtitleRow({children, title, onRemove, color =
     <TVFocusable registerScreenFocus={false} borderRadius={22} accessibilityRole="button"
       accessibilityLabel={`Remove subtitle ${title}`} onPress={onRemove} onFocus={onTVFocus}
       style={{width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', marginRight: 4}}>
-      <MaterialIcons name="delete-outline" size={23} color={color} />
+      <AppIcon name="delete-outline" size={23} color={color} />
     </TVFocusable>
   </View>;
 }

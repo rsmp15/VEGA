@@ -1,4 +1,4 @@
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from './AppIcon';
 import {
   Host,
   IconButton as ComposeIconButton,
@@ -199,7 +199,7 @@ const TVSearchField = forwardRef<SearchFieldRef, SearchFieldProps>(
               justifyContent: 'center',
               alignItems: 'center',
             }}>
-            <MaterialCommunityIcons
+            <AppIcon
               name="magnify"
               size={24}
               color={tvFocused ? colors.primary : colors.onSurfaceVariant}
@@ -240,7 +240,7 @@ const TVSearchField = forwardRef<SearchFieldRef, SearchFieldProps>(
             justifyContent: 'center',
             alignItems: 'center',
           }}>
-          <MaterialCommunityIcons
+          <AppIcon
             name="magnify"
             size={24}
             color={colors.primary}
@@ -381,7 +381,7 @@ const MobileComposeSearchField = forwardRef<ComposeSearchFieldHandle, MobileComp
           <TextField.LeadingIcon>
             <RNHostView matchContents>
               <View style={{height: 24, width: 24}}>
-                <MaterialCommunityIcons
+                <AppIcon
                   name="magnify"
                   size={24}
                   color={colors.onSurfaceVariant}
@@ -404,7 +404,7 @@ const MobileComposeSearchField = forwardRef<ComposeSearchFieldHandle, MobileComp
                       alignItems: 'center',
                       justifyContent: 'center',
                     }}>
-                    <MaterialCommunityIcons
+                    <AppIcon
                       name="close"
                       size={20}
                       color={colors.onSurfaceVariant}
@@ -524,7 +524,7 @@ const MobileSearchField = forwardRef<SearchFieldRef, SearchFieldProps>(
             flexDirection: 'row',
             alignItems: 'center',
           }}>
-          <MaterialCommunityIcons
+          <AppIcon
             name="magnify"
             size={24}
             color={colors.onSurfaceVariant}
@@ -554,7 +554,7 @@ const MobileSearchField = forwardRef<SearchFieldRef, SearchFieldProps>(
                 alignItems: 'center',
                 justifyContent: 'center',
               }}>
-              <MaterialCommunityIcons
+              <AppIcon
                 name="close"
                 size={20}
                 color={colors.onSurfaceVariant}

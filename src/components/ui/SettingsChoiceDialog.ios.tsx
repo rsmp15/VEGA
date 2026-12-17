@@ -1,6 +1,6 @@
 import React from 'react';
 import {Pressable, ScrollView, StyleSheet, useWindowDimensions, View} from 'react-native';
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import AppIcon from './AppIcon';
 import {useM3Colors} from '../../theme/M3PaletteContext';
 import MaterialDialogSurface from './MaterialDialogSurface';
 import AppText from './Text';
@@ -71,7 +71,7 @@ export default function SettingsChoiceDialog<T extends string>({
                 ) : null}
               </View>
               {checked ? (
-                <MaterialIcons name="check" size={20} color={colors.primary} />
+                <AppIcon name="check" size={20} color={colors.primary} />
               ) : null}
             </Pressable>
             {index < choices.length - 1 ? (

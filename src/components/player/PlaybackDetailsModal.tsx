@@ -1,4 +1,4 @@
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import AppIcon from '../ui/AppIcon';
 import React, {useEffect, useState} from 'react';
 import {
   Clipboard,
@@ -70,7 +70,7 @@ function DetailSection({
                 <Text style={[styles.collapsibleToggleText, {color: accentColor}]}>
                   {expanded ? 'Hide' : 'Show'}
                 </Text>
-                <MaterialIcons
+                <AppIcon
                   name={expanded ? 'expand-less' : 'chevron-right'}
                   size={16}
                   color={accentColor}
@@ -116,7 +116,7 @@ function DetailSection({
                         numberOfLines={2}>
                         {isRowCopied ? 'Copied' : row.value}
                       </Text>
-                      <MaterialIcons
+                      <AppIcon
                         name={isRowCopied ? 'check' : 'content-copy'}
                         size={12}
                         color={
@@ -226,7 +226,7 @@ export default function PlaybackDetailsModal({
                 focusBorderColor={accentColor}
                 borderRadius={18}
                 style={styles.closeIconButton}>
-                <MaterialIcons name="close" size={18} color="#FFFFFF" />
+                <AppIcon name="close" size={18} color="#FFFFFF" />
               </TVFocusable>
             ) : (
               <Pressable
@@ -240,7 +240,7 @@ export default function PlaybackDetailsModal({
                       styles.closeIconButton,
                       pressed && styles.pressed,
                     ]}>
-                    <MaterialIcons name="close" size={18} color="#FFFFFF" />
+                    <AppIcon name="close" size={18} color="#FFFFFF" />
                   </View>
                 )}
               </Pressable>
@@ -311,7 +311,7 @@ export default function PlaybackDetailsModal({
                       styles.secondaryAction,
                       pressed && styles.pressed,
                     ]}>
-                    <MaterialIcons
+                    <AppIcon
                       name={copied ? 'check' : 'content-copy'}
                       size={15}
                       color={copied ? accentColor : '#FFFFFF'}
@@ -340,7 +340,7 @@ export default function PlaybackDetailsModal({
                       styles.secondaryAction,
                       pressed && styles.pressed,
                     ]}>
-                    <MaterialIcons name="share" size={15} color="#FFFFFF" />
+                    <AppIcon name="share" size={15} color="#FFFFFF" />
                     <Text style={styles.secondaryActionText}>Share</Text>
                   </View>
                 )}

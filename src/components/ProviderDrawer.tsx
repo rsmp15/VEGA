@@ -4,7 +4,7 @@ import {View, Text, BackHandler, findNodeHandle} from 'react-native';
 import {ScrollView} from 'react-native-gesture-handler';
 import React, {useEffect} from 'react';
 import useContentStore from '../lib/zustand/contentStore';
-import {MaterialIcons} from '@expo/vector-icons';
+import AppIcon from './ui/AppIcon';
 import {useM3Colors} from '../theme/M3PaletteContext';
 import {isTV} from '../lib/tv';
 import {TVFocusable, TVFocusGuide} from './tv';
@@ -152,7 +152,7 @@ const ProviderDrawer = ({
               justifyContent: 'center',
               width: 40,
             }}>
-            <MaterialIcons name="close" size={24} color={colors.onSurface} />
+            <AppIcon name="close" size={24} color={colors.onSurface} />
           </TVFocusable>
         ) : null}
       </View>
@@ -230,7 +230,7 @@ const ProviderDrawer = ({
                         {item.adult === true && <ProviderAdultBadge />}
                       </View>
                       {isSelected && (
-                        <MaterialIcons name="check" size={22} color={primary} />
+                        <AppIcon name="check" size={22} color={primary} />
                       )}
                     </>
                   )}

@@ -1,4 +1,4 @@
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from '../ui/AppIcon';
 import React, {useState} from 'react';
 import {Host, Switch} from '../../platform/controls';
 import {Clipboard, Pressable, View} from 'react-native';
@@ -88,7 +88,7 @@ export const RemoteHeader: React.FC<RemoteHeaderProps> = ({
           paddingLeft: 12,
           paddingRight: 8,
         }}>
-        <MaterialCommunityIcons
+        <AppIcon
           name={
             !connectedDevice
               ? 'cast'
@@ -105,7 +105,7 @@ export const RemoteHeader: React.FC<RemoteHeaderProps> = ({
           style={{color: colors.onSurface, flexShrink: 1}}>
           {connectedDevice?.name || 'Choose a device'}
         </AppText>
-        <MaterialCommunityIcons
+        <AppIcon
           name="chevron-down"
           size={20}
           color={colors.onSurfaceVariant}
@@ -179,7 +179,7 @@ const M3Switch: React.FC<{value: boolean; onChange: (value: boolean) => void}> =
 };
 
 const MenuRow: React.FC<{
-  icon: React.ComponentProps<typeof MaterialCommunityIcons>['name'];
+  icon: React.ComponentProps<typeof AppIcon>['name'];
   title: string;
   detail?: string;
   onPress: () => void;
@@ -199,7 +199,7 @@ const MenuRow: React.FC<{
         paddingHorizontal: 24,
         paddingVertical: 8,
       }}>
-      <MaterialCommunityIcons name={icon} size={24} color={colors.onSurfaceVariant} />
+      <AppIcon name={icon} size={24} color={colors.onSurfaceVariant} />
       <View style={{flex: 1}}>
         <AppText role="bodyLarge" style={{color: colors.onSurface}}>
           {title}

@@ -1,6 +1,6 @@
 import React from 'react';
 import {Modal, ScrollView, Text, View} from 'react-native';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from './ui/AppIcon';
 import {TVFocusable, TVFocusGuide} from './tv';
 import {PlayerControl, PlayerControlIcon} from './PlayerControlBar';
 import {PlayerControlStyle} from '../lib/player/controlStyle';
@@ -80,7 +80,7 @@ export default function PlayerMoreMenu({
                 alignItems: 'center',
                 justifyContent: 'center',
               }}>
-              <MaterialCommunityIcons name="close" size={20} color="#fff" />
+              <AppIcon name="close" size={20} color="#fff" />
             </TVFocusable>
           </View>
           <ScrollView

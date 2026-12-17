@@ -1,4 +1,5 @@
 import {getPlayerOrientation} from './lib/player/playerOrientation';
+import {vegaFontFamily} from './theme/typography';
 import type {SettingsSearchParams} from './components/ui/SettingsSearchTarget';
 import {
   navigationWorkListeners,
@@ -30,7 +31,7 @@ import {
   type BottomTabBarProps,
 } from '@react-navigation/bottom-tabs';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from './components/ui/AppIcon';
 import 'react-native-reanimated';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import WebView from './screens/WebView';
@@ -426,20 +427,20 @@ const rootStackScreenOptions = {
 
 const NAVIGATION_FONTS = {
   regular: {
-    fontFamily: 'Inter_400Regular',
+    fontFamily: vegaFontFamily('ui', '400') ?? 'System',
     fontWeight: '400' as const,
   },
   medium: {
-    fontFamily: 'Inter_500Medium',
+    fontFamily: vegaFontFamily('ui', '500') ?? 'System',
     fontWeight: '500' as const,
   },
   bold: {
-    fontFamily: 'Inter_700Bold',
+    fontFamily: vegaFontFamily('ui', '700') ?? 'System',
     fontWeight: '700' as const,
   },
   heavy: {
-    fontFamily: 'Inter_800ExtraBold',
-    fontWeight: '800' as const,
+    fontFamily: vegaFontFamily('ui', '700') ?? 'System',
+    fontWeight: '700' as const,
   },
 };
 
@@ -479,12 +480,12 @@ const logScreenView = async () => {
 };
 
 type TabIconProps = {focused: boolean; color: string; size: number};
-type TabIconName = React.ComponentProps<typeof MaterialCommunityIcons>['name'];
+type TabIconName = React.ComponentProps<typeof AppIcon>['name'];
 
 const makeTabIcon =
   (focusedName: TabIconName, unfocusedName: TabIconName) =>
   ({focused, color, size}: TabIconProps) => (
-    <MaterialCommunityIcons
+    <AppIcon
       name={focused ? focusedName : unfocusedName}
       color={color}
       size={size}
@@ -678,12 +679,9 @@ function TabStack() {
   const hideGlassTabBarInSubpages = useNavigationPreferencesStore(
     state => state.hideGlassTabBarInSubpages,
   );
-  const showTabBarLabels = useNavigationPreferencesStore(
-    state => state.showTabBarLabels,
-  );
   const floatingTabBarInset =
     !isLargeScreen && glassTabBar
-      ? getGlassTabBarClearance(insets.bottom, showTabBarLabels)
+      ? getGlassTabBarClearance(insets.bottom, false)
       : 0;
   const screenOptions = useMemo(
     () => ({

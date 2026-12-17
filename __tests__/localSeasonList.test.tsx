@@ -13,7 +13,6 @@ jest.mock('@react-navigation/native', () => {
   };
 });
 
-jest.mock('@expo/vector-icons/MaterialCommunityIcons', () => 'Icon');
 jest.mock('../src/lib/tv', () => ({isTV: false}));
 jest.mock('../src/lib/tv/useTVRemote', () => ({useTVRemote: jest.fn()}));
 jest.mock('../src/lib/tv/useTVFocusBorderColor', () => ({

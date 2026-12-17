@@ -3,10 +3,6 @@ import React from 'react';
 import renderer, {act} from 'react-test-renderer';
 import {Text} from 'react-native';
 
-jest.mock('@expo/vector-icons', () => {
-  const {View: MockView} = require('react-native');
-  return {MaterialCommunityIcons: MockView};
-});
 
 jest.mock('../src/theme/M3PaletteContext', () => ({
   useM3Colors: () => ({

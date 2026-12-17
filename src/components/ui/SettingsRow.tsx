@@ -1,5 +1,5 @@
 import {SettingsSearchAnchor} from './SettingsSearchTarget';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from './AppIcon';
 import React, {ReactNode} from 'react';
 import {findNodeHandle, Platform, Pressable, View} from 'react-native';
 import {useM3Colors} from '../../theme/M3PaletteContext';
@@ -14,7 +14,7 @@ import {useSafeIsNavFocused} from '../../lib/tv/useTVNavFocusMemory';
 interface SettingsRowProps {
   title: string;
   description?: string;
-  icon?: React.ComponentProps<typeof MaterialCommunityIcons>['name'];
+  icon?: React.ComponentProps<typeof AppIcon>['name'];
   onPress?: () => void;
   onFocus?: () => void;
   trailing?: ReactNode;
@@ -25,7 +25,7 @@ interface SettingsRowProps {
 interface SettingsRowContentProps {
   title: string;
   description?: string;
-  icon?: React.ComponentProps<typeof MaterialCommunityIcons>['name'];
+  icon?: React.ComponentProps<typeof AppIcon>['name'];
   trailing?: ReactNode;
   divider: boolean;
   isFocused: boolean;
@@ -58,7 +58,7 @@ const SettingsRowContent = ({
         <View
           className="mr-4 h-10 w-10 items-center justify-center rounded-full"
           style={{backgroundColor: colors.secondaryContainer}}>
-          <MaterialCommunityIcons
+          <AppIcon
             name={icon}
             size={21}
             color={colors.onSecondaryContainer}
@@ -80,7 +80,7 @@ const SettingsRowContent = ({
       </View>
       {trailing ??
         (showChevron ? (
-          <MaterialCommunityIcons
+          <AppIcon
             name="chevron-right"
             size={22}
             color={colors.onSurfaceVariant}

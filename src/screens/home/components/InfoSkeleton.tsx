@@ -1,5 +1,5 @@
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from '../../../components/ui/AppIcon';
 import React from 'react';
 import {View} from 'react-native';
 import SkeletonLoader from '../../../components/Skeleton';
@@ -35,7 +35,7 @@ const InfoSkeleton = ({onBack}: {onBack: () => void}) => {
         top: isTV ? 36 : insets.top + 12,
         width: 48,
       }}>
-      <MaterialCommunityIcons name="arrow-left" color={colors.onBackground} size={28} />
+      <AppIcon name="arrow-left" color={colors.onBackground} size={28} />
     </TVFocusable>
     <View style={{gap: 14, paddingHorizontal: 20, paddingTop: 22}}>
       <SkeletonLoader show height={38} width={190} marginVertical={0} />

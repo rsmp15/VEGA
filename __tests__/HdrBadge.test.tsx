@@ -4,7 +4,6 @@ import * as RN from 'react-native';
 import HdrBadge from '../src/components/media-console/components/HdrBadge';
 import {hdrIconWidth} from '../src/components/media-console/components/HdrFormatIcon';
 
-jest.mock('@expo/vector-icons/MaterialIcons', () => 'MaterialIcon');
 jest.mock('../src/components/tv', () => ({TVFocusable: 'FocusButton', TVFocusGuide: 'FocusGuide'}));
 let query: jest.Mock;
 const props = {videoView: {current: {} as RN.View}, source: 'movie', suspended: false, scale: 1, onInteract: jest.fn()};

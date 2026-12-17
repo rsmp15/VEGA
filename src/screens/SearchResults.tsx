@@ -1,5 +1,5 @@
 import {Keyboard, Pressable, ScrollView, View, StyleSheet} from 'react-native';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from '../components/ui/AppIcon';
 import Slider from '../components/Slider';
 import useTitlePreviewStore from '../lib/zustand/titlePreviewStore';
 import ScreenSafeArea from '../components/ui/ScreenSafeArea';
@@ -255,7 +255,7 @@ const SearchResults = ({route, navigation}: Props): React.ReactElement => {
               borderRadius={12}
               style={styles.tvBackButton}
               onPress={() => navigation.goBack()}>
-              <MaterialCommunityIcons name="arrow-left" size={30} color={colors.primary} />
+              <AppIcon name="arrow-left" size={30} color={colors.primary} />
             </TVFocusable>
           ) : (
             <IconButton
@@ -300,7 +300,7 @@ const SearchResults = ({route, navigation}: Props): React.ReactElement => {
               borderRadius={12}
               style={[styles.tvSearchButton, {backgroundColor: colors.primaryContainer}]}
               onPress={submitEditedSearch}>
-              <MaterialCommunityIcons name="magnify" size={26} color={colors.onPrimaryContainer} />
+              <AppIcon name="magnify" size={26} color={colors.onPrimaryContainer} />
               <AppText role="titleMedium" style={{color: colors.onPrimaryContainer}}>Search</AppText>
             </TVFocusable>
           ) : (
@@ -335,7 +335,7 @@ const SearchResults = ({route, navigation}: Props): React.ReactElement => {
               <AppText role="labelLarge" style={{flex: 1, color: colors.primary}}>
                 {showEmptyResults ? 'Hide empty results' : 'Show empty results'} ({emptyCount})
               </AppText>
-              <MaterialCommunityIcons name={showEmptyResults ? 'chevron-up' : 'chevron-down'}
+              <AppIcon name={showEmptyResults ? 'chevron-up' : 'chevron-down'}
                 size={24} color={colors.primary} />
             </EmptyResultsButton>
           )}

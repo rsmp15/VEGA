@@ -91,11 +91,8 @@ jest.mock('@react-navigation/native', () => {
   };
 });
 
-jest.mock('@expo/vector-icons/MaterialCommunityIcons', () => {
-  const {View: MockView} = require('react-native');
-  return MockView;
-});
 jest.mock('react-native-haptic-feedback', () => ({trigger: jest.fn()}));
+jest.mock('expo-blur', () => ({BlurView: require('react-native').View}));
 jest.mock('react-native-linear-gradient', () => {
   const {View: MockView} = require('react-native');
   return MockView;
@@ -138,6 +135,7 @@ jest.mock('react-native-reanimated', () => {
     FadeIn: builder,
     FadeInDown: builder,
     runOnJS: (fn: unknown) => fn,
+    useReducedMotion: () => false,
     useAnimatedStyle: () => ({}),
     useSharedValue: (initial: number) => ({
       get: () => initial,
@@ -287,13 +285,13 @@ describe('Hamburger menu setting', () => {
     });
     expect(onOpenDrawer).toHaveBeenCalledTimes(1);
 
-    // Turning off Hamburger menu hides the button and right-aligns Search
+    // Turning off Hamburger menu hides the button and keeps the wordmark opposite Search
     act(() => {
       useNavigationPreferencesStore.getState().setShowHamburgerMenu(false);
     });
     expect(findPressableByLabel(tree, 'Open provider drawer')).toHaveLength(0);
     expect(findPressableByLabel(tree, 'Search in Vega')).toHaveLength(1);
-    expect(findTopBar(tree).props.style.justifyContent).toBe('flex-end');
+    expect(findTopBar(tree).props.style.justifyContent).toBe('space-between');
 
     // Turning it back on while disableDrawer is true on phone still keeps the button hidden
     act(() => {

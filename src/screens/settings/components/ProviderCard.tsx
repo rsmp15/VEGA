@@ -1,4 +1,4 @@
-import {MaterialCommunityIcons} from '@expo/vector-icons';
+import AppIcon from '../../../components/ui/AppIcon';
 import React, {useState} from 'react';
 import {
   ActivityIndicator,
@@ -122,7 +122,7 @@ const ProviderCard = ({
               resizeMethod="resize"
             />
           ) : (
-            <MaterialCommunityIcons
+            <AppIcon
               name="web"
               size={32}
               color={active ? colors.onPrimary : colors.onSurface}
@@ -181,7 +181,7 @@ const ProviderCard = ({
                 {updating ? (
                   <ActivityIndicator size="small" color={colors.onPrimary} />
                 ) : (
-                  <MaterialCommunityIcons
+                  <AppIcon
                     name="update"
                     size={20}
                     color={colors.onPrimary}

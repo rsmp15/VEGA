@@ -42,7 +42,6 @@ jest.mock('../src/components/tv', () => ({
   TVFocusGuide: require('react-native').View,
   TVFocusable: require('react-native').View,
 }));
-jest.mock('@expo/vector-icons/MaterialCommunityIcons', () => 'Icon');
 
 const getSearchPosts = jest.mocked(providerManager.getSearchPosts);
 let pending: Record<

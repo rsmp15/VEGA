@@ -1,6 +1,6 @@
 import {scheduleWhenIdle} from '../lib/performance/idleWork';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import AppIcon from '../components/ui/AppIcon';
+
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import FocusedStatusBar from '../components/ui/FocusedStatusBar';
@@ -512,7 +512,7 @@ const Library = () => {
           height: isTV ? 44 : 38,
           paddingHorizontal: 12,
         }}>
-        <MaterialCommunityIcons name="plus" size={18} color={colors.primary} />
+        <AppIcon name="plus" size={18} color={colors.primary} />
         <AppText role="labelLargeEmphasized" style={{color: colors.primary}}>
           New
         </AppText>
@@ -594,7 +594,7 @@ const Library = () => {
               focusScale={1.1}
               focusBorderColor={focusBorderColor}
               style={iconButtonStyle}>
-              <MaterialCommunityIcons
+              <AppIcon
                 name="close"
                 size={26}
                 color={colors.onSurface}
@@ -616,7 +616,7 @@ const Library = () => {
               focusScale={1.1}
               focusBorderColor={focusBorderColor}
               style={iconButtonStyle}>
-              <MaterialCommunityIcons
+              <AppIcon
                 name="select-inverse"
                 size={24}
                 color={colors.onSurfaceVariant}
@@ -630,7 +630,7 @@ const Library = () => {
               focusScale={1.1}
               focusBorderColor={focusBorderColor}
               style={iconButtonStyle}>
-              <MaterialIcons
+              <AppIcon
                 name="select-all"
                 size={24}
                 color={isAllSelected ? colors.primary : colors.onSurface}
@@ -698,7 +698,7 @@ const Library = () => {
                     justifyContent: 'center',
                     width: 36,
                   }}>
-                  <MaterialCommunityIcons
+                  <AppIcon
                     name={searchOpen ? 'close' : 'magnify'}
                     size={20}
                     color={colors.primary}
@@ -721,7 +721,7 @@ const Library = () => {
                     justifyContent: 'center',
                     width: 36,
                   }}>
-                  <MaterialCommunityIcons name="sort" size={20} color={colors.primary} />
+                  <AppIcon name="sort" size={20} color={colors.primary} />
                 </TVFocusable>
                 <TVFocusable
                   accessibilityRole="button"
@@ -737,7 +737,7 @@ const Library = () => {
                     justifyContent: 'center',
                     width: 36,
                   }}>
-                  <MaterialCommunityIcons name="folder-play-outline" size={20} color={colors.primary} />
+                  <AppIcon name="folder-play-outline" size={20} color={colors.primary} />
                 </TVFocusable>
                 {editableCollection ? (
                   <TVFocusable
@@ -757,7 +757,7 @@ const Library = () => {
                       justifyContent: 'center',
                       width: 36,
                     }}>
-                    <MaterialCommunityIcons
+                    <AppIcon
                       name="pencil-outline"
                       size={18}
                       color={colors.primary}
@@ -793,7 +793,7 @@ const Library = () => {
                       paddingHorizontal: isTV ? 14 : 0,
                       width: isTV ? undefined : 36,
                     }}>
-                    <MaterialCommunityIcons
+                    <AppIcon
                       name="checkbox-multiple-marked-outline"
                       size={19}
                       color={colors.primary}
@@ -867,7 +867,7 @@ const Library = () => {
           <View className="flex-1">
             <View className="items-center justify-center mt-16 mb-12 px-6">
               {searchTokens.length > 0 ? (
-                <MaterialCommunityIcons
+                <AppIcon
                   name="magnify-close"
                   size={72}
                   color={colors.onSurfaceVariant}
@@ -880,7 +880,7 @@ const Library = () => {
                   tile
                 />
               ) : (
-                <MaterialCommunityIcons
+                <AppIcon
                   name="bookmark-off-outline"
                   size={72}
                   color={colors.onSurfaceVariant}
@@ -949,7 +949,7 @@ const Library = () => {
                   minHeight: 36,
                   minWidth: 36,
                 }}>
-                <MaterialIcons
+                <AppIcon
                   name="select-all"
                   size={24}
                   color={
@@ -970,7 +970,7 @@ const Library = () => {
                   minHeight: 36,
                   minWidth: 36,
                 }}>
-                <MaterialCommunityIcons
+                <AppIcon
                   name="select-inverse"
                   size={24}
                   color={colors.onSurfaceVariant}
@@ -1004,7 +1004,7 @@ const Library = () => {
                 paddingHorizontal: 16,
                 paddingVertical: 10,
               }}>
-              <MaterialCommunityIcons
+              <AppIcon
                 name="trash-can-outline"
                 size={20}
                 color={

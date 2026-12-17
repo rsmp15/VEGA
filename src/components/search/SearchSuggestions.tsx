@@ -1,6 +1,6 @@
 import React, {memo, useCallback, useState, useRef, useEffect} from 'react';
 import {View, ScrollView, Pressable, findNodeHandle} from 'react-native';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from '../ui/AppIcon';
 import {useM3Colors} from '../../theme/M3PaletteContext';
 import AppText from '../ui/Text';
 import type {IMDbSuggestion} from '../../lib/services/imdbSuggestions';
@@ -83,7 +83,7 @@ const SuggestionItem = memo(
           borderWidth: 2.5,
           borderColor: isFocused ? focusBorderColor : 'transparent',
         }}>
-        <MaterialCommunityIcons
+        <AppIcon
           name={item.type === 'tv' ? 'television' : 'filmstrip'}
           size={22}
           color={isFocused ? colors.primary : colors.onSurfaceVariant}
@@ -117,7 +117,7 @@ const SuggestionItem = memo(
                 ? colors.surfaceContainerHighest
                 : 'transparent',
             })}>
-            <MaterialCommunityIcons
+            <AppIcon
               name="arrow-top-left"
               size={20}
               color={colors.onSurfaceVariant}

@@ -1,6 +1,6 @@
 import React from 'react';
 import {ScrollView, useWindowDimensions, View} from 'react-native';
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import AppIcon from './AppIcon';
 import {useM3Colors} from '../../theme/M3PaletteContext';
 import {TVFocusable} from '../tv';
 import MaterialDialogSurface from './MaterialDialogSurface';
@@ -46,7 +46,7 @@ export default function SettingsChoiceDialog<T extends string>({
           borderRadius: 12,
           backgroundColor: checked ? colors.secondaryContainer : colors.surfaceContainerHighest,
         }}>
-        <MaterialIcons
+        <AppIcon
           name={checked ? 'radio-button-checked' : 'radio-button-unchecked'}
           size={24}
           color={colors.primary}

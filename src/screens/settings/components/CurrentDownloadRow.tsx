@@ -1,4 +1,4 @@
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from '../../../components/ui/AppIcon';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {Image, Text, View} from 'react-native';
 import Animated, {
@@ -44,7 +44,7 @@ const statusLabels: Record<DownloadStatus, string> = {
 
 const SWIPE_ACTION_WIDTH = 84;
 
-type SwipeActionIcon = React.ComponentProps<typeof MaterialCommunityIcons>['name'];
+type SwipeActionIcon = React.ComponentProps<typeof AppIcon>['name'];
 
 const renderSwipeAction = (
   icon: SwipeActionIcon,
@@ -70,7 +70,7 @@ const renderSwipeAction = (
       paddingVertical: 16,
       paddingHorizontal: 8,
     }}>
-    <MaterialCommunityIcons name={icon} size={24} color={color} />
+    <AppIcon name={icon} size={24} color={color} />
     <Text
       className="mt-1 text-xs font-medium"
       numberOfLines={1}
@@ -259,7 +259,7 @@ const CurrentDownloadRow = ({
             />
           ) : (
             <View className="h-full w-full items-center justify-center">
-              <MaterialCommunityIcons
+              <AppIcon
                 name="movie-open-outline"
                 size={26}
                 color={primary}
@@ -349,7 +349,7 @@ const CurrentDownloadRow = ({
               : 'Connections'}
           </Text>
           <Animated.View style={chevronStyle}>
-            <MaterialCommunityIcons
+            <AppIcon
               name="chevron-down"
               size={18}
               color={colors.onSurfaceVariant}
@@ -392,7 +392,7 @@ const CurrentDownloadRow = ({
               paddingHorizontal: 12,
               paddingVertical: 8,
             }}>
-            <MaterialCommunityIcons
+            <AppIcon
               name="play-circle-outline"
               size={18}
               color={colors.onSecondaryContainer}
@@ -422,7 +422,7 @@ const CurrentDownloadRow = ({
               paddingHorizontal: 12,
               paddingVertical: 8,
             }}>
-            <MaterialCommunityIcons name="pause" size={18} color={primary} />
+            <AppIcon name="pause" size={18} color={primary} />
             <Text
               className="ml-1 text-sm font-medium"
               numberOfLines={1}
@@ -448,7 +448,7 @@ const CurrentDownloadRow = ({
               paddingHorizontal: 12,
               paddingVertical: 8,
             }}>
-            <MaterialCommunityIcons name="play" size={18} color={primary} />
+            <AppIcon name="play" size={18} color={primary} />
             <Text
               className="ml-1 text-sm font-medium"
               numberOfLines={1}
@@ -473,7 +473,7 @@ const CurrentDownloadRow = ({
               paddingHorizontal: 12,
               paddingVertical: 8,
             }}>
-            <MaterialCommunityIcons name="refresh" size={18} color={primary} />
+            <AppIcon name="refresh" size={18} color={primary} />
             <Text
               className="ml-1 text-sm font-medium"
               numberOfLines={1}
@@ -501,7 +501,7 @@ const CurrentDownloadRow = ({
               paddingHorizontal: 12,
               paddingVertical: 8,
             }}>
-            <MaterialCommunityIcons
+            <AppIcon
               name="close"
               size={18}
               color={colors.onErrorContainer}

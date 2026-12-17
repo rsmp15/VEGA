@@ -517,8 +517,11 @@ it('handles direct taps and cancelled drags safely', () => {
   expect(getTranslateX(latestAnimatedStyleFn!())).toBeCloseTo(0, 5);
 
   const texts = tree.root.findAllByType(Text);
-  const homeLabel = texts.find(t => t.props.children === 'Home')!;
-  expect(StyleSheet.flatten(homeLabel.props.style).color).toBe('#FFFFFF');
+  expect(texts.find(t => t.props.children === 'Home')).toBeUndefined();
+  const homeTab = tree.root.findAllByProps({accessibilityRole: 'tab'}).find(
+    tab => tab.props.accessibilityLabel === 'Home',
+  );
+  expect(homeTab?.props.accessibilityState.selected).toBe(true);
 
   act(() => tree.unmount());
 });
@@ -845,26 +848,16 @@ it('animates hiding the Glass bar on subpages when enabled and keeps Material ba
   act(() => tree.unmount());
 });
 
-it('updates tab bar labels immediately when showTabBarLabels changes in the store', () => {
+it('keeps visible navigation labels off despite a stored legacy preference', () => {
   const props = makeBottomTabProps();
-  const blurTarget = {} as View;
   let tree!: renderer.ReactTestRenderer;
   act(() => {
-    tree = renderer.create(<StreamingTabBar {...props} blurTarget={blurTarget} />);
-  });
-
-  expect(findGlassTabBar(tree).props.showLabels).toBe(true);
-
-  act(() => {
-    useNavigationPreferencesStore.getState().setShowTabBarLabels(false);
+    tree = renderer.create(<StreamingTabBar {...props} blurTarget={{} as View} />);
   });
   expect(findGlassTabBar(tree).props.showLabels).toBe(false);
-
-  act(() => {
-    useNavigationPreferencesStore.getState().setShowTabBarLabels(true);
-  });
-  expect(findGlassTabBar(tree).props.showLabels).toBe(true);
-
+  expect(tree.root.findAllByProps({accessibilityRole: 'tab'})[0].props.accessibilityLabel).toBeTruthy();
+  act(() => useNavigationPreferencesStore.getState().setShowTabBarLabels(true));
+  expect(findGlassTabBar(tree).props.showLabels).toBe(false);
   act(() => tree.unmount());
 });
 

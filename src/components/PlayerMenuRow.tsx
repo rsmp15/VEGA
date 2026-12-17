@@ -1,4 +1,4 @@
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import AppIcon from './ui/AppIcon';
 import React, {useState} from 'react';
 import {Pressable, Text, TouchableOpacity, View} from 'react-native';
 import {useTVFocusBorderColor} from '../lib/tv/useTVFocusBorderColor';
@@ -11,7 +11,7 @@ type PlayerMenuRowProps = {
   tags?: string[];
   selected?: boolean;
   accentColor: string;
-  icon?: keyof typeof MaterialIcons.glyphMap;
+  icon?: string;
   hasTVPreferredFocus?: boolean;
   onTVFocus?: () => void;
   onPress: () => void;
@@ -51,7 +51,7 @@ const PlayerMenuRow = React.forwardRef<View, PlayerMenuRowProps>(({
             justifyContent: 'center',
             marginRight: 12,
           }}>
-          <MaterialIcons
+          <AppIcon
             name={icon}
             size={19}
             color={selected ? accentColor : 'rgba(255,255,255,0.85)'}
@@ -87,7 +87,7 @@ const PlayerMenuRow = React.forwardRef<View, PlayerMenuRowProps>(({
         )}
       </View>
       {selected && (
-        <MaterialIcons
+        <AppIcon
           name="check-circle"
           size={20}
           color={accentColor}

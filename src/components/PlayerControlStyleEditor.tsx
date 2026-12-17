@@ -1,6 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {Platform, Switch, Text, View} from 'react-native';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from './ui/AppIcon';
 import {Host, Slider} from '../platform/controls';
 import {fillMaxWidth} from '../platform/controlModifiers';
 import {useM3Colors, useM3HostTheme} from '../theme/M3PaletteContext';
@@ -60,7 +60,7 @@ export function StyleSlider({
       accessibilityLabel={`${delta < 0 ? 'Decrease' : 'Increase'} ${label}`}
       onPress={() => adjust(delta)} borderRadius={18} focusBorderColor={color}
       style={{width: 36, height: 36, borderRadius: 18, backgroundColor: colors.surfaceContainerHigh, alignItems: 'center', justifyContent: 'center'}}>
-      <MaterialCommunityIcons name={delta < 0 ? 'minus' : 'plus'} size={22}
+      <AppIcon name={delta < 0 ? 'minus' : 'plus'} size={22}
         color={(delta < 0 ? preview <= min : preview >= max) ? colors.onSurfaceVariant : colors.onSurface} />
     </TVFocusable>
   );

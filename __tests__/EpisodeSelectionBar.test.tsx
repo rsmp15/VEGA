@@ -2,7 +2,6 @@ import React from 'react';
 import renderer, {act} from 'react-test-renderer';
 import {BackHandler, Clipboard, ToastAndroid} from 'react-native';
 
-jest.mock('@expo/vector-icons/MaterialCommunityIcons', () => 'Icon');
 jest.mock('../src/lib/tv/useTVFocusBorderColor', () => ({
   useTVFocusBorderColor: () => '#FFFFFF',
 }));

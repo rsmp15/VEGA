@@ -1,6 +1,6 @@
 import React from 'react';
 import {StyleSheet} from 'react-native';
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import AppIcon from '../../../ui/AppIcon';
 import {controlForegroundColor} from '../../../../lib/player/controlStyle';
 import {Control} from '../Control';
 
@@ -30,7 +30,7 @@ export const Back = ({onBack, showControls, scale = 1, opacity = 1}: BackProps) 
         alignItems: 'center',
         justifyContent: 'center',
       }}>
-      <MaterialIcons
+      <AppIcon
         name="arrow-back-ios-new"
         size={18 * scale}
         color={controlForegroundColor(opacity)}

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Image, View } from 'react-native';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from '../../../../components/ui/AppIcon';
 import AppText from '../../../../components/ui/Text';
 import { useM3Colors } from '../../../../theme/M3PaletteContext';
 import type {
@@ -48,7 +48,7 @@ const CollectionRow = ({ item }: { item: TmdbStoryCollectionItem }) => {
             justifyContent: 'center',
             width: 82,
           }}>
-          <MaterialCommunityIcons
+          <AppIcon
             name="movie-open-outline"
             size={34}
             color={colors.outline}

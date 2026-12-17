@@ -1,6 +1,6 @@
 import React from 'react';
 import {StyleSheet} from 'react-native';
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import AppIcon from '../../ui/AppIcon';
 import {Control} from './Control';
 
 interface FullscreenProps {
@@ -22,7 +22,7 @@ export const Fullscreen = ({
       resetControlTimeout={resetControlTimeout}
       style={styles.fullscreen}
       disabled={!showControls}>
-      <MaterialIcons
+      <AppIcon
         name={isFullscreen ? 'fullscreen-exit' : 'fullscreen'}
         size={28}
         color="#fff"

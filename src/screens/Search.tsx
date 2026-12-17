@@ -4,7 +4,7 @@ import {useNavigation} from '@react-navigation/native';
 import type {BottomTabNavigationProp} from '@react-navigation/bottom-tabs';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {SearchStackParamList, TabStackParamList} from '../App';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from '../components/ui/AppIcon';
 import {MMKV} from '../lib/Mmkv';
 import ScreenSafeArea from '../components/ui/ScreenSafeArea';
 import Animated, {FadeInDown, useReducedMotion} from 'react-native-reanimated';
@@ -64,7 +64,7 @@ const SearchResultItem = memo(
                 marginRight: 14,
                 width: 44,
               }}>
-              <MaterialCommunityIcons
+              <AppIcon
                 name={item.Type === 'series' ? 'television' : 'movie-open'}
                 size={22}
                 color={colors.onSecondaryContainer}
@@ -82,7 +82,7 @@ const SearchResultItem = memo(
                 {item.Type === 'series' ? 'TV Show' : 'Movie'} • {item.Year}
               </AppText>
             </View>
-            <MaterialCommunityIcons
+            <AppIcon
               name="arrow-top-right"
               size={20}
               color={colors.onSurfaceVariant}
@@ -438,7 +438,7 @@ const Search = () => {
               className="items-center justify-center flex-1 px-8">
               <View style={[styles.emptyIcon, {borderColor: colors.outlineVariant, backgroundColor: colors.surfaceContainerHigh}]}>
                 <CinemaGlass dark={darkGlass} />
-                <MaterialCommunityIcons
+                <AppIcon
                   name="magnify"
                   size={32}
                   color={colors.onSurface}

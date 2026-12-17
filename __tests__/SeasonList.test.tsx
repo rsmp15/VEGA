@@ -41,9 +41,6 @@ jest.mock('../src/components/tv', () => {
   return {TVFocusable: View, TVFocusGuide: View, TVTouchable: View};
 });
 jest.mock('../src/components/season/SeasonSearchSortBar', () => () => null);
-jest.mock('@expo/vector-icons/Ionicons', () => 'Ionicons');
-jest.mock('@expo/vector-icons/MaterialCommunityIcons', () => 'Icon');
-jest.mock('@expo/vector-icons/Feather', () => 'Feather');
 jest.mock('expo-intent-launcher', () => ({}));
 jest.mock('react-native/Libraries/Lists/FlatList', () => {
   const {View} = require('react-native');

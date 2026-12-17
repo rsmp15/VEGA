@@ -4,15 +4,6 @@ import React from 'react';
 import renderer, {act} from 'react-test-renderer';
 import IconButton from '../src/components/ui/IconButton';
 
-jest.mock('@expo/vector-icons/MaterialCommunityIcons', () => {
-  const ReactModule = require('react');
-  const {View} = require('react-native');
-
-  return {
-    __esModule: true,
-    default: (props: object) => ReactModule.createElement(View, props),
-  };
-});
 
 jest.mock('../src/theme/M3PaletteContext', () => ({
   useM3Colors: () => ({

@@ -8,7 +8,7 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from './ui/AppIcon';
 import Video, {ResizeMode, ViewType, type VideoRef} from 'react-native-video';
 import {isTV} from '../lib/tv';
 import useTitlePreviewStore, {
@@ -208,7 +208,7 @@ function TitlePreviewOverlay({
                 alignItems: 'center',
                 justifyContent: 'center',
               }}>
-              <MaterialCommunityIcons
+              <AppIcon
                 name={muted ? 'volume-off' : 'volume-high'}
                 size={20}
                 color="#FFFFFF"

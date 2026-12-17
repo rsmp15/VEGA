@@ -5,8 +5,8 @@ import {Toast} from '../platform/feedback';
 import {isTorrentStream} from '../lib/torrentStream';
 import {ensureTorrentEnabled} from '../lib/zustand/torrentConsentStore';
 import { ifExists } from '../lib/file/ifExists';
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import Octicons from '@expo/vector-icons/Octicons';
+import AppIcon from './ui/AppIcon';
+
 import { Stream, SkipInterval } from '../lib/providers/types';
 import Svg, { Circle, Path } from 'react-native-svg';
 import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
@@ -121,7 +121,7 @@ const DownloadProgress = ({
         ) : null}
       </Svg>
       {!hasKnownTotal ? (
-        <MaterialIcons name="downloading" size={24} color={color} />
+        <AppIcon name="downloading" size={24} color={color} />
       ) : null}
     </View>
   );
@@ -693,9 +693,9 @@ const DownloadComponent = ({
             ) : serverLoading ? (
               <LoadingIndicator size={28} color={primary} />
             ) : isVideoDownloaded || hasDownloadedSubs ? (
-              <MaterialIcons name="check-circle" size={24} color={primary} />
+              <AppIcon name="check-circle" size={24} color={primary} />
             ) : (
-              <Octicons name="download" size={22} color={primary} />
+              <AppIcon name="download" size={22} color={primary} />
             )}
           </TVFocusable>
         ) : downloadActive ? (
@@ -736,7 +736,7 @@ const DownloadComponent = ({
             {serverLoading ? (
               <LoadingIndicator size={35} color={primary} />
             ) : (
-              <MaterialIcons name="check-circle" size={24} color={primary} />
+              <AppIcon name="check-circle" size={24} color={primary} />
             )}
           </TouchableOpacity>
         ) : (
@@ -767,7 +767,7 @@ const DownloadComponent = ({
             {serverLoading ? (
               <LoadingIndicator size={35} color={primary} />
             ) : (
-              <Octicons
+              <AppIcon
                 name="download"
                 size={24}
                 color={primary}

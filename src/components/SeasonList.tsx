@@ -12,9 +12,9 @@ import {View, TouchableOpacity, Pressable, FlatList, ScrollView, BackHandler, fi
 import {Toast} from '../platform/feedback';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
-import Ionicons from '@expo/vector-icons/Ionicons';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import Feather from '@expo/vector-icons/Feather';
+import AppIcon from './ui/AppIcon';
+
+
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -369,7 +369,7 @@ export const EpisodeCardRow: React.FC<EpisodeCardRowProps> = ({
               borderWidth: 1,
               borderColor: colors.outlineVariant,
             }}>
-            <MaterialCommunityIcons
+            <AppIcon
               name="information-outline"
               size={22}
               color={primary}
@@ -2083,7 +2083,7 @@ const SeasonListContent: React.FC<SeasonListProps> = ({
           style={{flex: 1, color: colors.onSurface, fontSize: 16}}>
           {label}
         </Text>
-        <MaterialCommunityIcons name="menu-down" size={24} color={colors.primary} />
+        <AppIcon name="menu-down" size={24} color={colors.primary} />
       </TVTouchable>
   );
   const renderSeasonField = () =>
@@ -2283,7 +2283,7 @@ const SeasonListContent: React.FC<SeasonListProps> = ({
       {vlcLoading && (
         <View className="absolute top-0 left-0 w-full h-full bg-black/60 bg-opacity-50 justify-center items-center">
           <Animated.View style={[vlcLoadingAnimatedStyle]}>
-            <MaterialCommunityIcons name="vlc" size={70} color={primary} />
+            <AppIcon name="vlc" size={70} color={primary} />
           </Animated.View>
           <Text
             className="mt-2 text-lg font-semibold"
@@ -2400,7 +2400,7 @@ const SeasonListContent: React.FC<SeasonListProps> = ({
                 borderRadius: 18,
               }}
               onPress={markAsUnwatched}>
-              <Ionicons name="checkmark-done" size={28} color={primary} />
+              <AppIcon name="checkmark-done" size={28} color={primary} />
               <Text style={{color: colors.onSurface}}>Mark as unwatched</Text>
             </TVFocusable>
           ) : (
@@ -2419,7 +2419,7 @@ const SeasonListContent: React.FC<SeasonListProps> = ({
                 borderRadius: 18,
               }}
               onPress={markAsWatched}>
-              <Ionicons name="checkmark" size={25} color={primary} />
+              <AppIcon name="checkmark" size={25} color={primary} />
               <Text style={{color: colors.onSurface}}>Mark as watched</Text>
             </TVFocusable>
           )}
@@ -2440,7 +2440,7 @@ const SeasonListContent: React.FC<SeasonListProps> = ({
                   borderRadius: 18,
                 }}
                 onPress={markPreviousAsWatched}>
-                <MaterialCommunityIcons
+                <AppIcon
                   name="check-all"
                   size={24}
                   color={primary}
@@ -2466,7 +2466,7 @@ const SeasonListContent: React.FC<SeasonListProps> = ({
                 borderRadius: 18,
               }}
               onPress={markAllAsWatched}>
-              <MaterialCommunityIcons
+              <AppIcon
                 name="eye-check-outline"
                 size={24}
                 color={primary}
@@ -2492,7 +2492,7 @@ const SeasonListContent: React.FC<SeasonListProps> = ({
                 borderRadius: 18,
               }}
               onPress={markAllAsUnwatched}>
-              <MaterialCommunityIcons
+              <AppIcon
                 name="eye-off-outline"
                 size={24}
                 color={primary}
@@ -2520,7 +2520,7 @@ const SeasonListContent: React.FC<SeasonListProps> = ({
               setStickyMenu({active: false});
               selection.start(stickyMenu.link);
             }}>
-            <MaterialCommunityIcons
+            <AppIcon
               name="checkbox-multiple-marked-outline"
               size={22}
               color={primary}
@@ -2542,7 +2542,7 @@ const SeasonListContent: React.FC<SeasonListProps> = ({
               borderRadius: 18,
             }}
             onPress={handleStickyMenuExternalPlayer}>
-            <Feather name="external-link" size={20} color={primary} />
+            <AppIcon name="external-link" size={20} color={primary} />
             <Text style={{color: colors.onSurface}}>External player</Text>
           </TVFocusable>
           {!isTV && (
@@ -2561,7 +2561,7 @@ const SeasonListContent: React.FC<SeasonListProps> = ({
                 borderRadius: 18,
               }}
               onPress={handleStickyMenuCast}>
-              <MaterialCommunityIcons name="cast" size={22} color={primary} />
+              <AppIcon name="cast" size={22} color={primary} />
               <Text style={{color: colors.onSurface}}>Cast</Text>
             </TVFocusable>
           )}

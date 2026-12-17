@@ -1,4 +1,4 @@
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from '../../components/ui/AppIcon';
 import {useFocusEffect, useIsFocused, useNavigation} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import FocusedStatusBar from '../../components/ui/FocusedStatusBar';
@@ -400,7 +400,7 @@ const Downloads = () => {
                       minHeight: 36,
                       paddingHorizontal: 14,
                     }}>
-                    <MaterialCommunityIcons
+                    <AppIcon
                       name="checkbox-multiple-marked-outline"
                       size={18}
                       color={colors.primary}

@@ -14,7 +14,6 @@ jest.mock('../src/lib/storage/SettingsStorage', () => ({settingsStorage: {
   getVerificationWindowPolicy: () => mockPolicy,
   setVerificationWindowPolicy: (value: string) => {mockPolicy = value;},
 }}));
-jest.mock('@expo/vector-icons/MaterialIcons', () => 'Icon');
 jest.mock('@react-navigation/native', () => ({useFocusEffect: (effect: any) => require('react').useEffect(effect, [effect])}));
 jest.mock('../src/components/ui/Text', () => require('react-native').Text);
 jest.mock('../src/components/ui/SettingsRow', () => 'SettingsRow');

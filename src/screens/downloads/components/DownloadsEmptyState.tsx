@@ -1,5 +1,5 @@
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import AppIcon from '../../../components/ui/AppIcon';
+
 import React from 'react';
 import {View, findNodeHandle} from 'react-native';
 import {TVFocusable} from '../../../components/tv';
@@ -27,7 +27,7 @@ export const DownloadsEmptyState: React.FC<DownloadsEmptyStateProps> = ({
 
   return (
     <View className="items-center justify-center py-20">
-      <MaterialCommunityIcons
+      <AppIcon
         name="download-off-outline"
         size={72}
         color={colors.onSurfaceVariant}
@@ -69,7 +69,7 @@ export const DownloadsEmptyState: React.FC<DownloadsEmptyStateProps> = ({
             paddingHorizontal: 20,
             paddingVertical: 10,
           }}>
-          <MaterialIcons name="explore" size={20} color={colors.onPrimary} />
+          <AppIcon name="explore" size={20} color={colors.onPrimary} />
           <AppText
             role="labelLargeEmphasized"
             style={{color: colors.onPrimary, fontWeight: '700'}}>

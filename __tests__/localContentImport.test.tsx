@@ -12,10 +12,6 @@ jest.mock('../src/lib/tv/useTVNavFocusMemory', () => ({
   useSafeIsNavFocused: () => true,
 }));
 
-jest.mock(
-  '@expo/vector-icons/MaterialCommunityIcons',
-  () => 'MaterialCommunityIcons',
-);
 
 jest.mock('@expo/ui/jetpack-compose', () => ({
   Host: 'Host',

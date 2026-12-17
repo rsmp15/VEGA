@@ -1,5 +1,5 @@
 import {SettingsSearchAnchor} from '../../../components/ui/SettingsSearchTarget';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from '../../../components/ui/AppIcon';
 import React, {useState} from 'react';
 import {Platform, Pressable, StyleSheet, View} from 'react-native';
 import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
@@ -89,7 +89,7 @@ const AppearancePreference = () => {
             styles.rowIconBadge,
             {backgroundColor: colors.secondaryContainer},
           ]}>
-          <MaterialCommunityIcons
+          <AppIcon
             name="wallpaper"
             size={21}
             color={colors.onSecondaryContainer}
@@ -112,7 +112,7 @@ const AppearancePreference = () => {
           </AppText>
         </View>
         {isDynamicColorAvailable ? (
-          <MaterialCommunityIcons
+          <AppIcon
             name={wallpaperActive ? 'check-circle' : 'radiobox-blank'}
             size={22}
             color={wallpaperActive ? colors.primary : colors.outline}
@@ -248,7 +248,7 @@ const AppearancePreference = () => {
                   },
                 ]}>
                 {isSelected ? (
-                  <MaterialCommunityIcons
+                  <AppIcon
                     name="check"
                     size={20}
                     color={contrastColor}

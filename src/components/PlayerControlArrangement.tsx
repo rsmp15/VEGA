@@ -1,6 +1,6 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {ScrollView, Text, View, UIManager, findNodeHandle, useWindowDimensions} from 'react-native';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from './ui/AppIcon';
 import {Gesture, GestureDetector} from 'react-native-gesture-handler';
 import Animated, {runOnJS, useAnimatedStyle, useSharedValue} from 'react-native-reanimated';
 import {isTV} from '../lib/tv/constants';
@@ -322,7 +322,7 @@ export default function PlayerControlArrangement({layout, hiddenControls, contro
   const action = (
     title: string,
     onPress: () => void,
-    icon?: React.ComponentProps<typeof MaterialCommunityIcons>['name'],
+    icon?: React.ComponentProps<typeof AppIcon>['name'],
     filled = false,
   ) => {
     const actionContentColor = filled ? readableOnColor(color) : colors.onSurface;
@@ -347,7 +347,7 @@ export default function PlayerControlArrangement({layout, hiddenControls, contro
           borderRadius: 16,
         }}>
         {icon ? (
-          <MaterialCommunityIcons name={icon} size={19} color={actionContentColor} />
+          <AppIcon name={icon} size={19} color={actionContentColor} />
         ) : (
           <Text
             style={{

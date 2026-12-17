@@ -89,20 +89,6 @@ jest.mock('react-native-markdown-display', () => ({
 
 jest.mock('react-native-haptic-feedback', () => ({trigger: jest.fn()}));
 
-jest.mock('@expo/vector-icons', () => {
-  const ReactMod = require('react');
-  const {View: MockView} = require('react-native');
-  return {
-    MaterialCommunityIcons: (props: Record<string, unknown>) =>
-      ReactMod.createElement(MockView, {
-        ...props,
-        testID: `icon-${String(props.name)}`,
-      }),
-    Feather: () => null,
-    FontAwesome6: () => null,
-    MaterialIcons: () => null,
-  };
-});
 
 jest.mock('../src/components/ui/MaterialDialogSurface', () => {
   const ReactMod = require('react');

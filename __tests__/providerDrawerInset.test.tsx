@@ -29,7 +29,6 @@ jest.mock('../src/lib/zustand/contentStore', () => ({
   default: (select: (state: object) => unknown) =>
     select({provider: mockProviders[0] ?? {value: ''}, installedProviders: mockProviders}),
 }));
-jest.mock('@expo/vector-icons', () => ({MaterialIcons: 'MaterialIcons'}));
 jest.mock('../src/theme/M3PaletteContext', () => ({
   useM3Colors: () => ({primary: '#fff'}),
 }));

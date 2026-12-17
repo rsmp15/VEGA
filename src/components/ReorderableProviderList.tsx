@@ -9,7 +9,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
-import {MaterialIcons} from '@expo/vector-icons';
+import AppIcon from './ui/AppIcon';
 import type {ProviderExtension} from '../lib/storage/extensionStorage';
 import {settingsStorage} from '../lib/storage/SettingsStorage';
 import useContentStore from '../lib/zustand/contentStore';
@@ -299,7 +299,7 @@ const ProviderRow = memo(
               {item.adult === true && <ProviderAdultBadge />}
             </View>
             {isSelected && (
-              <MaterialIcons name="check" size={20} color={primary} />
+              <AppIcon name="check" size={20} color={primary} />
             )}
           </Animated.View>
         </Animated.View>

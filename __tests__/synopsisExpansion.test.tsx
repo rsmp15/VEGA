@@ -3,7 +3,6 @@ import renderer, {act} from 'react-test-renderer';
 import ContentOverview from '../src/screens/home/components/ContentOverview';
 
 jest.mock('react-native-safe-area-context', () => ({useSafeAreaInsets: () => ({top: 0})}));
-jest.mock('@expo/vector-icons/MaterialCommunityIcons', () => 'Icon');
 jest.mock('../src/components/ui/CinemaGlass', () => 'CinemaGlass');
 jest.mock('react-native-linear-gradient', () => 'Gradient');
 jest.mock('../src/theme/M3PaletteContext', () => ({useM3Colors: () => ({primary: '#fff', onSurfaceVariant: '#ccc'})}));

@@ -34,7 +34,6 @@ jest.mock('../src/components/AppDialog', () => 'AppDialog');
 jest.mock('../src/components/ui/Text', () => 'Text');
 jest.mock('../src/components/tv', () => ({TVFocusable: 'TVFocusable'}));
 jest.mock('../src/lib/tv/constants', () => ({isTV: true}));
-jest.mock('@expo/vector-icons', () => ({MaterialIcons: 'Icon', MaterialCommunityIcons: 'Icon'}));
 jest.mock('../src/screens/settings/components/AddSourceModal', () => ({AddSourceModal: 'AddSourceModal'}));
 jest.mock('../src/screens/settings/components/SourcePickerModal', () => ({SourcePickerModal: 'SourcePickerModal'}));
 

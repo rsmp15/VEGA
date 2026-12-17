@@ -67,7 +67,6 @@ jest.mock('../src/components/tv', () => {
 });
 jest.mock('../src/lib/storage', () => ({settingsStorage: {isHapticFeedbackEnabled: () => false}}));
 jest.mock('react-native-haptic-feedback', () => ({trigger: jest.fn()}));
-jest.mock('@expo/vector-icons/MaterialCommunityIcons', () => 'Icon');
 jest.mock('../src/components/ui/Text', () => require('react-native').Text);
 
 it('uses phone touch handling without TV worklets and checks focus at press time', () => {

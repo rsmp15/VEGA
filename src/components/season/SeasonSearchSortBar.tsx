@@ -7,7 +7,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from '../ui/AppIcon';
 import Text from '../ui/Text';
 import {useM3Colors} from '../../theme/M3PaletteContext';
 import {isTV} from '../../lib/tv';
@@ -63,7 +63,7 @@ export const SeasonSearchSortBar: React.FC<SeasonSearchSortBarProps> = ({
           onPress={() => setShowTVSearchModal(true)}>
           {({focused}) => (
             <View style={styles.tvBarRow}>
-              <MaterialCommunityIcons
+              <AppIcon
                 name="magnify"
                 size={22}
                 color={focused ? focusBorderColor : colors.primary}
@@ -82,7 +82,7 @@ export const SeasonSearchSortBar: React.FC<SeasonSearchSortBarProps> = ({
                 <TouchableOpacity
                   onPress={() => setSearchText('')}
                   hitSlop={{top: 8, bottom: 8, left: 8, right: 8}}>
-                  <MaterialCommunityIcons
+                  <AppIcon
                     name="close-circle"
                     size={20}
                     color={colors.onSurfaceVariant}
@@ -112,7 +112,7 @@ export const SeasonSearchSortBar: React.FC<SeasonSearchSortBarProps> = ({
               justifyContent: 'center',
               paddingLeft: 14,
             }}>
-            <MaterialCommunityIcons
+            <AppIcon
               name="magnify"
               size={22}
               color={colors.primary}
@@ -139,7 +139,7 @@ export const SeasonSearchSortBar: React.FC<SeasonSearchSortBarProps> = ({
               onPress={() => setSearchText('')}
               style={{paddingRight: 14}}
               hitSlop={{top: 8, bottom: 8, left: 8, right: 8}}>
-              <MaterialCommunityIcons
+              <AppIcon
                 name="close-circle"
                 size={20}
                 color={colors.onSurfaceVariant}
@@ -171,7 +171,7 @@ export const SeasonSearchSortBar: React.FC<SeasonSearchSortBarProps> = ({
         }}
         onPress={toggleSortOrder}>
         {({focused}) => (
-          <MaterialCommunityIcons
+          <AppIcon
             name={sortOrder === 'asc' ? 'sort-ascending' : 'sort-descending'}
             size={24}
             color={focused ? focusBorderColor : colors.onSurface}
@@ -212,7 +212,7 @@ export const SeasonSearchSortBar: React.FC<SeasonSearchSortBarProps> = ({
                     borderColor: focusBorderColor,
                   },
                 ]}>
-                <MaterialCommunityIcons
+                <AppIcon
                   name="magnify"
                   size={24}
                   color={focusBorderColor}
@@ -235,7 +235,7 @@ export const SeasonSearchSortBar: React.FC<SeasonSearchSortBarProps> = ({
                 />
                 {searchText ? (
                   <TouchableOpacity onPress={() => setSearchText('')}>
-                    <MaterialCommunityIcons
+                    <AppIcon
                       name="close-circle"
                       size={22}
                       color={colors.onSurfaceVariant}

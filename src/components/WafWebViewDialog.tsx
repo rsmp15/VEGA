@@ -5,7 +5,7 @@ import {
   BackHandler,
 } from 'react-native';
 import {WebView, WebViewMessageEvent} from 'react-native-webview';
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import AppIcon from './ui/AppIcon';
 import {useWafStore, WafRequest} from '../lib/zustand/wafStore';
 import {headers as commonHeaders} from '../lib/providers/headers';
 import type {OpenWebViewResult} from '../lib/providers/types';
@@ -325,7 +325,7 @@ const WafWebViewDialog = () => {
               </AppText>
             </View>
             <TVTouchable accessibilityLabel="Cancel verification" onPress={() => cancel()} className="p-1">
-              <MaterialIcons name="close" size={22} color={colors.onSurfaceVariant} />
+              <AppIcon name="close" size={22} color={colors.onSurfaceVariant} />
             </TVTouchable>
           </View>
 

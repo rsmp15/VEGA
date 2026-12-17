@@ -1,4 +1,4 @@
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from '../../../components/ui/AppIcon';
 import React from 'react';
 import {TextInput, View} from 'react-native';
 import SearchField from '../../../components/ui/SearchField';
@@ -51,7 +51,7 @@ export const DownloadedEpisodeControls: React.FC<
               justifyContent: 'center',
               paddingLeft: 14,
             }}>
-            <MaterialCommunityIcons
+            <AppIcon
               name="magnify"
               size={22}
               color={colors.primary}
@@ -94,7 +94,7 @@ export const DownloadedEpisodeControls: React.FC<
           justifyContent: 'center',
           width: 48,
         }}>
-        <MaterialCommunityIcons
+        <AppIcon
           name={sortOrder === 'asc' ? 'sort-ascending' : 'sort-descending'}
           size={24}
           color={colors.onSecondaryContainer}

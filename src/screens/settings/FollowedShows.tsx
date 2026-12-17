@@ -3,7 +3,7 @@ import {ActivityIndicator, BackHandler, Image, Platform, View} from 'react-nativ
 import {Toast} from '../../platform/feedback';
 import {useFocusEffect} from '@react-navigation/native';
 import type {NativeStackScreenProps} from '@react-navigation/native-stack';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from '../../components/ui/AppIcon';
 import type {SettingsStackParamList} from '../../App';
 import {SettingsSearchScrollView} from '../../components/ui/SettingsSearchTarget';
 import {useFloatingTabBarInset} from '../../components/navigation/FloatingTabBarInsetContext';
@@ -132,7 +132,7 @@ const FollowedShowRow = ({
               alignItems: 'center',
               justifyContent: 'center',
             }}>
-            <MaterialCommunityIcons
+            <AppIcon
               name="television-classic"
               size={22}
               color={colors.onSurfaceVariant}
@@ -184,7 +184,7 @@ const FollowedShowRow = ({
             borderRadius: 20,
             backgroundColor: colors.errorContainer,
           }}>
-          <MaterialCommunityIcons
+          <AppIcon
             name="information-outline"
             size={20}
             color={colors.onErrorContainer}
@@ -206,7 +206,7 @@ const FollowedShowRow = ({
           borderRadius: 20,
           backgroundColor: autoDownloadEnabled ? colors.primaryContainer : colors.surfaceContainerHighest,
         }}>
-        <MaterialCommunityIcons
+        <AppIcon
           name="download-circle"
           size={20}
           color={autoDownloadEnabled ? colors.onPrimaryContainer : colors.onSurfaceVariant}
@@ -226,7 +226,7 @@ const FollowedShowRow = ({
           borderRadius: 20,
           backgroundColor: colors.surfaceContainerHighest,
         }}>
-        <MaterialCommunityIcons
+        <AppIcon
           name="bell-off-outline"
           size={20}
           color={colors.onSurfaceVariant}
@@ -436,7 +436,7 @@ export default function FollowedShows({navigation}: Props) {
               marginRight: 10,
               width: 44,
             }}>
-            <MaterialCommunityIcons
+            <AppIcon
               name="arrow-left"
               size={28}
               color={colors.onBackground}
@@ -524,7 +524,7 @@ export default function FollowedShows({navigation}: Props) {
                 paddingVertical: 24,
                 alignItems: 'center',
               }}>
-              <MaterialCommunityIcons
+              <AppIcon
                 name="bell-outline"
                 size={32}
                 color={colors.onSurfaceVariant}

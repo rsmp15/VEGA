@@ -89,6 +89,7 @@ const StreamingTabButton = ({
         nextFocusDown={isLast ? tabHandle : undefined}
         key={routeKey}
         accessibilityRole="button"
+        accessibilityState={{selected: isFocused}}
         accessibilityLabel={accessibilityLabel || label}
         onPress={onPress}
         onLongPress={onLongPress}
@@ -176,7 +177,7 @@ const StreamingTabButton = ({
             : 56
           : showLabels
             ? 58
-            : 42,
+            : 48,
         justifyContent: 'center',
         minWidth: 48,
         width: isNavigationRail ? 88 : undefined,
@@ -242,14 +243,12 @@ const StreamingTabBar = ({
   const {width: windowWidth, height: windowHeight} = useWindowDimensions();
   const isNavigationRail = isTV || Math.min(windowWidth, windowHeight) >= 600;
   const glassEnabled = useNavigationPreferencesStore(
-    state => state.glassTabBar,
+    prefs => prefs.glassTabBar,
   );
   const hideGlassTabBarInSubpages = useNavigationPreferencesStore(
-    state => state.hideGlassTabBarInSubpages,
+    prefs => prefs.hideGlassTabBarInSubpages,
   );
-  const showLabels = useNavigationPreferencesStore(
-    state => state.showTabBarLabels,
-  );
+  const showLabels = false;
   const glass = glassEnabled && !isNavigationRail;
   const bottomBarPadding = Math.max(insets.bottom, 8);
   const activeTabKey = state.routes[state.index]?.key ?? null;
@@ -389,7 +388,7 @@ const StreamingTabBar = ({
           flex: isNavigationRail ? 1 : undefined,
           flexDirection: isNavigationRail ? 'column' : 'row',
           gap: isNavigationRail ? 8 : undefined,
-          height: isNavigationRail ? undefined : showLabels ? 58 : 42,
+          height: isNavigationRail ? undefined : showLabels ? 58 : 48,
         }}>
         {tabs}
       </View>

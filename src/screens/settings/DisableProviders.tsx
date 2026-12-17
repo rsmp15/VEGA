@@ -3,7 +3,7 @@ import {View, ScrollView, BackHandler} from 'react-native';
 import React, {useState, useEffect, useCallback} from 'react';
 import {extensionStorage, providersStorage} from '../../lib/storage';
 import {SvgUri} from 'react-native-svg';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from '../../components/ui/AppIcon';
 import AppText from '../../components/ui/Text';
 import SettingsSwitchRow from '../../components/ui/SettingsSwitchRow';
 import Surface from '../../components/ui/Surface';
@@ -71,7 +71,7 @@ const DisableProviders = ({navigation}: any) => {
                     marginRight: 10,
                     width: 44,
                   }}>
-                  <MaterialCommunityIcons
+                  <AppIcon
                     name="arrow-left"
                     size={28}
                     color={colors.onBackground}

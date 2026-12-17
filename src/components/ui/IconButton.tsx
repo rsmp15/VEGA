@@ -1,4 +1,4 @@
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AppIcon from './AppIcon';
 import React, {useState, useRef, useEffect} from 'react';
 import {ColorValue, Pressable, View, findNodeHandle} from 'react-native';
 import {useM3Colors} from '../../theme/M3PaletteContext';
@@ -6,7 +6,7 @@ import {isTV, useTVRemote} from '../../lib/tv';
 import {useTVFocusBorderColor} from '../../lib/tv/useTVFocusBorderColor';
 
 interface IconButtonProps {
-  icon: React.ComponentProps<typeof MaterialCommunityIcons>['name'];
+  icon: React.ComponentProps<typeof AppIcon>['name'];
   label: string;
   selected?: boolean;
   filled?: boolean;
@@ -144,7 +144,7 @@ const IconButton = React.forwardRef<View, IconButtonProps>(({
         ...(isTV ? {transform: [{scale: isFocused ? 1.15 : pressed ? 0.9 : 1}]} : {}),
         width: touchWidth,
       })}>
-      <MaterialCommunityIcons
+      <AppIcon
         name={icon}
         size={size}
         color={resolvedContentColor}
