@@ -280,6 +280,7 @@ export class SettingsStorage {
   getLauncherIcon(): 'white' | 'tomato' | 'gray' | 'blue' | 'lavender' {
     const icon = mainStorage.getString(SettingsKeys.LAUNCHER_ICON);
     return icon === 'white' ||
+      icon === 'tomato' ||
       icon === 'gray' ||
       icon === 'blue' ||
       icon === 'lavender'

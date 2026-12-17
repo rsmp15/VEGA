@@ -9,12 +9,10 @@ import SettingsSwitchRow from '../../../components/ui/SettingsSwitchRow';
 import SettingsSliderRow from '../../../components/ui/SettingsSliderRow';
 import AppText from '../../../components/ui/Text';
 import {rippleColor} from '../../../components/ui/rippleColor';
-import {setLauncherIcon, type LauncherIcon} from '../../../lib/launcherIcon';
 import {settingsStorage} from '../../../lib/storage';
 import {isTV} from '../../../lib/tv';
 import useThemeStore from '../../../lib/zustand/themeStore';
 import useNavigationPreferencesStore from '../../../lib/zustand/navigationPreferencesStore';
-import {Toast} from '../../../platform/feedback';
 import {isDynamicColorAvailable} from '../../../platform/materialColors';
 import {useM3Colors} from '../../../theme/M3PaletteContext';
 import {
@@ -24,21 +22,13 @@ import {
 } from '../../../theme/backgrounds';
 import {isLightHex, M3_SEEDS, readableOnColor} from '../../../theme/seeds';
 import BackgroundStylePicker from './BackgroundStylePicker';
+import LauncherIconPicker from './LauncherIconPicker';
 import ThemeModeSelector from './ThemeModeSelector';
 
 const HEX6_REGEX = /^#[0-9a-f]{6}$/i;
 
 const safeReadableOnColor = (color: string): string =>
   HEX6_REGEX.test(color) ? readableOnColor(color) : '#FFFFFF';
-
-const LAUNCHER_ICONS: Array<{id: LauncherIcon; label: string; color: string}> =
-  [
-    {id: 'white', label: 'White', color: '#FFFFFF'},
-    {id: 'tomato', label: 'Tomato', color: '#FF6347'},
-    {id: 'gray', label: 'Gray', color: '#9E9E9E'},
-    {id: 'blue', label: 'Blue', color: '#2196F3'},
-    {id: 'lavender', label: 'Lavender', color: '#B2A4D4'},
-  ];
 
 const triggerSelectionTick = () => {
   if (!isTV && settingsStorage.isHapticFeedbackEnabled()) {
@@ -69,9 +59,6 @@ const AppearancePreference = () => {
   const colors = useM3Colors();
   const isLight = isLightHex(colors.background);
 
-  const [launcherIcon, setSelectedLauncherIcon] = useState<LauncherIcon>(() =>
-    settingsStorage.getLauncherIcon(),
-  );
   const [dynamicInfoAccentEnabled, setDynamicInfoAccentEnabled] = useState(() =>
     settingsStorage.isDynamicInfoAccentEnabled(),
   );
@@ -344,118 +331,7 @@ const AppearancePreference = () => {
 
       {Platform.OS === 'android' ? (
         <>
-          <View style={styles.sectionBlock}>
-            <SettingsSearchAnchor label="Launcher icon">
-              <AppText
-                role="bodyLargeEmphasized"
-                style={{color: colors.onSurface}}>
-                Launcher icon
-              </AppText>
-            </SettingsSearchAnchor>
-            <AppText
-              role="bodySmall"
-              style={[styles.blockDescription, {color: colors.onSurfaceVariant}]}>
-              {isTV
-                ? 'Choose the icon color shown on your home screen. It applies after you leave Vega.'
-                : 'Choose the icon color shown on your home screen'}
-            </AppText>
-            <View style={styles.swatchRow}>
-              {LAUNCHER_ICONS.map(icon => {
-                const isSelected = launcherIcon === icon.id;
-                const contrastColor = safeReadableOnColor(icon.color);
-                const iconBox = (
-                  <View
-                    style={[
-                      styles.launcherSquircle,
-                      {
-                        backgroundColor: icon.color,
-                        borderColor: isSelected
-                          ? colors.onSurface
-                          : colors.outlineVariant,
-                        borderWidth: isSelected ? 2.5 : 1,
-                      },
-                    ]}>
-                    <MaterialCommunityIcons
-                      name={isSelected ? 'check' : 'rocket-launch-outline'}
-                      size={20}
-                      color={contrastColor}
-                    />
-                  </View>
-                );
-
-                const iconLabel = (
-                  <AppText
-                    role="labelSmall"
-                    numberOfLines={1}
-                    style={[
-                      styles.swatchLabel,
-                      {
-                        color: isSelected
-                          ? colors.onSurface
-                          : colors.onSurfaceVariant,
-                        fontWeight: isSelected ? '700' : '500',
-                      },
-                    ]}>
-                    {icon.label}
-                  </AppText>
-                );
-
-                const onSelectIcon = async () => {
-                  triggerSelectionTick();
-                  try {
-                    await setLauncherIcon(icon.id);
-                    settingsStorage.setLauncherIcon(icon.id);
-                    setSelectedLauncherIcon(icon.id);
-                  } catch {
-                    Toast.show('Could not change the launcher icon', Toast.LONG);
-                  }
-                };
-
-                if (isTV) {
-                  return (
-                    <View key={icon.id} style={styles.swatchCol}>
-                      <TVFocusable
-                        accessibilityRole="button"
-                        accessibilityLabel={`${icon.label} launcher icon`}
-                        accessibilityState={{selected: isSelected}}
-                        borderRadius={14}
-                        focusScale={1.08}
-                        onPress={onSelectIcon}>
-                        {iconBox}
-                      </TVFocusable>
-                      {iconLabel}
-                    </View>
-                  );
-                }
-
-                return (
-                  <View key={icon.id} style={styles.swatchCol}>
-                    <View style={styles.squircleClip}>
-                      <Pressable
-                        accessibilityRole="button"
-                        accessibilityLabel={`${icon.label} launcher icon`}
-                        accessibilityState={{selected: isSelected}}
-                        hitSlop={{top: 4, left: 6, right: 6, bottom: 22}}
-                        android_ripple={{
-                          color: rippleColor(contrastColor),
-                          borderless: false,
-                          foreground: true,
-                        }}
-                        onPress={onSelectIcon}>
-                        {({pressed}) => (
-                          <View style={pressed ? styles.pressed : undefined}>
-                            {iconBox}
-                          </View>
-                        )}
-                      </Pressable>
-                    </View>
-                    {iconLabel}
-                  </View>
-                );
-              })}
-            </View>
-          </View>
-
+          <LauncherIconPicker onSelectionFeedback={triggerSelectionTick} />
           <View style={dividerStyle} />
         </>
       ) : null}
@@ -565,19 +441,6 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  squircleClip: {
-    width: 44,
-    height: 44,
-    borderRadius: 14,
-    overflow: 'hidden',
-  },
-  launcherSquircle: {
-    width: 44,
-    height: 44,
-    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
   },
