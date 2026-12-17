@@ -16,6 +16,11 @@ import {fetchIMDbSuggestions, type IMDbSuggestion} from '../lib/services/imdbSug
 import {sanitizeSearchQuery} from '../lib/utils/helpers';
 import SearchSuggestions from '../components/search/SearchSuggestions';
 import SearchHistory from '../components/search/SearchHistory';
+import TitleMatchTypeFilters, {
+  TITLE_MATCH_TYPES,
+  titleMatchType,
+  type TitleMatchFilter,
+} from '../components/search/TitleMatchTypeFilters';
 import IconButton from '../components/ui/IconButton';
 import AppText from '../components/ui/Text';
 import GlassSearchField from '../components/search/GlassSearchField';
@@ -91,7 +96,14 @@ const SearchResultItem = memo(
               <AppText
                 role="bodySmall"
                 style={{color: colors.onSurfaceVariant, marginTop: 2}}>
-                {item.Type === 'series' ? 'TV Show' : item.Type === 'episode' ? 'Episode' : 'Movie'} • {item.Year}
+                {item.Type === 'series'
+                  ? 'TV Show'
+                  : item.Type === 'episode'
+                    ? 'Episode'
+                    : item.Type === 'movie'
+                      ? 'Movie'
+                      : 'Title'}{' '}
+                • {item.Year}
               </AppText>
             </View>
             <AppIcon
@@ -126,7 +138,12 @@ const Search = () => {
   const [searchHistory, setSearchHistory] = useState<string[]>(
     MMKV.getArray<string>('searchHistory') || [],
   );
-  const [searchResults, setSearchResults] = useState<OMDBResult[]>([]);
+  const [titleMatches, setTitleMatches] = useState<{
+    query: string;
+    items: OMDBResult[];
+  }>();
+  const [matchFilter, setMatchFilter] = useState<TitleMatchFilter | null>(null);
+  const [firstFilterNode, setFirstFilterNode] = useState<number | null>(null);
   const searchFieldRef = useRef<SearchFieldRef>(null);
   const focusAfterTabResetRef = useRef(false);
   const focusAfterHistoryDeleteRef = useRef(false);
@@ -209,7 +226,6 @@ const Search = () => {
     let cancelled = false;
     const timer = setTimeout(async () => {
       if (searchText.length >= 2) {
-        setSearchResults([]); // Clear previous results
         const results = await searchOMDB(searchText);
         if (cancelled) {
           return;
@@ -228,10 +244,15 @@ const Search = () => {
           }, [] as OMDBResult[]);
 
           // Limit the number of results to prevent excessive animations
-          setSearchResults(uniqueResults.slice(0, MAX_VISIBLE_RESULTS));
+          setTitleMatches({
+            query: searchText,
+            items: uniqueResults.slice(0, MAX_VISIBLE_RESULTS),
+          });
+        } else {
+          setTitleMatches(undefined);
         }
       } else {
-        setSearchResults([]);
+        setTitleMatches(undefined);
       }
     }, 300);
     return () => {
@@ -242,11 +263,15 @@ const Search = () => {
 
   const handleTextChange = useCallback((text: string) => {
     suppressSuggestionsRef.current = false;
+    setMatchFilter(null);
+    setFirstFilterNode(null);
     setSearchText(text);
   }, []);
 
   const handleClear = useCallback(() => {
     suppressSuggestionsRef.current = false;
+    setMatchFilter(null);
+    setFirstFilterNode(null);
     setSearchText('');
     setSuggestions([]);
   }, []);
@@ -258,6 +283,7 @@ const Search = () => {
       setSuggestions([]);
       const trimmed = text.trim();
       if (trimmed) {
+        setMatchFilter(null);
         // Save to search history
         const prevSearches = MMKV.getArray<string>('searchHistory') || [];
         if (!prevSearches.includes(trimmed)) {
@@ -291,8 +317,8 @@ const Search = () => {
 
   // Fill the field for editing; suggestions refresh for the new text.
   const handleFillSuggestion = useCallback((title: string) => {
-    setSearchText(sanitizeSearchQuery(title));
-  }, []);
+    handleTextChange(sanitizeSearchQuery(title));
+  }, [handleTextChange]);
 
   const removeHistoryItem = useCallback(
     (search: string) => {
@@ -318,6 +344,7 @@ const Search = () => {
 
   const handleResultPress = useCallback(
     (title: string) => {
+      setMatchFilter(null);
       // Save to search history
       const prevSearches = MMKV.getArray<string>('searchHistory') || [];
       if (!prevSearches.includes(title)) {
@@ -348,8 +375,23 @@ const Search = () => {
     [],
   );
 
-  const showSuggestions =
+  // Provider results have no type/genre contract. These controls narrow only
+  // the already-loaded title matches, never the subsequent provider search.
+  const searchResults =
+    titleMatches?.query === searchText ? titleMatches.items : [];
+  const hasSuggestions =
     searchText.trim().length >= 2 && suggestions.length > 0;
+  const matchTypes = TITLE_MATCH_TYPES.filter(type =>
+    searchResults.some(item => titleMatchType(item.Type) === type),
+  );
+  const showMatchFilters = matchTypes.length > 0;
+  const effectiveMatchFilter =
+    matchFilter ?? (hasSuggestions ? 'suggestions' : 'all');
+  const showSuggestions =
+    hasSuggestions && (!showMatchFilters || effectiveMatchFilter === 'suggestions');
+  const visibleMatches = titleMatchType(effectiveMatchFilter)
+    ? searchResults.filter(item => item.Type === effectiveMatchFilter)
+    : searchResults;
 
   return (
     <ScreenSafeArea className="flex-1 bg-m3-background">
@@ -378,7 +420,7 @@ const Search = () => {
               onSubmit={handleSearch}
               onClear={handleClear}
               placeholder="Search movies, series and anime"
-              nextFocusDown={firstItemNode}
+              nextFocusDown={showMatchFilters ? firstFilterNode : firstItemNode}
               nextFocusRight={isTV && searchText.length > 0 ? clearBtnNode : undefined}
               onNodeHandle={setSearchFieldNode}
             />
@@ -390,11 +432,21 @@ const Search = () => {
               onPress={handleClear}
               size={18}
               nextFocusLeft={searchFieldNode}
-              nextFocusDown={firstItemNode}
+              nextFocusDown={showMatchFilters ? firstFilterNode : firstItemNode}
               onNodeHandle={setClearBtnNode}
             />
           )}
         </View>
+        {showMatchFilters && (
+          <TitleMatchTypeFilters
+            types={matchTypes}
+            showSuggestions={hasSuggestions}
+            selection={effectiveMatchFilter}
+            onSelect={setMatchFilter}
+            searchFieldNode={searchFieldNode}
+            onFirstChipNode={setFirstFilterNode}
+          />
+        )}
       </HeaderContainer>
 
       {/* Search Content */}
@@ -406,14 +458,14 @@ const Search = () => {
                 suggestions={suggestions}
                 onSelectSuggestion={handleSelectSuggestion}
                 onFillSuggestion={handleFillSuggestion}
-                searchFieldNodeHandle={searchFieldNode}
+                searchFieldNodeHandle={showMatchFilters ? firstFilterNode : searchFieldNode}
                 onFirstItemNodeHandle={setFirstItemNode}
               />
             </View>
           ) : searchResults.length > 0 ? (
             <TVFocusGuide trapFocusLeft={true} trapFocusRight={true} autoFocus={false} style={{flex: 1}}>
               <FlatList
-                data={searchResults}
+                data={visibleMatches}
                 keyExtractor={searchResultKeyExtractor}
                 renderItem={renderSearchResult}
                 contentContainerStyle={{paddingTop: 4, paddingBottom: 16 + floatingTabBarInset}}

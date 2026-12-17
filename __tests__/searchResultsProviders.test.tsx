@@ -3,6 +3,8 @@ import renderer, {act} from 'react-test-renderer';
 import SearchResults from '../src/screens/SearchResults';
 import {providerManager} from '../src/lib/services/ProviderManager';
 
+let mockProviderValues = ['a', 'b', 'c', 'd', 'e'];
+
 jest.mock('../src/lib/services/ProviderManager', () => ({
   providerManager: {getSearchPosts: jest.fn()},
 }));
@@ -16,10 +18,9 @@ jest.mock('../src/lib/zustand/navigationPreferencesStore', () => ({
 jest.mock('../src/lib/zustand/contentStore', () => {
   const state = {
     provider: {value: 'c'},
-    installedProviders: ['a', 'b', 'c', 'd', 'e'].map(value => ({
-      value,
-      display_name: value.toUpperCase(),
-    })),
+    get installedProviders() {
+      return mockProviderValues.map(value => ({value, display_name: value.toUpperCase()}));
+    },
   };
   const useStore = (select: any) => select(state);
   useStore.getState = () => state;
@@ -51,6 +52,7 @@ let pending: Record<
 beforeEach(() => {
   jest.spyOn(console, 'error').mockImplementation(() => {});
   pending = {};
+  mockProviderValues = ['a', 'b', 'c', 'd', 'e'];
   getSearchPosts.mockReset();
   getSearchPosts.mockImplementation(
     ({providerValue, signal}) =>
@@ -190,5 +192,24 @@ it('allows a new search on mobile without leaving the results screen', async () 
   expect(field.props.value).toBe('');
   act(() => field.props.onSubmit());
   expect(setParams).toHaveBeenCalledTimes(1);
+  act(() => tree.unmount());
+});
+
+
+it('keeps unclassified provider results and the search term when installed sources change', async () => {
+  let tree!: renderer.ReactTestRenderer;
+  mockProviderValues = ['a'];
+  await act(async () => {tree = renderer.create(<SearchResults {...props} />);});
+  const poster = {title: 'Untagged title', link: 'new-title', image: ''};
+  pending.a.resolve([poster]);
+  await flush();
+  expect(tree.root.findByType('Slider' as any).props.posts).toEqual([poster]);
+  mockProviderValues = ['b'];
+  await act(async () => {tree.update(<SearchResults {...props} />);});
+  pending.b.resolve([poster]);
+  await flush();
+  expect(searched()).toEqual(['a', 'b']);
+  expect(getSearchPosts.mock.calls.every(([arg]) => arg.searchQuery === 'dune')).toBe(true);
+  expect(tree.root.findByType('Slider' as any).props).toMatchObject({providerValue: 'b', posts: [poster]});
   act(() => tree.unmount());
 });
