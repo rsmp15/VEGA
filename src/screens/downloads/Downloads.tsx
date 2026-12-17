@@ -48,6 +48,7 @@ import DownloadsEmptyState from './components/DownloadsEmptyState';
 import DownloadsSelectionBottomBar from './components/DownloadsSelectionBottomBar';
 import DownloadsSelectionHeader from './components/DownloadsSelectionHeader';
 import DownloadsListRow from './components/DownloadsListRow';
+import DownloadsGridPoster from './components/DownloadsGridPoster';
 import {DownloadsLayoutControl} from './components/DownloadsLayoutControl';
 import {
   downloadedCaption,
@@ -116,9 +117,11 @@ const Downloads = () => {
   const railWidth = isTV ? 96 : 0;
   const availableWidth = Math.max(1, screenWidth - railWidth - containerPadding * 2);
   const targetItemWidth = isTV ? 160 : 100;
-  const columns = isGrid
-    ? Math.max(1, Math.floor((availableWidth + itemSpacing) / (targetItemWidth + itemSpacing)))
-    : 1;
+  const columns = !isGrid
+    ? 1
+    : !isTV && screenWidth < 600
+      ? 3
+      : Math.max(1, Math.floor((availableWidth + itemSpacing) / (targetItemWidth + itemSpacing)));
   const columnWrapperStyle = columns > 1
     ? {gap: itemSpacing, justifyContent: 'flex-start' as const}
     : undefined;
@@ -501,9 +504,9 @@ const Downloads = () => {
           };
           const ref = index === 0 ? firstCardRef : undefined;
           const onLayout = index === 0 ? updateFirstCardNode : undefined;
+          if (isGrid && !isTV) return <DownloadsGridPoster {...common} width={cardWidth} />;
           return isGrid ? (
-            <MediaPosterCard {...common} ref={ref} onLayout={onLayout}
-              width={cardWidth} borderRadius={isTV ? undefined : 10} />
+            <MediaPosterCard {...common} ref={ref} onLayout={onLayout} width={cardWidth} />
           ) : (
             <DownloadsListRow {...common} ref={ref} onLayout={onLayout} last={isLastItem} />
           );
@@ -554,9 +557,9 @@ const Downloads = () => {
                 };
                 const ref = isFirstCard ? firstCardRef : undefined;
                 const onLayout = isFirstCard ? updateFirstCardNode : undefined;
+                if (isGrid && !isTV) return <DownloadsGridPoster {...common} width={cardWidth} />;
                 return isGrid ? (
-                  <MediaPosterCard {...common} ref={ref} onLayout={onLayout}
-                    width={cardWidth} borderRadius={isTV ? undefined : 10} />
+                  <MediaPosterCard {...common} ref={ref} onLayout={onLayout} width={cardWidth} />
                 ) : (
                   <DownloadsListRow {...common} ref={ref} onLayout={onLayout}
                     last={index === localItems.length - 1} />

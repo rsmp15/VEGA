@@ -1,6 +1,9 @@
 jest.mock('../src/components/ui/CinemaGlass', () => 'CinemaGlass');
 jest.mock('../src/lib/localContent/delete', () => ({deleteLocalEpisodes: jest.fn(async () => undefined)}));
 import React from 'react';
+import {Dimensions, FlatList, StyleSheet} from 'react-native';
+import AppText from '../src/components/ui/Text';
+import DownloadsGridPoster from '../src/screens/downloads/components/DownloadsGridPoster';
 import renderer, {act} from 'react-test-renderer';
 
 const mockNavigation = {navigate: jest.fn(), getParent: jest.fn()};
@@ -21,6 +24,7 @@ jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({top: 0, bottom: 0}),
 }));
 jest.mock('expo-status-bar', () => ({StatusBar: () => null}));
+jest.mock('react-native-linear-gradient', () => 'LinearGradient');
 jest.mock('react-native-haptic-feedback', () => ({
   __esModule: true,
   default: {trigger: jest.fn()},
@@ -120,7 +124,7 @@ const render = async () => {
 };
 const cardTitles = () =>
   tree.root
-    .findAllByType('MediaPosterCard' as any)
+    .findAllByType(DownloadsGridPoster)
     .map(card => card.props.title);
 const emptyStates = () => tree.root.findAllByType('DownloadsEmptyState' as any);
 
@@ -159,7 +163,7 @@ it('lists imported local content when nothing has been downloaded', async () => 
   expect(emptyStates()).toHaveLength(0);
 
   act(() => {
-    tree.root.findAllByType('MediaPosterCard' as any)[0].props.onPress();
+    tree.root.findAllByType(DownloadsGridPoster)[0].props.onPress();
   });
   expect(mockNavigation.navigate).toHaveBeenCalledWith('DownloadedDetails', {
     localTitleId: 'content://movie',
@@ -272,4 +276,33 @@ it('falls back to actual files if episodes cannot be identified and keeps TV gri
   expect(getDownloadsLayout(true)).toBe('grid');
   expect(getDownloadsLayout(false)).toBe('list');
   expect(downloadedCaption({items: [{type: 'series'}, {type: 'series'}]} as any)).toBe('2 files');
+});
+
+it('renders three edge-to-edge, caption-free artwork cards per phone row with accessible names and clipped shadow', async () => {
+  const window = Dimensions.get('window');
+  const screen = Dimensions.get('screen');
+  (Dimensions as any).set({window: {...window, width: 390}, screen: {...screen, width: 390}});
+  mockDownloads = [{
+    id: 'movie', title: 'Night Circuit', type: 'movie', quality: '720p',
+    poster: 'https://example.invalid/poster.jpg',
+  }];
+  try {
+    await render();
+    expect(tree.root.findAllByType(FlatList)[0].props.numColumns).toBe(3);
+    const poster = tree.root.findByType(DownloadsGridPoster);
+    expect(poster.findAllByType(AppText)).toHaveLength(0);
+    const button = tvButton('Night Circuit, Movie · 720p');
+    expect(button.props.testID).toBe('downloads-grid-poster');
+    expect(StyleSheet.flatten(button.props.style)).toMatchObject({aspectRatio: 2 / 3, borderRadius: 12});
+    const clipped = poster.findAll(node => node.type !== 'View' && node.props.testID === 'downloads-grid-artwork')[0];
+    expect(StyleSheet.flatten(clipped.props.style)).toMatchObject({overflow: 'hidden', borderRadius: 12});
+    expect(clipped.findAllByType('LinearGradient' as any)).toHaveLength(2);
+
+    act(() => button.props.onLongPress());
+    expect(tvButton('Night Circuit, Movie · 720p').props.accessibilityState).toEqual({selected: true});
+    expect(mockNavigation.navigate).not.toHaveBeenCalled();
+    expect(poster.findAllByType(AppText)).toHaveLength(0);
+  } finally {
+    (Dimensions as any).set({window, screen});
+  }
 });
