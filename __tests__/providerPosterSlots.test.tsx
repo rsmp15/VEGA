@@ -2,6 +2,7 @@ jest.mock('react-native-haptic-feedback', () => ({trigger: jest.fn()}));
 jest.mock('../src/lib/storage', () => ({settingsStorage: {isHapticFeedbackEnabled: () => false}}));
 jest.mock('../src/lib/zustand/navigationPreferencesStore', () => (select: any) => select({holdPreviewEnabled: false}));
 import React from 'react';
+import {Dimensions} from 'react-native';
 import renderer, {act} from 'react-test-renderer';
 import Slider from '../src/components/Slider';
 
@@ -86,4 +87,23 @@ it('only opts cards and row alignment into full artwork and title wrapping when 
   expect(tree.root.findByType('PosterList').props.contentContainerStyle.alignItems).toBe('flex-start');
   expect(tree.root.findByType('PosterList').props.contentContainerStyle.paddingVertical).toBe(12);
   act(() => tree.unmount());
+});
+
+
+it('scales only an explicitly opted-in portrait Home lead shelf to the measured card width', () => {
+  const previousWindow = Dimensions.get('window');
+  const previousScreen = Dimensions.get('screen');
+  let tree!: renderer.ReactTestRenderer;
+  try {
+    Dimensions.set({window: {...previousWindow, width: 393, height: 852},
+      screen: {...previousScreen, width: 393, height: 852}});
+    act(() => {tree = renderer.create(row('fixture', true));});
+    expect(tree.root.findAllByType('PosterCard').map(card => card.props.width)).toEqual([124, 124]);
+    act(() => tree.update(React.cloneElement(row('fixture', true), {homeLead: true})));
+    expect(tree.root.findAllByType('PosterCard').map(card => card.props.width)).toEqual([100, 100]);
+    expect(tree.root.findByType('PosterList').props.contentContainerStyle.paddingVertical).toBe(7);
+  } finally {
+    act(() => tree?.unmount());
+    Dimensions.set({window: previousWindow, screen: previousScreen});
+  }
 });

@@ -31,7 +31,7 @@ import {TVFocusable, TVFocusGuide} from './tv';
 import {useTVFocusBorderColor} from '../lib/tv/useTVFocusBorderColor';
 
 import AppText from './ui/Text';
-import {CINEMA_GUTTER, CINEMA_POSTER_RADIUS} from '../theme/cinema';
+import {CINEMA_GUTTER, CINEMA_POSTER_RADIUS, homeLeadPosterWidth} from '../theme/cinema';
 import {beginUIInteraction, endUIInteraction} from '../lib/performance/idleWork';
 
 const SKELETON_CARD_SPAN = 136;
@@ -55,6 +55,7 @@ const SliderPosterItem = memo(
     onPreviewStart,
     onPreviewRelease,
     fullArtworkAndTitles,
+    leadPosterWidth,
   }: {
     item: Post;
     enableHoldPreview: boolean;
@@ -62,9 +63,12 @@ const SliderPosterItem = memo(
     onPreviewStart: (item: Post, preview: ResolvedPostPreview) => number;
     onPreviewRelease: (sessionId: number) => void;
     fullArtworkAndTitles: boolean;
+    leadPosterWidth?: number;
   }) => {
     const ratio = parseAspectRatio(item.aspectRatio, 2 / 3);
-    const cardWidth = ratio > 1.2 ? 220 : ratio > 0.85 ? 150 : 124;
+    const cardWidth = leadPosterWidth
+      ? Math.round(leadPosterWidth * (ratio > 1.2 ? 1.76 : ratio > 0.85 ? 1.15 : 1))
+      : ratio > 1.2 ? 220 : ratio > 0.85 ? 150 : 124;
     const preview = useMemo(
       () => (enableHoldPreview ? resolvePostPreview(item) : null),
       [enableHoldPreview, item],
@@ -129,6 +133,7 @@ const Slider = ({
   deferPosts = false,
   enableHoldPreview = false,
   fullArtworkAndTitles = false,
+  homeLead = false,
 }: {
   isLoading: boolean;
   title: string;
@@ -141,6 +146,7 @@ const Slider = ({
   deferPosts?: boolean;
   enableHoldPreview?: boolean;
   fullArtworkAndTitles?: boolean;
+  homeLead?: boolean;
 }): React.ReactElement => {
   // Explicit row providers must not subscribe recycled/offscreen rows to the
   // global selection change before Home supplies their new data.
@@ -184,6 +190,8 @@ const Slider = ({
   }, []);
   const uniquePosts = useMemo(() => deduplicatePosts(posts), [posts]);
   const {width: windowWidth} = useWindowDimensions();
+  const fittedLead = homeLead && !isTV;
+  const leadPosterWidth = fittedLead ? homeLeadPosterWidth(windowWidth) : undefined;
   // Cards that fit on screen, plus one. The skeleton row clips overflow, so
   // more are never seen; the post row renders this many before measuring.
   const skeletonCount = Math.min(
@@ -256,6 +264,7 @@ const Slider = ({
         onPreviewStart={handlePreviewStart}
         onPreviewRelease={handlePreviewRelease}
         fullArtworkAndTitles={fullArtworkAndTitles}
+        leadPosterWidth={leadPosterWidth}
       />
     ),
     [
@@ -264,6 +273,7 @@ const Slider = ({
       handlePreviewStart,
       holdPreviewEnabled,
       fullArtworkAndTitles,
+      leadPosterWidth,
     ],
   );
 
@@ -279,14 +289,14 @@ const Slider = ({
   return (
     <TVFocusGuide
       autoFocus={false}
-      style={{gap: isTV ? 8 : 4, marginTop: isTV ? 26 : 14, overflow: 'visible'}}>
+      style={{gap: isTV ? 8 : 4, marginTop: isTV ? 26 : fittedLead ? 8 : 14, overflow: 'visible'}}>
       <View
         style={{
           alignItems: 'center',
           flexDirection: 'row',
-          justifyContent: 'space-between',
+          justifyContent: fittedLead ? 'flex-start' : 'space-between',
           paddingHorizontal: CINEMA_GUTTER,
-          gap: 10,
+          gap: fittedLead ? 3 : 10,
         }}>
         <AppText
           accessibilityRole="header"
@@ -294,7 +304,7 @@ const Slider = ({
           style={{
             color: colors.onBackground,
             ...(!isTV && {fontSize: 19, lineHeight: 25}),
-            flex: 1,
+            ...(fittedLead ? {flexShrink: 1} : {flex: 1}),
             minWidth: 0,
           }}
           numberOfLines={1}>
@@ -319,7 +329,7 @@ const Slider = ({
               minHeight: 44,
               // The chevron glyph has ~6dp of empty space on its right, so
               // less right padding makes both sides look even.
-              paddingLeft: 14,
+              paddingLeft: fittedLead ? 2 : 14,
               paddingRight: 8,
             }}>
             <View
@@ -330,15 +340,14 @@ const Slider = ({
                 minHeight: 24,
                 justifyContent: 'center',
               }}>
-              <AppText
-                role="labelLargeEmphasized"
-                numberOfLines={1}
-                style={{color: colors.primary, marginRight: 2}}>
-                See all
-              </AppText>
+              {!fittedLead ? (
+                <AppText role="labelLargeEmphasized" numberOfLines={1} style={{color: colors.primary, marginRight: 2}}>
+                  See all
+                </AppText>
+              ) : null}
               <AppIcon
                 name="chevron-right"
-                color={colors.primary}
+                color={fittedLead ? colors.onSurfaceVariant : colors.primary}
                 size={18}
               />
             </View>
@@ -356,8 +365,8 @@ const Slider = ({
               className="gap-2 flex mb-3 justify-center"
               style={{marginLeft: index === 0 ? 18 : 0, marginRight: 12}}
               key={index}>
-              <SkeletonLoader height={186} width={124} />
-              <SkeletonLoader height={14} width={110} />
+              <SkeletonLoader height={leadPosterWidth ? Math.round(leadPosterWidth * 1.5) : 186} width={leadPosterWidth ?? 124} />
+              <SkeletonLoader height={14} width={leadPosterWidth ? leadPosterWidth - 10 : 110} />
             </View>
           ))}
         </View>
@@ -386,7 +395,7 @@ const Slider = ({
           horizontal
           style={{overflow: 'visible'}}
           contentContainerStyle={{
-            paddingVertical: 12,
+            paddingVertical: fittedLead ? 7 : 12,
             paddingHorizontal: CINEMA_GUTTER,
             alignItems: fullArtworkAndTitles ? 'flex-start' : undefined,
             overflow: 'visible',

@@ -10,6 +10,7 @@ let mockGlassEnabled = false;
 let mockInstalledProviders = [{}];
 let mockProvider = {value: 'test', display_name: 'Test'};
 let mockCatalog: Catalog[] = [];
+let mockHomeData: any[] = [];
 const mockGetGenres = jest.fn();
 jest.mock('../src/lib/services/ProviderManager', () => ({
   providerManager: {getGenres: (...args: unknown[]) => mockGetGenres(...args)},
@@ -25,7 +26,7 @@ jest.mock('@react-navigation/native', () => ({useIsFocused: () => true, useFocus
 jest.mock('../src/lib/zustand/contentStore', () => ({__esModule: true, default: (select: any) => select({provider: mockProvider, installedProviders: mockInstalledProviders})}));
 jest.mock('../src/lib/zustand/herostore', () => ({__esModule: true, default: (select: any) => select({setHeroes: jest.fn()})}));
 jest.mock('../src/lib/zustand/navigationPreferencesStore', () => ({__esModule: true, default: (select: any) => select({showContinueWatching: mockShowContinueWatching, glassTabBar: mockGlassEnabled})}));
-jest.mock('../src/lib/hooks/useHomePageData', () => ({useHomePageData: () => ({data: [], catalog: mockCatalog, isLoading: false}), getRandomHeroPosts: () => [], clearHeroCache: jest.fn()}));
+jest.mock('../src/lib/hooks/useHomePageData', () => ({useHomePageData: () => ({data: mockHomeData, catalog: mockCatalog, isLoading: false}), getRandomHeroPosts: () => [], clearHeroCache: jest.fn()}));
 jest.mock('../src/lib/hooks/useStagedHomeRows', () => ({useStagedHomeRows: (rows: any) => ({rows})}));
 jest.mock('../src/lib/storage', () => ({mainStorage: {getBool: () => false}}));
 jest.mock('../src/lib/sync/syncService', () => ({syncFromSharedFolder: jest.fn(), syncFromSharedFolderIfDue: jest.fn()}));
@@ -48,7 +49,7 @@ jest.mock('../src/lib/zustand/titlePreviewStore', () => ({
   __esModule: true,
   default: (select: (state: object) => unknown) => select({activePreview: null}),
 }));
-jest.mock('../src/components/Hero', () => ({__esModule: true, default: 'Hero', HeroTopButton: 'HeroTopButton'}));
+jest.mock('../src/components/Hero', () => ({__esModule: true, default: 'Hero', HeroTopButton: 'HeroTopButton', HeroWordmark: 'HeroWordmark'}));
 jest.mock('../src/components/Slider', () => 'Slider');
 jest.mock('../src/components/ProviderDrawer', () => 'ProviderDrawer');
 jest.mock('../src/components/ContinueWatching', () => 'ContinueWatching');
@@ -292,6 +293,37 @@ it('puts Settings in the pinned iOS Home header without replacing provider searc
     act(() => tree?.unmount());
     (Platform as any).OS = previousPlatform;
     mockGlassEnabled = false;
+    Dimensions.set({window: originalWindow, screen: originalScreen});
+  }
+});
+
+
+it('puts the actual first provider shelf before the reusable category browser on portrait Home', () => {
+  const originalWindow = Dimensions.get('window');
+  const originalScreen = Dimensions.get('screen');
+  const window = {...originalWindow, width: 393, height: 852};
+  const screen = {...originalScreen, width: 393, height: 852};
+  mockHomeData = [
+    {title: 'Actual source shelf', filter: '/trending', Posts: [{title: 'Title A', image: 'art', link: 'movie'}]},
+    {title: 'Second shelf', filter: '/recent', Posts: []},
+  ];
+  let tree!: renderer.ReactTestRenderer;
+  try {
+    Dimensions.set({window, screen});
+    act(() => {tree = renderer.create(<Home navigation={{navigate: jest.fn()} as any} route={{} as any} />);});
+    const list = tree.root.findByType('List' as any);
+    expect(button(tree, 'Browse by category')).toBeUndefined();
+    const row = list.props.data[0];
+    const lead = list.props.renderItem({item: row, index: 0});
+    expect(lead.props.testID).toBe('home-portrait-lead-shelf');
+    expect(lead.props.children[0].props.title).toBe('Actual source shelf');
+    expect(lead.props.children[0].props.providerValue).toBe('test');
+    expect(lead.props.children[0].props.homeLead).toBe(true);
+    expect(lead.props.children[1].props.providerValue).toBe('test');
+    expect(list.props.renderItem({item: list.props.data[1], index: 1}).props).toMatchObject({title: 'Second shelf', homeLead: false});
+  } finally {
+    act(() => tree?.unmount());
+    mockHomeData = [];
     Dimensions.set({window: originalWindow, screen: originalScreen});
   }
 });

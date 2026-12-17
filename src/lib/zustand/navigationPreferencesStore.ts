@@ -1,5 +1,6 @@
 import {create} from 'zustand';
-import {settingsStorage} from '../storage';
+import {mainStorage, settingsStorage} from '../storage';
+import {SettingsKeys} from '../storage/settingsKeys';
 
 interface NavigationPreferencesState {
   reduceMotion: boolean;
@@ -15,6 +16,7 @@ interface NavigationPreferencesState {
   showContinueWatching: boolean;
   setShowContinueWatching: (show: boolean) => void;
   showHeroLibraryButton: boolean;
+  heroLibraryPreferenceSet: boolean;
   hideAdultProviders: boolean;
   setHideAdultProviders: (hide: boolean) => void;
   hideAdultFromContinueWatching: boolean;
@@ -42,6 +44,7 @@ const readNavigationPreferences = () => ({
   hideDownloadsTab: settingsStorage.hideDownloadsTab(),
   showContinueWatching: settingsStorage.showContinueWatching(),
   showHeroLibraryButton: settingsStorage.showHeroLibraryButton(),
+  heroLibraryPreferenceSet: mainStorage?.hasKey?.(SettingsKeys.SHOW_HERO_LIBRARY_BUTTON) ?? false,
   hideAdultProviders: settingsStorage.hideAdultProviders(),
   hideAdultFromContinueWatching:
     typeof settingsStorage.hideAdultFromContinueWatching === 'function'
@@ -106,7 +109,7 @@ const useNavigationPreferencesStore = create<NavigationPreferencesState>(
     },
     setShowHeroLibraryButton: show => {
       settingsStorage.setShowHeroLibraryButton(show);
-      set({showHeroLibraryButton: show});
+      set({showHeroLibraryButton: show, heroLibraryPreferenceSet: true});
     },
     setHoldPreviewEnabled: enabled => {
       if (typeof settingsStorage.setHoldPreviewEnabled === 'function') {

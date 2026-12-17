@@ -62,7 +62,8 @@ import {
 import {AmbientHeroScrim} from '../theme/AmbientBackdrop';
 import {useAmbientBackdrop} from '../theme/ThemeBackdropContext';
 import useThemeStore from '../lib/zustand/themeStore';
-import {getCinemaHeroHeight} from '../theme/cinema';
+import {getCinemaHeroHeight, portraitHomeAnchors, resolveHeroLibraryButton, shouldUseHeroLibraryChooser, usesPortraitHomeHero} from '../theme/cinema';
+import PortraitHomeFeature from './PortraitHomeFeature';
 
 // Color of the theme backdrop (M3ThemeProvider draws it full-screen with stops at
 // 0, 0.45 and 1) at a given fraction of the screen height.
@@ -157,12 +158,13 @@ const useAppActive = () => {
   return active;
 };
 
-export const HeroWordmark = ({color}: {color: string}) => (
+export const HeroWordmark = ({color, cinematic = false}: {color: string; cinematic?: boolean}) => (
   <AppText
     accessibilityRole="header"
-    role="titleMediumEmphasized"
+    role={cinematic ? 'headlineMediumEmphasized' : 'titleMediumEmphasized'}
     numberOfLines={1}
-    style={{color, flex: 1, letterSpacing: 4, marginHorizontal: 10}}>
+    style={{color, flex: 1, alignSelf: 'center', letterSpacing: cinematic ? -0.45 : 4,
+      marginHorizontal: cinematic ? 0 : 10, marginEnd: cinematic ? 6 : 10}}>
     VEGA
   </AppText>
 );
@@ -385,8 +387,12 @@ const Hero = memo(
       provider.value,
     );
 
+    const {width: viewportWidth, height: viewportHeight, fontScale} = useWindowDimensions();
+    const portraitCinema = usesPortraitHomeHero(viewportWidth, viewportHeight, isTV);
+    const heroHeight = getCinemaHeroHeight(viewportHeight, fontScale, isTV, viewportWidth);
+    const portraitAnchors = portraitHomeAnchors(viewportWidth, heroHeight);
     const showHeroLibraryButton = useNavigationPreferencesStore(
-      state => state.showHeroLibraryButton,
+      state => resolveHeroLibraryButton(portraitCinema, state.showHeroLibraryButton, state.heroLibraryPreferenceSet),
     );
     const showHamburgerMenu = useNavigationPreferencesStore(
       state => state.showHamburgerMenu ?? true,
@@ -420,7 +426,7 @@ const Hero = memo(
       };
       const {collections, removeItem, setItemCollections} =
         useWatchListStore.getState();
-      if (collections.length !== 1) {
+      if (shouldUseHeroLibraryChooser(portraitCinema, collections.length)) {
         setLibraryItem(item);
       } else if (inLibrary) {
         removeItem(item.link);
@@ -446,8 +452,6 @@ const Hero = memo(
     // to blurred.
     const {ready: artworkReady, posterLike, aspectRatio} =
       useArtworkShape(imageUri);
-    const {width: viewportWidth, height: viewportHeight, fontScale} = useWindowDimensions();
-    const heroHeight = getCinemaHeroHeight(viewportHeight, fontScale, isTV);
     const backgroundStyle =
       useThemeStore(state => state.backgroundStyle) ?? 'default';
     const rawAmbientFluidMode = useThemeStore(state => state.ambientFluidMode);
@@ -473,7 +477,7 @@ const Hero = memo(
     const posterSize = fitArtworkSize(aspectRatio ?? 2 / 3, Math.max(0, viewportWidth - 80),
       Math.max(0, heroHeight - posterTop - posterBottom));
     const showPoster =
-      posterLike &&
+      !portraitCinema && posterLike &&
       failedImageUri !== imageUri &&
       contentHeight > 0 &&
       heroHeight - posterTop - posterBottom >= MIN_POSTER_HEIGHT;
@@ -542,12 +546,14 @@ const Hero = memo(
       appActive,
       effectiveBackgroundStyle,
     ]);
-    const genres = useMemo(
-      // Poster mode keeps genres to one short row to leave the poster room.
-      () =>
-        normalizeContentTags(heroData?.genre || heroData?.tags || []).slice(0, posterLike ? 2 : 3),
-      [heroData, posterLike],
-    );
+    const genres = useMemo(() => {
+      // The compact line only displays source-backed labels, not fabricated badges.
+      const rawGenres = heroData?.genre ?? heroData?.tags;
+      const labels = Array.isArray(rawGenres) ? rawGenres.filter(value => typeof value === 'string') : [];
+      return normalizeContentTags(labels).slice(0, portraitCinema || posterLike ? 2 : 3);
+    }, [heroData, portraitCinema, posterLike]);
+    const portraitTitle = typeof heroData?.title === 'string' ? heroData.title : hero?.title || '';
+    const portraitLogo = typeof heroData?.logo === 'string' ? heroData.logo.trim() || undefined : undefined;
     const openDetails = useCallback(() => {
       if (!hero?.link) {
         return;
@@ -597,6 +603,7 @@ const Hero = memo(
     return (
       <GestureDetector gesture={swipeGesture}>
         <View
+          testID={portraitCinema ? 'portrait-home-hero' : undefined}
           style={{
             backgroundColor: ambientBackdrop ? 'transparent' : fadeColor,
             height: heroHeight,
@@ -615,7 +622,7 @@ const Hero = memo(
                 />
               ) : !artworkReady ? null : (
                 <Animated.View
-                  key={`hero-image-${imageUri}-${posterLike ? 'blur' : 'sharp'}`}
+                  key={`hero-image-${imageUri}-${posterLike && !portraitCinema ? 'blur' : 'sharp'}`}
                   entering={reduceMotion ? undefined : FadeIn.duration(400)}
                   style={{flex: 1}}>
                   <Image
@@ -626,10 +633,10 @@ const Hero = memo(
                     }}
                     resizeMode="cover"
                     resizeMethod="resize"
-                    blurRadius={posterLike ? 20 : 0}
+                    blurRadius={posterLike && !portraitCinema ? 20 : 0}
                     style={{
                       flex: 1,
-                      opacity: posterLike ? 0.55 : 1,
+                      opacity: posterLike && !portraitCinema ? 0.55 : 1,
                       width: '100%',
                     }}
                   />
@@ -645,7 +652,14 @@ const Hero = memo(
               />
             ) : (
               <LinearGradient
-                colors={isTV ? gradientColors : [
+                colors={isTV ? gradientColors : portraitCinema ? [
+                  'rgba(3,5,9,0.42)',
+                  'rgba(3,5,9,0.02)',
+                  'rgba(3,5,9,0.13)',
+                  'rgba(3,5,9,0.68)',
+                  'rgba(3,5,9,0.88)',
+                  fadeColor,
+                ] : [
                   'rgba(3,5,9,0.73)',
                   'rgba(3,5,9,0.03)',
                   'rgba(3,5,9,0.22)',
@@ -653,7 +667,7 @@ const Hero = memo(
                   'rgba(3,5,9,0.98)',
                   fadeColor,
                 ]}
-                locations={isTV ? gradientLocations : [0, 0.19, 0.42, 0.75, 0.98, 1]}
+                locations={isTV ? gradientLocations : portraitCinema ? [0, 0.17, 0.55, 0.82, 0.98, 1] : [0, 0.19, 0.42, 0.75, 0.98, 1]}
                 style={StyleSheet.absoluteFill}
               />
             )}
@@ -701,12 +715,13 @@ const Hero = memo(
               alignItems: 'center',
               flexDirection: 'row',
               justifyContent: !isTV || showMenuButton ? 'space-between' : 'flex-end',
-              left: isTV ? 24 : 16,
+              left: isTV ? 24 : portraitCinema ? portraitAnchors.gutter : 16,
               position: 'absolute',
-              right: isTV ? 48 : 16,
+              right: isTV ? 48 : portraitCinema ? portraitAnchors.gutter : 16,
               top: insets.top + (isTV ? 16 : 6),
               zIndex: 30,
             }}>
+            {portraitCinema && <HeroWordmark cinematic color={topColor} />}
             {showMenuButton ? (
               <HeroTopButton
                 ref={hamburgerRef}
@@ -722,7 +737,7 @@ const Hero = memo(
                 onPress={onOpenDrawer}
               />
             ) : null}
-            {!isTV && <HeroWordmark color={topColor} />}
+            {!isTV && !portraitCinema && <HeroWordmark color={topColor} />}
             <HeroTopButton
               ref={searchRef}
               onLayout={updateSearchNode}
@@ -741,7 +756,30 @@ const Hero = memo(
             ) : null}
           </TVFocusGuide>}
 
-          <Animated.View
+          {portraitCinema ? (
+            <Animated.View
+              key={hero?.link || 'portrait-empty'}
+              entering={reduceMotion ? undefined : FadeIn.duration(280)}
+              style={{
+                position: 'absolute',
+                left: portraitAnchors.gutter,
+                right: portraitAnchors.gutter,
+                bottom: portraitAnchors.contentBottom,
+              }}>
+              <PortraitHomeFeature
+                key={portraitLogo || hero?.link || 'empty'}
+                title={portraitTitle}
+                logo={portraitLogo}
+                mediaType={heroData?.type}
+                genres={genres}
+                width={viewportWidth}
+                heroHeight={heroHeight}
+                saved={inLibrary}
+                onOpen={hero?.link ? openDetails : undefined}
+                onSave={showHeroLibraryButton && hero?.link ? toggleLibrary : undefined}
+              />
+            </Animated.View>
+          ) : <Animated.View
             entering={reduceMotion ? undefined : FadeInDown.delay(100)
               .springify()
               .damping(18)
@@ -913,7 +951,7 @@ const Hero = memo(
                 />
               ))}
             </View>
-          </Animated.View>
+          </Animated.View>}
           {/* The dots sit below the title block so they never take space from
             the poster. */}
           {readyLinks.length > 1 ? (
@@ -921,9 +959,9 @@ const Hero = memo(
               accessibilityElementsHidden
               importantForAccessibility="no-hide-descendants"
               style={{
-                alignSelf: isTV || posterLike ? 'center' : 'flex-start',
-                left: isTV || posterLike ? undefined : 20,
-                bottom: 9,
+                alignSelf: isTV || posterLike || portraitCinema ? 'center' : 'flex-start',
+                left: isTV || posterLike || portraitCinema ? undefined : 20,
+                bottom: portraitCinema ? portraitAnchors.indicatorBottom : 9,
                 flexDirection: 'row',
                 gap: 6,
                 position: 'absolute',

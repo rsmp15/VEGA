@@ -7,6 +7,7 @@ import {useFocusEffect} from '@react-navigation/native';
 import {
   View,
   BackHandler,
+  useWindowDimensions,
 } from 'react-native';
 import React, {useState, useCallback} from 'react';
 import {settingsStorage} from '../../lib/storage';
@@ -23,6 +24,7 @@ import SettingsSection from '../../components/ui/SettingsSection';
 import SettingsPage from '../../components/ui/SettingsPage';
 import SettingsSwitchRow from '../../components/ui/SettingsSwitchRow';
 import {useM3Colors} from '../../theme/M3PaletteContext';
+import {resolveHeroLibraryButton, usesPortraitHomeHero} from '../../theme/cinema';
 import {TVFocusable, TVFocusGuide} from '../../components/tv';
 import {isTV} from '../../lib/tv';
 import AppIcon from '../../components/ui/AppIcon';
@@ -95,8 +97,10 @@ const Preferences = ({navigation}: any) => {
   const setDisableDrawer = useNavigationPreferencesStore(
     state => state.setDisableDrawer,
   );
+  const {width, height} = useWindowDimensions();
+  const portraitHero = usesPortraitHomeHero(width, height, isTV);
   const showHeroLibraryButton = useNavigationPreferencesStore(
-    state => state.showHeroLibraryButton,
+    state => resolveHeroLibraryButton(portraitHero, state.showHeroLibraryButton, state.heroLibraryPreferenceSet),
   );
   const setShowHeroLibraryButton = useNavigationPreferencesStore(
     state => state.setShowHeroLibraryButton,

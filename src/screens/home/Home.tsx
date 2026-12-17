@@ -24,12 +24,12 @@ import {useBrowsingProvider, useVisibleInstalledProviders} from '../../lib/hooks
 import useTitlePreviewStore from '../../lib/zustand/titlePreviewStore';
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {useFocusEffect, useIsFocused} from '@react-navigation/native';
-import {getCinemaHeroHeight} from '../../theme/cinema';
+import {getCinemaHeroHeight, portraitHomeAnchors, usesPortraitHomeHero} from '../../theme/cinema';
 import SoftTopBlur from '../../components/ui/SoftTopBlur';
 import Animated, {useAnimatedStyle, useSharedValue} from 'react-native-reanimated';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import HomeProviderSearch from '../../components/HomeProviderSearch';
-import HeroOptimized, {HeroTopButton} from '../../components/Hero';
+import HeroOptimized, {HeroTopButton, HeroWordmark} from '../../components/Hero';
 import useContentStore from '../../lib/zustand/contentStore';
 import useHeroStore from '../../lib/zustand/herostore';
 import {syncFromSharedFolder, syncFromSharedFolderIfDue} from '../../lib/sync/syncService';
@@ -99,7 +99,9 @@ const Home = ({navigation}: Props) => {
     () => openHomeSettings(navigation.getParent<SettingsTabNavigation>()),
     [navigation],
   );
-  const heroHeight = getCinemaHeroHeight(screenHeight, fontScale, isTV);
+  const portraitCinema = usesPortraitHomeHero(screenWidth, screenHeight, isTV);
+  const heroHeight = getCinemaHeroHeight(screenHeight, fontScale, isTV, screenWidth);
+  const portraitGutter = portraitHomeAnchors(screenWidth, heroHeight).gutter;
   const [searchOpen, setSearchOpen] = useState(false);
   const showMenu = useNavigationPreferencesStore(state => state.showHamburgerMenu ?? true);
   const underlap = useSharedValue(0);
@@ -309,22 +311,49 @@ const Home = ({navigation}: Props) => {
   ]);
   const staged = useStagedHomeRows(rows, providerScope, !isTV, isFocused);
   const providerValue = provider?.value;
+  const browseCatalogs = skeletonCatalog.length ? skeletonCatalog : homeData;
+  const categoryControl = useMemo(() => (
+    <HomeCategoryBrowse
+      key={providerScope}
+      providerScope={providerScope}
+      providerValue={providerValue}
+      catalogs={browseCatalogs}
+      navigation={navigation}
+    />
+  ), [providerScope, providerValue, browseCatalogs, navigation]);
+  const getHomeRowType = useCallback(
+    (row: HomeRow, index: number) => portraitCinema && index === 0
+      ? `lead-${homeRowType(row)}`
+      : homeRowType(row),
+    [portraitCinema],
+  );
   const renderRow = useCallback(
-    ({item}: {item: HomeRow}) => (
-      <Slider
-        isLoading={item.isLoading}
-        title={item.title}
-        posts={item.posts}
-        filter={item.filter}
-        providerValue={providerValue}
-        scrollKey={item.key}
-        error={item.error}
-        deferPosts={item.deferPosts}
-        enableHoldPreview
-        fullArtworkAndTitles
-      />
-    ),
-    [providerValue],
+    ({item, index}: {item: HomeRow; index: number}) => {
+      const shelf = (
+        <Slider
+          isLoading={item.isLoading}
+          title={item.title}
+          posts={item.posts}
+          filter={item.filter}
+          providerValue={providerValue}
+          scrollKey={item.key}
+          error={item.error}
+          deferPosts={item.deferPosts}
+          enableHoldPreview
+          fullArtworkAndTitles
+          homeLead={portraitCinema && index === 0}
+        />
+      );
+      // On portrait phones the real first shelf is the next thing below the
+      // artwork. Keep the same category browser immediately after that shelf.
+      return portraitCinema && index === 0 ? (
+        <View testID="home-portrait-lead-shelf">
+          {shelf}
+          {categoryControl}
+        </View>
+      ) : shelf;
+    },
+    [providerValue, portraitCinema, categoryControl],
   );
 
   const openDrawer = useCallback(() => {
@@ -399,7 +428,6 @@ const Home = ({navigation}: Props) => {
     ],
   );
 
-  const browseCatalogs = skeletonCatalog.length ? skeletonCatalog : homeData;
   const listHeader = useMemo(
     () => (
       <>
@@ -410,13 +438,7 @@ const Home = ({navigation}: Props) => {
           onOpenDrawer={openDrawer}
           onOpenSettings={showSettingsShortcut ? handleOpenSettings : undefined}
         />
-        <HomeCategoryBrowse
-          key={providerScope}
-          providerScope={providerScope}
-          providerValue={providerValue}
-          catalogs={browseCatalogs}
-          navigation={navigation}
-        />
+        {!portraitCinema || staged.rows.length === 0 ? categoryControl : null}
         {showContinueWatching && <ContinueWatching fullArtworkAndTitles />}
       </>
     ),
@@ -430,10 +452,9 @@ const Home = ({navigation}: Props) => {
       searchOpen,
       showContinueWatching,
       showSettingsShortcut,
-      providerScope,
-      providerValue,
-      browseCatalogs,
-      navigation,
+      portraitCinema,
+      staged.rows.length,
+      categoryControl,
     ],
   );
 
@@ -536,7 +557,7 @@ const Home = ({navigation}: Props) => {
               onViewableItemsChanged={staged.onViewableItemsChanged}
               renderItem={renderRow}
               keyExtractor={homeRowKey}
-              getItemType={homeRowType}
+              getItemType={getHomeRowType}
               drawDistance={HOME_DRAW_DISTANCE}
               maxItemsInRecyclePool={isTV ? undefined : 4}
               onScrollBeginDrag={() => beginUIInteraction('home-scroll')}
@@ -559,9 +580,10 @@ const Home = ({navigation}: Props) => {
                     <SoftTopBlur solidHeight={top + 36} featherHeight={34} />
                   </Animated.View>
                 )}
-                <Animated.View pointerEvents="box-none" style={[{marginHorizontal: 16, flexDirection: 'row', justifyContent: showMenu && !disableDrawer ? 'space-between' : 'flex-end'}, controlStyle]}>
+                <Animated.View pointerEvents="box-none" style={[{marginHorizontal: portraitCinema ? portraitGutter : 16, flexDirection: 'row', justifyContent: showMenu && !disableDrawer ? 'space-between' : 'flex-end'}, controlStyle]}>
+                  {portraitCinema && <HeroWordmark cinematic color={topIconColor} />}
                   {showMenu && !disableDrawer && <HeroTopButton icon="menu" iconColor={topIconColor} label="Open provider drawer" onPress={openDrawer} />}
-                  <AppText accessibilityRole="header" numberOfLines={1} role="titleMediumEmphasized" style={{color: topIconColor, flex: 1, alignSelf: 'center', letterSpacing: 4, marginHorizontal: 10}}>VEGA</AppText>
+                  {!portraitCinema && <HeroWordmark color={topIconColor} />}
                   <HeroTopButton icon="magnify" iconColor={topIconColor} label={`Search in ${provider.display_name}`} onPress={() => setSearchOpen(true)} />
                   {showSettingsShortcut ? (
                     <HeroTopButton icon="cog-outline" iconColor={topIconColor} label="Settings" onPress={handleOpenSettings} />
