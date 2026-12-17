@@ -1,3 +1,4 @@
+jest.mock('../src/components/ui/CinemaGlassButton', () => 'CinemaGlassButton');
 import {beforeEach, describe, expect, it, jest} from '@jest/globals';
 import React from 'react';
 import renderer, {act} from 'react-test-renderer';
@@ -133,7 +134,7 @@ jest.mock('react-native-reanimated', () => {
   }
   return {
     __esModule: true,
-    default: {View: MockView, Image: MockImage, createAnimatedComponent: (component: unknown) => component},
+    default: {View: MockView, Image: MockImage},
     FadeIn: builder,
     FadeInDown: builder,
     runOnJS: (fn: unknown) => fn,

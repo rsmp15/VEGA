@@ -1,3 +1,4 @@
+jest.mock('../src/components/ui/CinemaGlass', () => 'CinemaGlass');
 jest.mock('../src/lib/localContent/delete', () => ({deleteLocalEpisodes: jest.fn(async () => undefined)}));
 import React from 'react';
 import renderer, {act} from 'react-test-renderer';
