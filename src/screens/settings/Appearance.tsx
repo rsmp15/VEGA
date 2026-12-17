@@ -113,8 +113,8 @@ const Appearance = ({navigation}: Props) => {
             />
           </TVFocusable>
           <AppText
-            role="headlineLargeEmphasized"
-            style={{color: colors.onBackground}}>
+            accessibilityRole="header" role={isTV ? 'headlineLargeEmphasized' : 'headlineMediumEmphasized'}
+            style={{flexShrink: 1, color: colors.onBackground}}>
             Appearance
           </AppText>
         </View>

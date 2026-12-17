@@ -1,4 +1,6 @@
-import {View, Text, UIManager, findNodeHandle} from 'react-native';
+import {View, UIManager, findNodeHandle} from 'react-native';
+import Text from './ui/Text';
+import {useAppReducedMotion} from '../lib/hooks/useAppReducedMotion';
 import React from 'react';
 import {useState} from 'react';
 import useContentStore from '../lib/zustand/contentStore';
@@ -57,7 +59,7 @@ const TutorialActionButton = ({
       focusBorderColor={focusBorderColor}
       style={{width: '100%', marginTop}}>
       <View
-        className="px-6 py-3 rounded-xl w-full flex-row items-center justify-center"
+        className="min-h-12 px-4 py-3 rounded-xl w-full flex-row items-center justify-center"
         style={
           primary
             ? {backgroundColor}
@@ -76,6 +78,8 @@ const TutorialActionButton = ({
           style={{
             color: foregroundColor,
             fontSize: 16,
+            flexShrink: 1,
+            textAlign: 'center',
             fontWeight: '600',
             marginLeft: 8,
           }}>
@@ -96,6 +100,7 @@ const triggerClickHaptic = () => {
 };
 
 const Tutorial = () => {
+  const reducedMotion = useAppReducedMotion();
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   const colors = useM3Colors();
   const {provider: currentProvider, installedProviders} = useContentStore(
@@ -196,23 +201,23 @@ const Tutorial = () => {
       }}
       className="z-50">
       <Animated.View
-        entering={FadeInRight.duration(500)}
-        className="rounded-2xl p-6 w-full max-w-sm items-center">
+        entering={reducedMotion ? undefined : FadeInRight.duration(240)}
+        className="p-5 w-full max-w-sm items-center">
         <AppIcon
           name="package-variant-closed"
-          size={64}
+          size={48}
           color={colors.onSurfaceVariant}
           style={{marginBottom: 16}}
         />
         <Text
+          role="headlineMediumEmphasized"
+          accessibilityRole="header"
           style={{
             color: colors.onSurface,
-            fontSize: 24,
-            fontWeight: '700',
             textAlign: 'center',
             marginBottom: 16,
           }}>
-          No Provider Installed
+          Choose what to watch
         </Text>
         <Text
           style={{
@@ -222,8 +227,7 @@ const Tutorial = () => {
             marginBottom: 24,
             lineHeight: 24,
           }}>
-          Connect your cloud provider to play network streams, or play and
-          import local media.
+          No providers are installed. Add a source to stream, or play a file from this device.
         </Text>
         <TutorialActionButton
           buttonRef={installButtonRef}

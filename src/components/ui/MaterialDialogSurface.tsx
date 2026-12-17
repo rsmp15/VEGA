@@ -60,7 +60,7 @@ const MaterialDialogSurface = ({
             backgroundColor: 'rgba(0, 0, 0, 0.78)',
             justifyContent: 'center',
             alignItems: 'center',
-            padding: 24,
+            padding: 20,
           }}>
           {dismissible && (
             <Pressable
@@ -80,11 +80,11 @@ const MaterialDialogSurface = ({
             style={[
               {
                 backgroundColor: colors.surfaceContainerHigh,
-                borderRadius: 24,
+                borderRadius: 20,
                 maxWidth: 480,
                 width: '90%',
                 overflow: 'hidden',
-                padding: 24,
+                padding: 20,
                 borderWidth: 1,
                 borderColor: colors.outlineVariant,
                 zIndex: 10,
@@ -117,7 +117,7 @@ const MaterialDialogSurface = ({
                   borderRadius: 28,
                   maxWidth: 420,
                   overflow: 'hidden',
-                  padding: 24,
+                  padding: 20,
                   width: 340,
                 },
                 style,

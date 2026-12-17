@@ -3,9 +3,9 @@ import React, {useState} from 'react';
 import {
   ActivityIndicator,
   Image,
-  Text,
   View,
 } from 'react-native';
+import Text from '../../../components/ui/Text';
 import {TVFocusable} from '../../../components/tv';
 import ProviderAdultBadge from '../../../components/ProviderAdultBadge';
 import type {ProviderExtension} from '../../../lib/storage/extensionStorage';
@@ -83,7 +83,7 @@ const ProviderCard = ({
           : active && !isTV
             ? colors.primary
             : colors.outlineVariant,
-        borderRadius: 24,
+        borderRadius: 16,
         borderWidth: isCardFocused ? 3 : active && !isTV ? 2 : 1,
         transform: [{scale: isCardFocused && !isTV ? 1.02 : 1}],
       }}>
@@ -112,7 +112,7 @@ const ProviderCard = ({
             backgroundColor: active
               ? colors.primary
               : colors.surfaceContainerHighest,
-            borderRadius: 18,
+            borderRadius: 12,
           }}>
           {provider.icon ? (
             <Image
@@ -141,7 +141,7 @@ const ProviderCard = ({
               }}>
               <Text
                 style={{
-                  fontSize: 18,
+                  fontSize: 17,
                   fontWeight: 'bold',
                   color: colors.onSurface,
                   flexShrink: 1,

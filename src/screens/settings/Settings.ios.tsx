@@ -4,7 +4,6 @@ import {
   Keyboard,
   Pressable,
   ScrollView,
-  StyleSheet,
   View,
 } from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -129,12 +128,12 @@ const Settings = ({navigation}: Props) => {
         }}>
         <View style={{paddingHorizontal: 16, paddingTop: 4}}>
           <AppText
-            role="headlineLargeEmphasized"
-            style={{color: colors.onBackground, marginBottom: 14}}>
+            accessibilityRole="header" role="headlineMediumEmphasized"
+            style={{flexShrink: 1, color: colors.onBackground, marginBottom: 14}}>
             Settings
           </AppText>
 
-          <View style={{marginBottom: 18}}>
+          <View style={{marginBottom: 14}}>
             <SearchField
               ref={searchFieldRef}
               value={searchQuery}
@@ -275,7 +274,7 @@ const Settings = ({navigation}: Props) => {
                               minWidth: 106,
                               height: 46,
                               paddingHorizontal: 14,
-                              borderRadius: 14,
+                              borderRadius: 12,
                               flexDirection: 'row',
                               alignItems: 'center',
                               justifyContent: 'center',

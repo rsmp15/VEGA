@@ -56,16 +56,16 @@ const SettingsPage = ({children, searchFallback}: {
     if (!React.isValidElement<{title: string; children: React.ReactNode}>(item) || item.type !== SettingsSection) return [item];
     const sectionRows = flattenSettingsChildren(item.props.children);
     return [
-      <AppText key={String(item.key) + ':title'} role="labelLarge" className="mb-3 text-m3-on-surface-variant">{item.props.title}</AppText>,
+      <AppText key={String(item.key) + ':title'} accessibilityRole="header" role="titleMediumEmphasized" className="mb-2 text-m3-on-surface">{item.props.title}</AppText>,
       ...sectionRows.map((child, index) => (
         <Surface key={String(item.key) + ':row:' + index} level="low"
           style={{
             overflow: 'hidden',
-            borderTopLeftRadius: index === 0 ? 28 : 0,
-            borderTopRightRadius: index === 0 ? 28 : 0,
-            borderBottomLeftRadius: index === sectionRows.length - 1 ? 28 : 0,
-            borderBottomRightRadius: index === sectionRows.length - 1 ? 28 : 0,
-            marginBottom: index === sectionRows.length - 1 ? 24 : 0,
+            borderTopLeftRadius: index === 0 ? 16 : 0,
+            borderTopRightRadius: index === 0 ? 16 : 0,
+            borderBottomLeftRadius: index === sectionRows.length - 1 ? 16 : 0,
+            borderBottomRightRadius: index === sectionRows.length - 1 ? 16 : 0,
+            marginBottom: index === sectionRows.length - 1 ? 20 : 0,
           }}>{child}</Surface>
       )),
     ];

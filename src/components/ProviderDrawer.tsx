@@ -1,5 +1,6 @@
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {View, Text, BackHandler, findNodeHandle} from 'react-native';
+import {View, BackHandler, findNodeHandle} from 'react-native';
+import Text from './ui/Text';
 // The gesture handler ScrollView lets a held row take over from scrolling.
 import {ScrollView} from 'react-native-gesture-handler';
 import React, {useEffect} from 'react';
@@ -122,7 +123,7 @@ const ProviderDrawer = ({
         }}>
         <View>
           <Text
-            className="text-2xl font-bold"
+            accessibilityRole="header" role="headlineSmallEmphasized"
             style={{color: colors.onSurface}}>
             Select Provider
           </Text>
@@ -221,7 +222,7 @@ const ProviderDrawer = ({
                               focused || isSelected
                                 ? colors.onSecondaryContainer
                                 : colors.onSurface,
-                            fontSize: 16.5,
+                            fontSize: 16,
                             fontWeight: focused || isSelected ? '700' : '500',
                             marginLeft: 10,
                           }}>

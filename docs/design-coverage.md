@@ -15,17 +15,17 @@ The route registry is in `src/App.tsx`. Paths below are relative to `src/` and o
 | LocalContent and import | screens/LocalContent, components/local-content | 08 · Import choices, metadata picker, resume card. localContentImport, localEpisodeList |
 | Downloads from tabs and Settings | screens/downloads/Downloads | 08 · Grouped cards, queue status and accessible progress. downloadsLocalContent, downloadsMaintenance, downloadProgressBar |
 | DownloadedDetails | screens/downloads/DownloadedDetails, downloads/components | 08 · Shared hero, synopsis, episode contrast and unavailable state. downloadedEpisodeSelection, downloadedTitleValidation |
-| Settings | screens/settings/Settings and Settings.ios | Pending |
-| Appearance | screens/settings/Appearance | Pending |
-| Preferences | screens/settings/Preference | Pending |
-| PlayerSettings | screens/settings/PlayerSettings | Pending |
-| PlayerControlSettings | screens/settings/PlayerControlSettings | Pending |
-| SubTitlesPreferences | screens/settings/SubtitleSettings | Pending |
-| DataManagement | screens/settings/DataManagement | Pending |
-| Extensions and provider management | screens/settings/Extensions | Pending |
-| FollowedShows | screens/settings/FollowedShows | Pending |
-| About | screens/settings/About | Pending |
-| Startup, provider setup, recovery and dialogs | App, components/Touturial, GlobalErrorBoundary, ErrorBoundary, AppDialog | Pending |
+| Settings | screens/settings/Settings and Settings.ios | 09 · Search and grouped rows on Android and iOS. settingsPage, settingsSearch |
+| Appearance | screens/settings/Appearance | 09 · Adaptive heading, grouped controls and existing palette selection. LauncherIconPicker, settingsStorage |
+| Preferences | screens/settings/Preference | 09 · Adaptive title, switches and section rhythm. settingsSearch, settingsStorage |
+| PlayerSettings | screens/settings/PlayerSettings | 09 · Title, setting rows and searchable player preferences. settingsSearch |
+| PlayerControlSettings | screens/settings/PlayerControlSettings | 09 · Header, arrangement hints and control editor type. PlayerControlSettings, PlayerControlEditor |
+| SubTitlesPreferences | screens/settings/SubtitleSettings | 09 · Preference title and dialog hierarchy. Saved subtitle swatches retained. savedSubtitles |
+| DataManagement | screens/settings/DataManagement | 09 · Section grouping and title wrapping. backup |
+| Extensions and provider management | screens/settings/Extensions | 09 · Source headings, cards and provider drawer. Extensions and ProviderCard |
+| FollowedShows | screens/settings/FollowedShows | 09 · Stronger row titles, smaller top gap. swipeToUnfollow |
+| About | screens/settings/About | 09 · Adaptive heading and palette-aware star accent. Source review |
+| Startup, provider setup, recovery and dialogs | App, components/Touturial, GlobalErrorBoundary, ErrorBoundary, AppDialog | 09 · Source setup, reduced motion, startup recovery, error hierarchy and shared dialog spacing. startupRecovery, MaterialDialogSurface |
 | Player, controls, overlays, remote playback | screens/home/Player, components/media-console, player, remote-player | Pending |
 
 ## Native acceptance still required

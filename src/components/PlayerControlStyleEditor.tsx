@@ -1,5 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {Platform, Switch, Text, View} from 'react-native';
+import {Platform, Switch, View} from 'react-native';
+import Text from './ui/Text';
 import AppIcon from './ui/AppIcon';
 import {Host, Slider} from '../platform/controls';
 import {fillMaxWidth} from '../platform/controlModifiers';

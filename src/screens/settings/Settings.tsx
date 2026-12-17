@@ -353,8 +353,8 @@ const Settings = ({navigation}: Props) => {
           }}>
           <View className="p-5">
             <AppText
-              role="headlineLargeEmphasized"
-              className="mb-6 text-m3-on-background">
+              accessibilityRole="header" role={isTV ? 'headlineLargeEmphasized' : 'headlineMediumEmphasized'} style={{flexShrink: 1}}
+              className="mb-4 text-m3-on-background">
               Settings
             </AppText>
 
@@ -483,7 +483,7 @@ const Settings = ({navigation}: Props) => {
                   <View
                     style={{
                       backgroundColor: colors.surfaceContainerLow,
-                      borderRadius: 24,
+                      borderRadius: 16,
                       height: 116,
                       justifyContent: 'center',
                     }}>

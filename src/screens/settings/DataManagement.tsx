@@ -258,7 +258,7 @@ export default function DataManagement({navigation}: Props) {
             />
           </TVFocusable>
           <AppText
-            role="headlineLargeEmphasized"
+            accessibilityRole="header" role={isTV ? 'headlineLargeEmphasized' : 'headlineMediumEmphasized'} style={{flexShrink: 1}}
             className="text-m3-on-background">
             Data management
           </AppText>

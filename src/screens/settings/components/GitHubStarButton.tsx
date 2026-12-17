@@ -103,7 +103,7 @@ const GitHubStarButton = ({primary}: GitHubStarButtonProps) => {
                   <AppIcon
                     name="star-four-points"
                     size={index % 2 === 0 ? 10 : 7}
-                    color={index % 2 === 0 ? '#FFD54A' : primary}
+                    color={index % 2 === 0 ? colors.onSecondaryContainer : primary}
                   />
                 </Animated.View>
               ))}

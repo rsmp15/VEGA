@@ -84,7 +84,7 @@ const SettingsSwitchRow = React.forwardRef<View, SettingsSwitchRowProps>(({
           width: '100%',
         }}>
         <View className="mr-4 flex-1">
-          <AppText role="bodyLarge" style={{color: colors.onSurface}}>
+          <AppText role="titleMedium" style={{color: colors.onSurface}}>
             {title}
           </AppText>
           {description ? (

@@ -39,14 +39,14 @@ const SettingsRow = React.forwardRef<View, SettingsRowProps>(
               flexDirection: 'row',
               alignItems: 'center',
               paddingHorizontal: 14,
-              paddingVertical: 10,
+              paddingVertical: 12,
             }}>
             {icon ? (
               <View
                 style={{
                   width: 30,
                   height: 30,
-                  borderRadius: 7,
+                  borderRadius: 10,
                   marginRight: 12,
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -61,7 +61,7 @@ const SettingsRow = React.forwardRef<View, SettingsRowProps>(
               </View>
             ) : null}
             <View style={{flex: 1, marginRight: 10}}>
-              <AppText role="bodyLarge" className="text-m3-on-surface">
+              <AppText role="titleMedium" className="text-m3-on-surface">
                 {title}
               </AppText>
               {description ? (

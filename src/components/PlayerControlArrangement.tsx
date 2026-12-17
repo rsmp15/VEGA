@@ -1,5 +1,6 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {ScrollView, Text, View, UIManager, findNodeHandle, useWindowDimensions} from 'react-native';
+import {ScrollView, View, UIManager, findNodeHandle, useWindowDimensions} from 'react-native';
+import Text from './ui/Text';
 import AppIcon from './ui/AppIcon';
 import {Gesture, GestureDetector} from 'react-native-gesture-handler';
 import Animated, {runOnJS, useAnimatedStyle, useSharedValue} from 'react-native-reanimated';
@@ -368,7 +369,7 @@ export default function PlayerControlArrangement({layout, hiddenControls, contro
               <>
                 <Text
                   numberOfLines={2}
-                  style={{color: colors.onSurfaceVariant, fontSize: 11, marginBottom: 10}}>
+                  style={{color: colors.onSurfaceVariant, fontSize: 12, marginBottom: 10}}>
                   {message}
                 </Text>
                 <View

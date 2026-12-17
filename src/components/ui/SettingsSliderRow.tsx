@@ -123,7 +123,7 @@ const SettingsSliderRow = ({
           <View className="flex-row items-center flex-1 mr-2">
             {icon ? (
               <View
-                className="mr-4 h-10 w-10 items-center justify-center rounded-full"
+                className="mr-3 h-10 w-10 items-center justify-center rounded-xl"
                 style={{backgroundColor: colors.secondaryContainer}}>
                 <AppIcon
                   name={icon}
@@ -134,7 +134,7 @@ const SettingsSliderRow = ({
               </View>
             ) : null}
             <View className="flex-1">
-              <AppText role="bodyLarge" className="text-m3-on-surface">
+              <AppText role="titleMedium" className="text-m3-on-surface">
                 {title}
               </AppText>
               {description ? (

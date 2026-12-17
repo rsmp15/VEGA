@@ -152,10 +152,10 @@ const AppDialogModal = ({
           style={{
             backgroundColor: colors.surfaceContainerHigh,
             borderColor: colors.outlineVariant,
-            borderRadius: 24,
+            borderRadius: 20,
             borderWidth: 1,
             maxWidth: 540,
-            padding: 24,
+            padding: 20,
             width: '100%',
           }}>
           <View
@@ -171,10 +171,12 @@ const AppDialogModal = ({
             />
             <ReactNativeText
               testID="app-dialog-title"
+              accessibilityRole="header"
               style={{
                 color: colors.onSurface,
                 flex: 1,
-                fontSize: 20,
+                fontSize: 21,
+                lineHeight: 27,
                 fontWeight: '700',
                 marginLeft: 10,
               }}>

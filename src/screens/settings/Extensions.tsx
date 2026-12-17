@@ -840,7 +840,7 @@ const Extensions = ({navigation, route}: Props) => {
           </TVFocusable>
           <View className="mx-4 flex-1">
             <AppText
-              role="headlineSmallEmphasized"
+              accessibilityRole="header" role="headlineSmallEmphasized"
             className="text-m3-on-background">
             Providers
           </AppText>
@@ -909,8 +909,8 @@ const Extensions = ({navigation, route}: Props) => {
         }}
       />
 
-      <View className="mb-1 mt-6 flex-row items-center justify-between px-5">
-        <AppText role="titleLargeEmphasized" className="text-m3-on-background">
+      <View className="mb-2 mt-4 flex-row items-center justify-between px-5">
+        <AppText accessibilityRole="header" role="titleMediumEmphasized" className="text-m3-on-background">
           Available providers
         </AppText>
         <View
@@ -954,7 +954,7 @@ const Extensions = ({navigation, route}: Props) => {
               color={colors.onSecondaryContainer}
             />
             <AppText
-              role="titleLargeEmphasized"
+              accessibilityRole="header" role="titleMediumEmphasized"
               className="mt-4 text-m3-on-surface">
               No providers available
             </AppText>
@@ -993,7 +993,7 @@ const Extensions = ({navigation, route}: Props) => {
               color={colors.onSecondaryContainer}
             />
             <AppText
-              role="titleLargeEmphasized"
+              accessibilityRole="header" role="titleMediumEmphasized"
               className="mt-4 text-m3-on-surface">
               No providers available
             </AppText>

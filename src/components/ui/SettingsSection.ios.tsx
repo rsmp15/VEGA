@@ -17,7 +17,7 @@ const SettingsSection = ({
   const colors = useM3Colors();
 
   return (
-    <View style={{marginBottom: 22}}>
+    <View style={{marginBottom: 20}}>
       <View
         style={{
           marginBottom: 8,
@@ -27,12 +27,11 @@ const SettingsSection = ({
           justifyContent: 'space-between',
         }}>
         <AppText
-          role="labelMedium"
+          accessibilityRole="header"
+          role="titleMediumEmphasized"
           style={{
-            color: colors.onSurfaceVariant,
-            textTransform: 'uppercase',
-            letterSpacing: 0.5,
-            fontWeight: '600',
+            color: colors.onSurface,
+            flexShrink: 1,
           }}>
           {title}
         </AppText>

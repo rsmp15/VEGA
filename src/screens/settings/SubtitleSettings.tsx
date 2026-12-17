@@ -291,7 +291,7 @@ const SubtitlePreference = ({navigation}: any) => {
               />
             </TVFocusable>
             <AppText
-              role="headlineLargeEmphasized"
+              accessibilityRole="header" role={isTV ? 'headlineLargeEmphasized' : 'headlineMediumEmphasized'} style={{flexShrink: 1}}
               className="text-m3-on-background">
               Subtitle Preferences
             </AppText>
@@ -634,7 +634,7 @@ const SubtitlePreference = ({navigation}: any) => {
                 className="w-full max-w-sm rounded-3xl p-5"
                 style={{backgroundColor: colors.surfaceContainerHigh}}
                 onPress={e => e.stopPropagation()}>
-                <AppText role="titleLarge" className="mb-4 text-m3-on-surface">
+                <AppText accessibilityRole="header" role="titleLargeEmphasized" className="mb-4 text-m3-on-surface">
                   Select Font Style
                 </AppText>
                 {FONT_OPTIONS.map(opt => {
@@ -701,7 +701,7 @@ const SubtitlePreference = ({navigation}: any) => {
                 className="w-full max-w-sm rounded-3xl p-5"
                 style={{backgroundColor: colors.surfaceContainerHigh}}
                 onPress={e => e.stopPropagation()}>
-                <AppText role="titleLarge" className="mb-4 text-m3-on-surface">
+                <AppText accessibilityRole="header" role="titleLargeEmphasized" className="mb-4 text-m3-on-surface">
                   Select Text Color
                 </AppText>
                 {COLOR_OPTIONS.map(opt => {
@@ -780,7 +780,7 @@ const SubtitlePreference = ({navigation}: any) => {
                 className="w-full max-w-sm rounded-3xl p-5"
                 style={{backgroundColor: colors.surfaceContainerHigh}}
                 onPress={e => e.stopPropagation()}>
-                <AppText role="titleLarge" className="mb-4 text-m3-on-surface">
+                <AppText accessibilityRole="header" role="titleLargeEmphasized" className="mb-4 text-m3-on-surface">
                   Select Edge Effect
                 </AppText>
                 {EDGE_OPTIONS.map(opt => {
@@ -858,7 +858,7 @@ const SubtitlePreference = ({navigation}: any) => {
                 className="w-full max-w-sm rounded-3xl p-5"
                 style={{backgroundColor: colors.surfaceContainerHigh}}
                 onPress={e => e.stopPropagation()}>
-                <AppText role="titleLarge" className="mb-4 text-m3-on-surface">
+                <AppText accessibilityRole="header" role="titleLargeEmphasized" className="mb-4 text-m3-on-surface">
                   Select Outline & Shadow Color
                 </AppText>
                 {EDGE_COLOR_OPTIONS.map(opt => {

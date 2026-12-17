@@ -164,7 +164,7 @@ const Preferences = ({navigation}: any) => {
               />
             </TVFocusable>
             <AppText
-              role="headlineLargeEmphasized"
+              accessibilityRole="header" role={isTV ? 'headlineLargeEmphasized' : 'headlineMediumEmphasized'} style={{flexShrink: 1}}
               className="text-m3-on-background">
               Preferences
             </AppText>

@@ -141,7 +141,7 @@ const FollowedShowRow = ({
         )}
         <View style={{flex: 1, minWidth: 0}}>
           <AppText
-            role="titleSmall"
+            role="titleSmallEmphasized"
             numberOfLines={1}
             style={{color: colors.onSurface}}>
             {show.title}
@@ -421,7 +421,7 @@ export default function FollowedShows({navigation}: Props) {
           style={{
             alignItems: 'center',
             flexDirection: 'row',
-            marginBottom: 24,
+            marginBottom: 16,
           }}>
           <TVFocusable
             hasTVPreferredFocus={isTV}
@@ -443,8 +443,8 @@ export default function FollowedShows({navigation}: Props) {
             />
           </TVFocusable>
           <AppText
-            role="headlineLargeEmphasized"
-            style={{color: colors.onBackground}}>
+            accessibilityRole="header" role={isTV ? 'headlineLargeEmphasized' : 'headlineMediumEmphasized'}
+            style={{flexShrink: 1, color: colors.onBackground}}>
             Followed shows
           </AppText>
         </View>
@@ -530,7 +530,7 @@ export default function FollowedShows({navigation}: Props) {
                 color={colors.onSurfaceVariant}
               />
               <AppText
-                role="titleSmall"
+                role="titleSmallEmphasized"
                 style={{color: colors.onSurface, marginTop: 10}}>
                 No followed shows yet
               </AppText>

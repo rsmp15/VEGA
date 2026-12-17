@@ -4,7 +4,7 @@ import {useFocusEffect} from '@react-navigation/native';
 import {View, Linking, BackHandler, findNodeHandle} from 'react-native';
 import {Toast} from '../../platform/feedback';
 // import pkg from '../../../package.json';
-import React, {useState, useEffect, useRef, useCallback} from 'react';
+import React, {useState, useRef, useCallback} from 'react';
 import {settingsStorage} from '../../lib/storage';
 import * as RNFS from '@dr.pogodin/react-native-fs';
 import * as Application from 'expo-application';
@@ -416,9 +416,7 @@ const About = ({navigation}: any) => {
   const colors = useM3Colors();
   const {topInset, onScroll: handleTopBlurScroll, blurElement} = useSettingsTopBlur();
   const backRef = useRef<View>(null);
-  const autoDownloadRef = useRef<View>(null);
   const [backHandle, setBackHandle] = useState<number | null>(null);
-  const [autoDownloadHandle, setAutoDownloadHandle] = useState<number | null>(null);
   const [updateLoading, setUpdateLoading] = useState(false);
   const [otaLoading, setOtaLoading] = useState(false);
   const [otaEnabled, setOtaEnabled] = useState<boolean>(
@@ -538,7 +536,6 @@ const About = ({navigation}: any) => {
             <TVFocusable
               ref={backRef}
               onLayout={() => setBackHandle(findNodeHandle(backRef.current))}
-              nextFocusDown={autoDownloadHandle}
               hasTVPreferredFocus={isTV}
               accessibilityLabel="Go back"
               accessibilityRole="button"
@@ -558,7 +555,7 @@ const About = ({navigation}: any) => {
               />
             </TVFocusable>
             <AppText
-              role="headlineLargeEmphasized"
+              accessibilityRole="header" role={isTV ? 'headlineLargeEmphasized' : 'headlineMediumEmphasized'} style={{flexShrink: 1}}
               className="text-m3-on-background">
               {isPlayStore ? 'About Vega' : 'About & updates'}
             </AppText>
@@ -586,7 +583,6 @@ const About = ({navigation}: any) => {
           {!isPlayStore && (
             <>
               <SettingsSwitchRow
-                ref={autoDownloadRef}
                 nextFocusUp={backHandle}
                 title="Download updates in Vega"
                 description="Download releases in Vega when you select Update"
