@@ -1,3 +1,4 @@
+jest.mock('../src/components/ui/CinemaGlass', () => 'CinemaGlass');
 jest.mock('../src/lib/tv', () => ({isTV: false, useTVRemote: jest.fn()}));
 jest.mock('../src/lib/tv/useTVFocusBorderColor', () => ({useTVFocusBorderColor: () => '#fff'}));
 import React from 'react';
