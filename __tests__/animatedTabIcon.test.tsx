@@ -4,6 +4,8 @@ import {HugeiconsIcon} from '@hugeicons/react-native';
 import {AnimatedTabIcon} from '../src/components/navigation/AnimatedTabIcon';
 import AppIcon from '../src/components/ui/AppIcon';
 import {hugeIconRegistry} from '../src/components/ui/hugeIconRegistry';
+import Copy01Icon from '@hugeicons/core-free-icons/Copy01Icon';
+import {resolveTabGlyph} from '../src/components/ui/hugeIconTabTreatment';
 
 it.each(['home', 'search', 'watchlist', 'download', 'settings'] as const)(
   'renders one official Hugeicons glyph for %s without extra accessibility stops',
@@ -17,12 +19,12 @@ it.each(['home', 'search', 'watchlist', 'download', 'settings'] as const)(
     const getIcon = () => tree.root.findByType(AppIcon);
     expect(getIcon().props.name).toBe(name);
     expect(getIcon().props.accessible).toBe(false);
-    expect(getIcon().props.tabTreatment).toBe('fill');
+    expect(getIcon().props.tabTreatment).toBe(name === 'search' ? 'outline' : 'fill');
     const geometry = () => tree.root.findByType(HugeiconsIcon).props.icon;
     const activeGlyph = geometry();
     const painted = activeGlyph.filter(([, attrs]: any) => attrs.fill === 'currentColor');
-    expect(painted).toHaveLength(1);
-    expect(painted[0][1].d).toMatch(/Z$/i);
+    expect(painted).toHaveLength(name === 'search' ? 0 : 1);
+    if (name !== 'search') expect(painted[0][1].d).toMatch(/Z$/i);
     if (name === 'settings') {
       expect(painted[0][1].fillRule).toBe('evenodd');
       expect(painted[0][1].d.match(/M/g)).toHaveLength(2);
@@ -36,7 +38,12 @@ it.each(['home', 'search', 'watchlist', 'download', 'settings'] as const)(
     });
     expect(getIcon().props.tabTreatment).toBe('outline');
     expect(geometry().every(([, attrs]: any) => attrs.fill !== 'currentColor')).toBe(true);
-    expect(geometry()).not.toBe(activeGlyph);
+    if (name === 'search') {
+      expect(geometry()).toBe(activeGlyph);
+      expect(getIcon().props.strokeWidth).toBe(1.9);
+    } else {
+      expect(geometry()).not.toBe(activeGlyph);
+    }
     act(() => tree.unmount());
   },
 );
@@ -58,4 +65,23 @@ it('keeps seek durations distinct and guards unknown or inherited names', () => 
     });
     act(() => tree.unmount());
   }
+});
+
+it('leaves the Search lens open and emphasizes it with stroke weight', () => {
+  let tree!: renderer.ReactTestRenderer;
+  act(() => {tree = renderer.create(<AnimatedTabIcon name="search" active color="#ABDAFF" />);});
+  const search = tree.root.findByType(HugeiconsIcon);
+  expect(search.props.color).toBe('#ABDAFF');
+  expect(search.props.strokeWidth).toBe(2.4);
+  expect(search.props.icon).toBe(resolveTabGlyph('search', 'outline'));
+  expect(resolveTabGlyph('search', 'fill')).toBe(resolveTabGlyph('search', 'outline'));
+  act(() => tree.unmount());
+});
+
+it('uses two overlapping cards only for the tab and preserves the front-card silhouette when active', () => {
+  expect(resolveTabGlyph('watchlist', 'outline')).toBe(Copy01Icon);
+  const active = resolveTabGlyph('watchlist', 'fill')!;
+  expect(active[0][1].fill).toBe('currentColor');
+  expect(active[1]).toEqual(Copy01Icon[1]);
+  expect(hugeIconRegistry.watchlist).not.toBe(Copy01Icon);
 });

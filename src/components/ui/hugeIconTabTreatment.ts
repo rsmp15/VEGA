@@ -1,3 +1,4 @@
+import Copy01Icon from '@hugeicons/core-free-icons/Copy01Icon';
 import Download04Icon from '@hugeicons/core-free-icons/Download04Icon';
 import type {HugeiconsProps} from '@hugeicons/react-native';
 import {hugeIconRegistry} from './hugeIconRegistry';
@@ -9,7 +10,7 @@ type Treatment = 'outline' | 'fill';
 const sources: Record<TabName, Geometry> = {
   home: hugeIconRegistry.home,
   search: hugeIconRegistry.search,
-  watchlist: hugeIconRegistry.watchlist,
+  watchlist: Copy01Icon,
   download: Download04Icon,
   settings: hugeIconRegistry.settings,
 };
@@ -35,7 +36,8 @@ const settingsPaint: Geometry =
 // VEGA paints Hugeicons Free geometry (MIT); these are not Hugeicons Pro Solid assets.
 const filled: Record<TabName, Geometry> = {
   home: closedFill(sources.home, 0),
-  search: closedFill(sources.search, 1),
+  // Keep a clear lens, including when explicitly asked for the active geometry.
+  search: sources.search,
   watchlist: closedFill(sources.watchlist, 0),
   download: closedFill(sources.download, 0),
   settings: settingsPaint,
