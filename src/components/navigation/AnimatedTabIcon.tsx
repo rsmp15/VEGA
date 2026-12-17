@@ -26,7 +26,8 @@ export const AnimatedTabIcon = React.memo(function TabGlyph({
       name={name}
       color={color}
       size={size}
-      strokeWidth={active ? 2.45 : 1.9}
+      tabTreatment={active ? 'fill' : 'outline'}
+      strokeWidth={1.9}
       accessible={false}
     />
   );

@@ -1,5 +1,6 @@
 import React from 'react';
 import renderer, {act} from 'react-test-renderer';
+import {HugeiconsIcon} from '@hugeicons/react-native';
 import {AnimatedTabIcon} from '../src/components/navigation/AnimatedTabIcon';
 import AppIcon from '../src/components/ui/AppIcon';
 import {hugeIconRegistry} from '../src/components/ui/hugeIconRegistry';
@@ -16,12 +17,26 @@ it.each(['home', 'search', 'watchlist', 'download', 'settings'] as const)(
     const getIcon = () => tree.root.findByType(AppIcon);
     expect(getIcon().props.name).toBe(name);
     expect(getIcon().props.accessible).toBe(false);
-    expect(getIcon().props.strokeWidth).toBe(2.45);
+    expect(getIcon().props.tabTreatment).toBe('fill');
+    const geometry = () => tree.root.findByType(HugeiconsIcon).props.icon;
+    const activeGlyph = geometry();
+    const painted = activeGlyph.filter(([, attrs]: any) => attrs.fill === 'currentColor');
+    expect(painted).toHaveLength(1);
+    expect(painted[0][1].d).toMatch(/Z$/i);
+    if (name === 'settings') {
+      expect(painted[0][1].fillRule).toBe('evenodd');
+      expect(painted[0][1].d.match(/M/g)).toHaveLength(2);
+    }
+    if (name === 'search' || name === 'download') {
+      expect(activeGlyph).toHaveLength(2);
+    }
     expect(hugeIconRegistry[name].length).toBeGreaterThan(0);
     act(() => {
       tree.update(<AnimatedTabIcon name={name} active={false} color="#fff" />);
     });
-    expect(getIcon().props.strokeWidth).toBe(1.9);
+    expect(getIcon().props.tabTreatment).toBe('outline');
+    expect(geometry().every(([, attrs]: any) => attrs.fill !== 'currentColor')).toBe(true);
+    expect(geometry()).not.toBe(activeGlyph);
     act(() => tree.unmount());
   },
 );
