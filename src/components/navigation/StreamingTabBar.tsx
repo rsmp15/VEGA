@@ -17,6 +17,7 @@ import AppText from '../ui/Text';
 import {AnimatedTabIcon, type AnimatedTabIconName} from './AnimatedTabIcon';
 import {isTabRouteOnSubpage, TAB_ROOT_SCREENS} from './FloatingTabBarInsetContext';
 import {GlassTabBar, type GlassTabItem} from './GlassTabBar';
+import {findSplitPhoneTabIndices, usesSplitPhoneTabs} from './splitPhoneTabs';
 import {isTV} from '../../lib/tv/constants';
 import {useTVFocusBorderColor} from '../../lib/tv/useTVFocusBorderColor';
 
@@ -320,6 +321,31 @@ const StreamingTabBar = ({
     [descriptors, state.routes],
   );
 
+  const split = React.useMemo(
+    () => usesSplitPhoneTabs(windowWidth, windowHeight, isTV, glassEnabled)
+      ? findSplitPhoneTabIndices(state.routes)
+      : undefined,
+    [windowWidth, windowHeight, glassEnabled, state.routes],
+  );
+  const selectRouteKey = React.useCallback(
+    (key: string | undefined, options?: {skipHaptic?: boolean}) => {
+      const index = stateRef.current.routes.findIndex(route => route.key === key);
+      return index >= 0 ? activateTab(index, options) : false;
+    },
+    [activateTab],
+  );
+  const selectGroupTab = React.useCallback(
+    (index: number, options?: {skipHaptic?: boolean}) => {
+      const routeIndex = split?.grouped[index];
+      return selectRouteKey(routeIndex === undefined ? undefined : state.routes[routeIndex]?.key, options);
+    },
+    [selectRouteKey, split, state.routes],
+  );
+  const selectSearchTab = React.useCallback(
+    () => selectRouteKey(split ? state.routes[split.search]?.key : undefined),
+    [selectRouteKey, split, state.routes],
+  );
+
   if (glass) {
     const activeRoute = state.routes[state.index];
     const hiddenOnSubpage =
@@ -330,15 +356,22 @@ const StreamingTabBar = ({
         : false,
     );
 
+    const groupSelection = split?.grouped.indexOf(state.index) ?? state.index;
     return (
       <GlassTabBar
         blurTarget={blurTarget}
-        items={glassItems}
-        selectedIndex={state.index}
+        standaloneSearch={split ? {
+          item: glassItems[split.search],
+          selected: split.search === state.index,
+          onSelect: selectSearchTab,
+        } : undefined}
+        groupSelectionVisible={groupSelection >= 0}
+        items={split ? split.grouped.map(index => glassItems[index]) : glassItems}
+        selectedIndex={Math.max(0, groupSelection)}
         showLabels={showLabels}
         hideOnKeyboard={hideOnKeyboard}
         hidden={hiddenOnSubpage}
-        onSelect={activateTab}
+        onSelect={split ? selectGroupTab : activateTab}
       />
     );
   }

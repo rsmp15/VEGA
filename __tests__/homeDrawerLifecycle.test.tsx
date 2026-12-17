@@ -1,10 +1,13 @@
 import React from 'react';
+import {Dimensions, Platform} from 'react-native';
 import renderer, {act} from 'react-test-renderer';
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 import Home from '../src/screens/home/Home';
 import type {Catalog} from '../src/lib/providers/types';
 
 let mockShowContinueWatching = false;
+let mockGlassEnabled = false;
+let mockInstalledProviders = [{}];
 let mockProvider = {value: 'test', display_name: 'Test'};
 let mockCatalog: Catalog[] = [];
 const mockGetGenres = jest.fn();
@@ -19,9 +22,9 @@ jest.mock('react-native', () => {
 });
 
 jest.mock('@react-navigation/native', () => ({useIsFocused: () => true, useFocusEffect: jest.fn()}));
-jest.mock('../src/lib/zustand/contentStore', () => ({__esModule: true, default: (select: any) => select({provider: mockProvider, installedProviders: [{}]})}));
+jest.mock('../src/lib/zustand/contentStore', () => ({__esModule: true, default: (select: any) => select({provider: mockProvider, installedProviders: mockInstalledProviders})}));
 jest.mock('../src/lib/zustand/herostore', () => ({__esModule: true, default: (select: any) => select({setHeroes: jest.fn()})}));
-jest.mock('../src/lib/zustand/navigationPreferencesStore', () => ({__esModule: true, default: (select: any) => select({showContinueWatching: mockShowContinueWatching})}));
+jest.mock('../src/lib/zustand/navigationPreferencesStore', () => ({__esModule: true, default: (select: any) => select({showContinueWatching: mockShowContinueWatching, glassTabBar: mockGlassEnabled})}));
 jest.mock('../src/lib/hooks/useHomePageData', () => ({useHomePageData: () => ({data: [], catalog: mockCatalog, isLoading: false}), getRandomHeroPosts: () => [], clearHeroCache: jest.fn()}));
 jest.mock('../src/lib/hooks/useStagedHomeRows', () => ({useStagedHomeRows: (rows: any) => ({rows})}));
 jest.mock('../src/lib/storage', () => ({mainStorage: {getBool: () => false}}));
@@ -45,7 +48,7 @@ jest.mock('../src/lib/zustand/titlePreviewStore', () => ({
   __esModule: true,
   default: (select: (state: object) => unknown) => select({activePreview: null}),
 }));
-jest.mock('../src/components/Hero', () => 'Hero');
+jest.mock('../src/components/Hero', () => ({__esModule: true, default: 'Hero', HeroTopButton: 'HeroTopButton'}));
 jest.mock('../src/components/Slider', () => 'Slider');
 jest.mock('../src/components/ProviderDrawer', () => 'ProviderDrawer');
 jest.mock('../src/components/ContinueWatching', () => 'ContinueWatching');
@@ -230,4 +233,65 @@ describe('Home browse categories', () => {
     expect(button(tree, 'Genre 7')).toBeUndefined();
     expect(button(tree, 'Shelf 1')).toBeDefined();
   });
+});
+
+
+it('opens the actual Settings stack from the Home header in split mode, including before providers are installed', () => {
+  const originalWindow = Dimensions.get('window');
+  const originalScreen = Dimensions.get('screen');
+  const parent = {navigate: jest.fn()};
+  const view = () => <Home navigation={{getParent: () => parent} as any} route={{} as any} />;
+  const previousProvider = mockProvider;
+  const previousInstalled = mockInstalledProviders;
+  let tree!: renderer.ReactTestRenderer;
+  try {
+    mockGlassEnabled = true;
+    Dimensions.set({window: {...originalWindow, width: 390, height: 844}, screen: {...originalScreen, width: 390, height: 844}});
+    act(() => {tree = renderer.create(view());});
+    act(() => tree.root.findByType('Hero' as any).props.onOpenSettings());
+    expect(parent.navigate).toHaveBeenLastCalledWith('SettingsStack', {screen: 'Settings', initial: false, pop: true});
+
+    mockInstalledProviders = [];
+    mockProvider = {value: '', display_name: ''};
+    act(() => tree.update(view()));
+    const settings = tree.root.findAllByType('HeroTopButton' as any).find(node => node.props.label === 'Settings');
+    expect(settings?.props.icon).toBe('cog-outline');
+    act(() => settings?.props.onPress());
+    expect(parent.navigate).toHaveBeenCalledTimes(2);
+
+    mockGlassEnabled = false;
+    act(() => tree.update(view()));
+    expect(tree.root.findAllByType('HeroTopButton' as any)).toHaveLength(0);
+  } finally {
+    act(() => tree?.unmount());
+    mockGlassEnabled = false;
+    mockProvider = previousProvider;
+    mockInstalledProviders = previousInstalled;
+    Dimensions.set({window: originalWindow, screen: originalScreen});
+  }
+});
+
+
+it('puts Settings in the pinned iOS Home header without replacing provider search', () => {
+  const previousPlatform = Platform.OS;
+  const originalWindow = Dimensions.get('window');
+  const originalScreen = Dimensions.get('screen');
+  const parent = {navigate: jest.fn()};
+  let tree!: renderer.ReactTestRenderer;
+  try {
+    (Platform as any).OS = 'ios';
+    mockGlassEnabled = true;
+    Dimensions.set({window: {...originalWindow, width: 390, height: 844}, screen: {...originalScreen, width: 390, height: 844}});
+    act(() => {tree = renderer.create(<Home navigation={{getParent: () => parent} as any} route={{} as any} />);});
+    const buttons = tree.root.findAllByType('HeroTopButton' as any);
+    expect(buttons.some(node => node.props.label === 'Search in Test')).toBe(true);
+    act(() => buttons.find(node => node.props.label === 'Settings')!.props.onPress());
+    expect(parent.navigate).toHaveBeenCalledWith('SettingsStack', {screen: 'Settings', initial: false, pop: true});
+    expect(tree.root.findByType('Hero' as any).props.externalControls).toBe(true);
+  } finally {
+    act(() => tree?.unmount());
+    (Platform as any).OS = previousPlatform;
+    mockGlassEnabled = false;
+    Dimensions.set({window: originalWindow, screen: originalScreen});
+  }
 });

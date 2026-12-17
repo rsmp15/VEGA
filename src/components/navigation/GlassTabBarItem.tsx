@@ -21,6 +21,7 @@ interface GlassTabBarItemProps {
   item: GlassTabItem;
   index: number;
   isFocused: boolean;
+  groupSelectionVisible?: boolean;
   showLabels: boolean;
   compactText: boolean;
   reducedMotion: boolean;
@@ -32,6 +33,7 @@ export const GlassTabBarItem = React.memo(function GlassItem({
   item,
   index,
   isFocused,
+  groupSelectionVisible = true,
   showLabels,
   compactText,
   reducedMotion,
@@ -45,6 +47,7 @@ export const GlassTabBarItem = React.memo(function GlassItem({
     : isLight ? '#141820' : '#F4F7FF';
 
   const contentOpacityStyle = useAnimatedStyle(() => {
+    if (!groupSelectionVisible) return {opacity: 1, transform: [{scale: 1}]};
     const focus = Math.max(0, 1 - Math.abs(position.get() - index));
     return {
       opacity: 0.74 + 0.26 * focus,

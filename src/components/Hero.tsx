@@ -92,6 +92,7 @@ interface HeroProps {
   isDrawerOpen: boolean;
   isVisible?: boolean;
   onOpenDrawer: () => void;
+  onOpenSettings?: () => void;
 }
 
 const IMAGE_COLOR_FALLBACK = '#FFFFFF';
@@ -271,7 +272,7 @@ export const HeroTopButton = React.forwardRef<
 );
 
 const Hero = memo(
-  ({isDrawerOpen, isVisible = true, externalControls = false, onOpenDrawer}: HeroProps) => {
+  ({isDrawerOpen, isVisible = true, externalControls = false, onOpenDrawer, onOpenSettings}: HeroProps) => {
     const colors = useM3Colors();
     const insets = useSafeAreaInsets();
     const [logoFailed, setLogoFailed] = useState(false);
@@ -735,6 +736,9 @@ const Hero = memo(
               nextFocusUp={searchNode ?? undefined}
               onPress={() => setSearchActive(true)}
             />
+            {!isTV && onOpenSettings ? (
+              <HeroTopButton icon="cog-outline" iconColor={topColor} label="Settings" onPress={onOpenSettings} />
+            ) : null}
           </TVFocusGuide>}
 
           <Animated.View

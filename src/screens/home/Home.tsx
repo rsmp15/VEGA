@@ -57,6 +57,8 @@ import {isTV} from '../../lib/tv/constants';
 import useNavigationPreferencesStore from '../../lib/zustand/navigationPreferencesStore';
 import {useFloatingTabBarInset} from '../../components/navigation/FloatingTabBarInsetContext';
 import HomeCategoryBrowse from './components/HomeCategoryBrowse';
+import {usesSplitPhoneTabs} from '../../components/navigation/splitPhoneTabs';
+import {openHomeSettings, type SettingsTabNavigation} from './components/homeSettingsNavigation';
 
 type Props = NativeStackScreenProps<HomeStackParamList, 'Home'>;
 
@@ -90,7 +92,13 @@ const Home = ({navigation}: Props) => {
   const lightSurface = isLightHex(colors?.background);
   const pinned = Platform.OS === 'ios' && !isTV;
   const {top} = useSafeAreaInsets();
-  const {height: screenHeight, fontScale} = useWindowDimensions();
+  const {width: screenWidth, height: screenHeight, fontScale} = useWindowDimensions();
+  const glassTabBar = useNavigationPreferencesStore(state => state.glassTabBar);
+  const showSettingsShortcut = usesSplitPhoneTabs(screenWidth, screenHeight, isTV, glassTabBar);
+  const handleOpenSettings = useCallback(
+    () => openHomeSettings(navigation.getParent<SettingsTabNavigation>()),
+    [navigation],
+  );
   const heroHeight = getCinemaHeroHeight(screenHeight, fontScale, isTV);
   const [searchOpen, setSearchOpen] = useState(false);
   const showMenu = useNavigationPreferencesStore(state => state.showHamburgerMenu ?? true);
@@ -400,6 +408,7 @@ const Home = ({navigation}: Props) => {
           isDrawerOpen={isTV ? isDrawerOpen : drawerSceneActive}
           isVisible={heroVisible && !searchOpen}
           onOpenDrawer={openDrawer}
+          onOpenSettings={showSettingsShortcut ? handleOpenSettings : undefined}
         />
         <HomeCategoryBrowse
           key={providerScope}
@@ -414,11 +423,13 @@ const Home = ({navigation}: Props) => {
     [
       drawerSceneActive,
       heroVisible,
+      handleOpenSettings,
       isDrawerOpen,
       openDrawer,
       pinned,
       searchOpen,
       showContinueWatching,
+      showSettingsShortcut,
       providerScope,
       providerValue,
       browseCatalogs,
@@ -449,6 +460,11 @@ const Home = ({navigation}: Props) => {
         <ThemeBackdrop />
         <FocusedStatusBar style={lightSurface ? 'dark' : 'light'} />
         <ScrollView contentContainerStyle={{flexGrow: 1, paddingTop: isTV ? 12 : Math.max(20, top), paddingBottom: isTV ? 0 : floatingTabBarInset}}>
+          {showSettingsShortcut ? (
+            <View style={{alignItems: 'flex-end', paddingHorizontal: 16, paddingBottom: 6}}>
+              <HeroTopButton icon="cog-outline" iconColor={colors.onBackground} label="Settings" onPress={handleOpenSettings} />
+            </View>
+          ) : null}
           {showContinueWatching && <ContinueWatching localOnly fullArtworkAndTitles />}
           <View style={{flexGrow: 1, minHeight: isTV ? 400 : undefined}}>
             {hasInstalledProviders && installedProviders.length === 0 ? (
@@ -547,6 +563,9 @@ const Home = ({navigation}: Props) => {
                   {showMenu && !disableDrawer && <HeroTopButton icon="menu" iconColor={topIconColor} label="Open provider drawer" onPress={openDrawer} />}
                   <AppText accessibilityRole="header" numberOfLines={1} role="titleMediumEmphasized" style={{color: topIconColor, flex: 1, alignSelf: 'center', letterSpacing: 4, marginHorizontal: 10}}>VEGA</AppText>
                   <HeroTopButton icon="magnify" iconColor={topIconColor} label={`Search in ${provider.display_name}`} onPress={() => setSearchOpen(true)} />
+                  {showSettingsShortcut ? (
+                    <HeroTopButton icon="cog-outline" iconColor={topIconColor} label="Settings" onPress={handleOpenSettings} />
+                  ) : null}
                 </Animated.View>
                 {(manualRefreshing || pullSpinnerVisible) && (
                   <View

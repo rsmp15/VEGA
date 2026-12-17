@@ -222,6 +222,7 @@ import {
   type GlassTabItem,
 } from '../src/components/navigation/GlassTabBar';
 import StreamingTabBar from '../src/components/navigation/StreamingTabBar';
+import {GlassTabBarItem} from '../src/components/navigation/GlassTabBarItem';
 import {
   createTabBarOverlayStore,
   TabBarOverlayOutlet,
@@ -365,7 +366,9 @@ it('renders a floating transparent overlay in Glass mode and a docked bar in Mat
   expect(rootView.props.pointerEvents).toBe('box-none');
   expect(glassStyle.position).toBe('absolute');
   expect(glassStyle.backgroundColor).toBe('transparent');
-  const blurView = tree.root.findByType(BlurView);
+  const [blurView, searchBlur, ...others] = tree.root.findAllByType(BlurView);
+  expect(others).toHaveLength(0);
+  expect(searchBlur.props.blurTarget.current).toBe(blurTarget);
   expect(blurView.props.blurTarget.current).toBe(blurTarget);
   expect(blurView.props.tint).toBe('systemChromeMaterialDark');
   expect(blurView.props.intensity).toBe(55);
@@ -501,12 +504,12 @@ it('handles direct taps and cancelled drags safely', () => {
       typeof node.props.onLayout === 'function' && node.type === (View as any),
   );
   act(() => {
-    barView.props.onLayout({nativeEvent: {layout: {width: 408}}});
+    barView.props.onLayout({nativeEvent: {layout: {width: 298}}});
   });
 
-  // Tap on tab 3 ("Downloads", center x = 4 + 3.5 * 80 = 284)
+  // Downloads is the third pill slot but remains the fourth navigator route.
   act(() => {
-    latestTapBuilder.end({x: 284}, true);
+    latestTapBuilder.end({x: 246}, true);
   });
   expect(props.navigation.navigate).toHaveBeenCalledWith(
     'DownloadsStack',
@@ -517,8 +520,8 @@ it('handles direct taps and cancelled drags safely', () => {
   // Cancelled drag moves to tab 4 then aborts without navigating
   act(() => {
     latestPanBuilder.begin();
-    latestPanBuilder.start({x: 44});
-    latestPanBuilder.update({x: 364});
+    latestPanBuilder.start({x: 52});
+    latestPanBuilder.update({x: 267});
     latestPanBuilder.finalize({}, false);
   });
   expect(props.navigation.navigate).toHaveBeenCalledTimes(1);
@@ -757,7 +760,7 @@ it('restores the Glass bar when returning from Extensions to Settings even if Se
   expect(poppedRoot.props.pointerEvents).toBe('box-none');
   expect(poppedStyle.opacity).toBe(1);
   expect(getTranslateX(poppedStyle)).toBeCloseTo(0, 5);
-  expect(tree.root.findAllByType(BlurView)).toHaveLength(1);
+  expect(tree.root.findAllByType(BlurView)).toHaveLength(2);
 
   act(() => {
     tree.update(<StreamingTabBar {...onExtensions} blurTarget={blurTarget} />);
@@ -778,7 +781,7 @@ it('restores the Glass bar when returning from Extensions to Settings even if Se
   expect(dupRoot.props.pointerEvents).toBe('box-none');
   expect(dupStyle.opacity).toBe(1);
   expect(getTranslateX(dupStyle)).toBeCloseTo(0, 5);
-  expect(tree.root.findAllByType(BlurView)).toHaveLength(1);
+  expect(tree.root.findAllByType(BlurView)).toHaveLength(2);
 
   act(() => tree.unmount());
 });
@@ -801,7 +804,7 @@ it('animates hiding the Glass bar on subpages when enabled and keeps Material ba
   expect(initialRoot.props.pointerEvents).toBe('box-none');
   expect(initialStyle.opacity).toBe(1);
   expect(getTranslateX(initialStyle)).toBeCloseTo(0, 5);
-  expect(tree.root.findAllByType(BlurView)).toHaveLength(1);
+  expect(tree.root.findAllByType(BlurView)).toHaveLength(2);
 
   const subpageProps = makeBottomTabProps(FIVE_ROUTES, 0, {
     home: {index: 1, routes: [{name: 'Home'}, {name: 'Info'}]},
@@ -839,7 +842,7 @@ it('animates hiding the Glass bar on subpages when enabled and keeps Material ba
   expect(restoredRoot.props.pointerEvents).toBe('box-none');
   expect(restoredStyle.opacity).toBe(1);
   expect(getTranslateX(restoredStyle)).toBeCloseTo(0, 5);
-  expect(tree.root.findAllByType(BlurView)).toHaveLength(1);
+  expect(tree.root.findAllByType(BlurView)).toHaveLength(2);
 
   act(() => {
     useNavigationPreferencesStore.setState({
@@ -979,7 +982,7 @@ it('syncs sibling TabBarOverlayOutlet from TabBarOverlayPublisher without remoun
     );
   });
 
-  const initialBlurView = tree.root.findByType(BlurView);
+  const initialBlurView = tree.root.findAllByType(BlurView)[0];
   expect(findGlassTabBar(tree).props.selectedIndex).toBe(0);
   expect(initialBlurView.props.blurTarget.current).toBe(blurTarget);
 
@@ -995,7 +998,92 @@ it('syncs sibling TabBarOverlayOutlet from TabBarOverlayPublisher without remoun
     );
   });
 
-  expect(findGlassTabBar(tree).props.selectedIndex).toBe(4);
-  expect(tree.root.findByType(BlurView)).toBe(initialBlurView);
+  expect(findGlassTabBar(tree).props.selectedIndex).toBe(0);
+  expect(findGlassTabBar(tree).props.groupSelectionVisible).toBe(false);
+  expect(tree.root.findAllByType(BlurView)[0]).toBe(initialBlurView);
+  act(() => tree.unmount());
+});
+
+
+it('renders the 3+1 icon bar with Search outside the pill gesture and no falsely selected group icon', () => {
+  const props = makeBottomTabProps(FIVE_ROUTES, 1);
+  let tree!: renderer.ReactTestRenderer;
+  act(() => {tree = renderer.create(<StreamingTabBar {...props} />);});
+  const bar = findGlassTabBar(tree);
+  expect(bar.props.items.map((item: GlassTabItem) => item.key)).toEqual(['home', 'library', 'downloads']);
+  expect(bar.props.selectedIndex).toBe(0); // safe gesture fallback; not a selected Home
+  expect(bar.props.groupSelectionVisible).toBe(false);
+  const pill = tree.root.findByType('GestureDetector' as any);
+  expect(pill.findAllByProps({testID: 'standalone-search-tab'})).toHaveLength(0);
+  const pillItemType = (GlassTabBarItem as any).type;
+  const pillItems = pill.findAll(node => node.type === GlassTabBarItem || node.type === pillItemType);
+  expect(pillItems.map(item => item.props.isFocused)).toEqual([false, false, false]);
+  const search = tree.root.findAllByProps({testID: 'standalone-search-tab'}).find(node => node.props.onPress)!;
+  expect(search.props.accessibilityState).toEqual({selected: true});
+  act(() => search.props.onPress());
+  expect(props.navigation.emit).toHaveBeenLastCalledWith({type: 'tabPress', target: 'search', canPreventDefault: true});
+  expect(props.navigation.navigate).not.toHaveBeenCalled();
+  act(() => pillItems[1].props.onSelect(1));
+  expect(props.navigation.navigate).toHaveBeenLastCalledWith('WatchListStack', undefined);
+  act(() => tree.unmount());
+});
+
+it('keeps Search in 2+1 when Downloads is hidden and respects a cancelled standalone tabPress', () => {
+  const props = makeBottomTabProps(FIVE_ROUTES.filter(item => item.key !== 'downloads'), 0);
+  let tree!: renderer.ReactTestRenderer;
+  act(() => {tree = renderer.create(<StreamingTabBar {...props} />);});
+  const bar = findGlassTabBar(tree);
+  expect(bar.props.items.map((item: GlassTabItem) => item.key)).toEqual(['home', 'library']);
+  const search = tree.root.findAllByProps({testID: 'standalone-search-tab'}).find(node => node.props.onPress)!;
+  expect(search.props.accessibilityState).toEqual({selected: false});
+  props.navigation.emit.mockReturnValueOnce({defaultPrevented: true});
+  act(() => search.props.onPress());
+  expect(props.navigation.navigate).not.toHaveBeenCalled();
+  expect(mockHapticTrigger).not.toHaveBeenCalled();
+  act(() => search.props.onPress());
+  expect(props.navigation.navigate).toHaveBeenCalledWith('SearchStack', undefined);
+  expect(mockHapticTrigger).toHaveBeenCalledTimes(1);
+  act(() => tree.unmount());
+});
+
+it('hides both phone glass surfaces when the keyboard opens but keeps the tablet rail intact', () => {
+  const keyboard: Record<string, () => void> = {};
+  jest.spyOn(Keyboard, 'addListener').mockImplementation((event, fn) => {
+    keyboard[event] = fn as () => void;
+    return {remove: jest.fn()} as any;
+  });
+  const props = makeBottomTabProps();
+  let tree!: renderer.ReactTestRenderer;
+  act(() => {tree = renderer.create(<StreamingTabBar {...props} />);});
+  expect(tree.root.findAllByProps({testID: 'standalone-search-tab'}).length).toBeGreaterThan(0);
+  act(() => {keyboard.keyboardDidShow?.(); keyboard.keyboardWillShow?.();});
+  expect(tree.root.findAllByProps({testID: 'standalone-search-tab'})).toHaveLength(0);
+  expect(tree.root.findAllByType('GestureDetector' as any)).toHaveLength(0);
+  act(() => {keyboard.keyboardDidHide?.(); keyboard.keyboardWillHide?.();});
+  expect(tree.root.findAllByProps({testID: 'standalone-search-tab'}).length).toBeGreaterThan(0);
+  act(() => {
+    Dimensions.set({
+      window: {width: 820, height: 1100, scale: 2, fontScale: 1},
+      screen: {width: 820, height: 1100, scale: 2, fontScale: 1},
+    });
+    tree.update(<StreamingTabBar {...props} />);
+  });
+  expect(tree.root.findAllByProps({testID: 'standalone-search-tab'})).toHaveLength(0);
+  expect(tree.root.findAllByType(TouchableOpacity)
+    .filter(node => node.props.accessibilityLabel === 'Settings')).toHaveLength(1);
+  act(() => tree.unmount());
+});
+
+
+it('does not reinterpret an old Downloads gesture as Settings if the route disappears', () => {
+  const before = makeBottomTabProps(FIVE_ROUTES, 0);
+  const after = makeBottomTabProps(FIVE_ROUTES.filter(route => route.name !== 'DownloadsStack'), 0);
+  let tree!: renderer.ReactTestRenderer;
+  act(() => {tree = renderer.create(<StreamingTabBar {...before} />);});
+  const oldGroupSelection = findGlassTabBar(tree).props.onSelect;
+  act(() => tree.update(<StreamingTabBar {...after} />));
+  expect(oldGroupSelection(2)).toBe(false);
+  expect(after.navigation.emit).not.toHaveBeenCalled();
+  expect(after.navigation.navigate).not.toHaveBeenCalled();
   act(() => tree.unmount());
 });
