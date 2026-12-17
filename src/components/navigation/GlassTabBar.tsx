@@ -25,6 +25,7 @@ import {
   GLASS_BAR_BOTTOM_MARGIN,
   GLASS_BAR_HEIGHT_COMPACT,
   GLASS_BAR_HEIGHT_WITH_LABELS,
+  GLASS_SPLIT_BAR_HEIGHT_COMPACT,
   GLASS_BAR_MIN_BOTTOM_INSET,
   GLASS_BAR_PADDING,
 } from './FloatingTabBarInsetContext';
@@ -232,16 +233,16 @@ export const GlassTabBar = React.memo(function GlassBar({
 
   const pillHeight = showLabels
     ? GLASS_BAR_HEIGHT_WITH_LABELS
-    : GLASS_BAR_HEIGHT_COMPACT;
+    : standaloneSearch ? GLASS_SPLIT_BAR_HEIGHT_COMPACT : GLASS_BAR_HEIGHT_COMPACT;
   const pillRadius = pillHeight / 2;
-  const selectionRadius = showLabels ? 28 : 22;
+  const selectionRadius = showLabels ? 28 : standaloneSearch ? 25 : 22;
   const compactText = items.length >= 5;
   const selectionFill = material.enabled
     ? ambientBackdrop
       ? withGlassAlpha(ambientBackdrop.glassSelection, material.intensity === 3 ? 0.23 : 0.16)
       : material.selection
     : colors.surfaceContainerHighest;
-  const sidePadding = 16;
+  const sidePadding = standaloneSearch ? Math.max(14, Math.min(24, Math.round(windowWidth * 0.051))) : 16;
   const paddingLeft = Math.max(insets.left, sidePadding);
   const paddingRight = Math.max(insets.right, sidePadding);
   const splitWidth = Math.max(0, Math.min(500, windowWidth - paddingLeft - paddingRight));

@@ -504,12 +504,12 @@ it('handles direct taps and cancelled drags safely', () => {
       typeof node.props.onLayout === 'function' && node.type === (View as any),
   );
   act(() => {
-    barView.props.onLayout({nativeEvent: {layout: {width: 298}}});
+    barView.props.onLayout({nativeEvent: {layout: {width: 284}}});
   });
 
   // Downloads is the third pill slot but remains the fourth navigator route.
   act(() => {
-    latestTapBuilder.end({x: 246}, true);
+    latestTapBuilder.end({x: 234}, true);
   });
   expect(props.navigation.navigate).toHaveBeenCalledWith(
     'DownloadsStack',
@@ -627,6 +627,7 @@ it('hides floating GlassTabBar when keyboard opens and restores when hidden', ()
 it('computes positive floating tab bar clearance and defaults context inset to 0', () => {
   expect(getGlassTabBarClearance(16, true)).toBe(98);
   expect(getGlassTabBarClearance(0, false)).toBe(80);
+  expect(getGlassTabBarClearance(0, false, true)).toBe(86);
 
   let measured = -1;
   const Reader = () => {
@@ -1085,5 +1086,21 @@ it('does not reinterpret an old Downloads gesture as Settings if the route disap
   expect(oldGroupSelection(2)).toBe(false);
   expect(after.navigation.emit).not.toHaveBeenCalled();
   expect(after.navigation.navigate).not.toHaveBeenCalled();
+  act(() => tree.unmount());
+});
+
+
+it('matches the split reference dimensions without modifying compact or label heights', () => {
+  let tree!: renderer.ReactTestRenderer;
+  const props = makeBottomTabProps();
+  act(() => {tree = renderer.create(<StreamingTabBar {...props} />);});
+  const search = tree.root.findAllByProps({testID: 'standalone-search-tab'}).find(node => node.props.onPress)!;
+  expect(StyleSheet.flatten(search.parent!.props.style)).toMatchObject({width: 58, height: 58, borderRadius: 29});
+  const bar = tree.root.findByType('GestureDetector' as any).find(
+    node => node.type === View && typeof node.props.onLayout === 'function',
+  );
+  expect(StyleSheet.flatten(bar.props.style)).toMatchObject({height: 58, borderRadius: 29});
+  const row = tree.root.find(node => node.type === View && StyleSheet.flatten(node.props.style)?.gap === 8);
+  expect(StyleSheet.flatten(row.props.style).width).toBe(350); // safe 20dp gutter each side at 390
   act(() => tree.unmount());
 });

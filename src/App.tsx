@@ -693,7 +693,7 @@ function TabStack() {
   );
   const floatingTabBarInset =
     !isLargeScreen && glassTabBar
-      ? getGlassTabBarClearance(insets.bottom, false)
+      ? getGlassTabBarClearance(insets.bottom, false, true)
       : 0;
   const screenOptions = useMemo(
     () => ({
