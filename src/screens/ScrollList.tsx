@@ -1,85 +1,93 @@
 import ScreenSafeArea from '../components/ui/ScreenSafeArea';
-import { View, Pressable, useWindowDimensions } from 'react-native';
-import React, { useEffect, useState, useRef, useMemo, useCallback, memo } from 'react';
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { HomeStackParamList, SearchStackParamList } from '../App';
-import { Post } from '../lib/providers/types';
-import { Image } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import {View, Pressable, StyleSheet, useWindowDimensions} from 'react-native';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import React, {
+  useEffect,
+  useState,
+  useRef,
+  useMemo,
+  useCallback,
+  memo,
+} from 'react';
+import {NativeStackScreenProps} from '@react-navigation/native-stack';
+import {HomeStackParamList, SearchStackParamList} from '../App';
+import {Post} from '../lib/providers/types';
+import {Image} from 'react-native';
+import {useNavigation} from '@react-navigation/native';
+import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {useBrowsingProvider} from '../lib/hooks/useVisibleProviders';
-import { settingsStorage } from '../lib/storage';
-import { FlashList } from '@shopify/flash-list';
-import { PosterCornerTag } from '../components/PosterCornerTag';
+import {settingsStorage} from '../lib/storage';
+import {FlashList} from '@shopify/flash-list';
+import {PosterCornerTag} from '../components/PosterCornerTag';
 import SkeletonLoader from '../components/Skeleton';
-import { providerManager } from '../lib/services/ProviderManager';
+import {providerManager} from '../lib/services/ProviderManager';
 import IconButton from '../components/ui/IconButton';
 import AppText from '../components/ui/Text';
-import { useM3Colors } from '../theme/M3PaletteContext';
-import { parseAspectRatio } from '../components/MediaPosterCard';
-import { isTV, useTVRemote } from '../lib/tv';
-import { useTVFocusBorderColor } from '../lib/tv/useTVFocusBorderColor';
+import {useM3Colors} from '../theme/M3PaletteContext';
+import {isLightHex} from '../theme/seeds';
+import {CINEMA_POSTER_RADIUS} from '../theme/cinema';
+import {getCinemaCatalogGrid} from '../lib/cinemaCatalogGrid';
+import CinemaGlass from '../components/ui/CinemaGlass';
+import {parseAspectRatio} from '../components/MediaPosterCard';
+import {isTV, useTVRemote} from '../lib/tv';
+import {useTVFocusBorderColor} from '../lib/tv/useTVFocusBorderColor';
 import {
   useSafeIsNavFocused,
   useTVNavFocusMemory,
 } from '../lib/tv/useTVNavFocusMemory';
-import { useFloatingTabBarInset } from '../components/navigation/FloatingTabBarInsetContext';
+import {useFloatingTabBarInset} from '../components/navigation/FloatingTabBarInsetContext';
 
 type Props = NativeStackScreenProps<HomeStackParamList, 'ScrollList'>;
 
-type ListItem = Post | { id: string; isSkeleton: true };
+type ListItem = Post | {id: string; isSkeleton: true};
 
-const GRID_POSTER_WIDTH = 100;
-const GRID_POSTER_HEIGHT = 150;
 const LIST_POSTER_WIDTH = 70;
-const LIST_POSTER_HEIGHT = 100;
-// Screen container uses p-4 and each grid cell uses m-3 on both sides.
 const GRID_SCREEN_PADDING = 16;
-const GRID_ITEM_MARGIN = 12;
-const GRID_POSTER_ASPECT_RATIO = GRID_POSTER_HEIGHT / GRID_POSTER_WIDTH;
+const GRID_ITEM_MARGIN = isTV ? 12 : 6;
 
-const ScrollListCard = memo(({
-  item,
-  viewType,
-  gridPosterWidth,
-  dominantRatio,
-  hasTVPreferredFocus,
-  onPress,
-  onTVFocus,
-}: {
-  item: Post;
-  viewType: number;
-  gridPosterWidth: number;
-  dominantRatio: number;
-  hasTVPreferredFocus: boolean;
-  onPress: () => void;
-  onTVFocus?: () => void;
-}) => {
-  const colors = useM3Colors();
-  const focusBorderColor = useTVFocusBorderColor();
-  const [isFocused, setIsFocused] = useState(false);
-  const pressableRef = useRef<View>(null);
-  const isNavFocused = useSafeIsNavFocused();
-  const {
-    preferredFocus,
-    onFocus: rememberFocus,
-    onBlur: forgetFocus,
-  } = useTVNavFocusMemory({
-    ref: pressableRef,
-    isNavFocused,
+const ScrollListCard = memo(
+  ({
+    item,
+    viewType,
+    gridPosterWidth,
+    dominantRatio,
     hasTVPreferredFocus,
-  });
+    onPress,
+    onTVFocus,
+  }: {
+    item: Post;
+    viewType: number;
+    gridPosterWidth: number;
+    dominantRatio: number;
+    hasTVPreferredFocus: boolean;
+    onPress: () => void;
+    onTVFocus?: () => void;
+  }) => {
+    const colors = useM3Colors();
+    const focusBorderColor = useTVFocusBorderColor();
+    const [isFocused, setIsFocused] = useState(false);
+    const [failedArtwork, setFailedArtwork] = useState<string>();
+    const pressableRef = useRef<View>(null);
+    const isNavFocused = useSafeIsNavFocused();
+    const {
+      preferredFocus,
+      onFocus: rememberFocus,
+      onBlur: forgetFocus,
+    } = useTVNavFocusMemory({
+      ref: pressableRef,
+      isNavFocused,
+      hasTVPreferredFocus,
+    });
 
-  const lastPressTime = useRef<number>(0);
-  const handlePress = useCallback(() => {
-    const now = Date.now();
-    if (now - lastPressTime.current < 300) return;
-    lastPressTime.current = now;
-    onPress();
-  }, [onPress]);
+    const lastPressTime = useRef<number>(0);
+    const handlePress = useCallback(() => {
+      const now = Date.now();
+      if (now - lastPressTime.current < 300) return;
+      lastPressTime.current = now;
+      onPress();
+    }, [onPress]);
 
-  useTVRemote(
-    evt => {
+    useTVRemote(evt => {
       if (
         isFocused &&
         (evt.eventType === 'select' || evt.eventType === 'playPause') &&
@@ -87,116 +95,137 @@ const ScrollListCard = memo(({
       ) {
         handlePress();
       }
-    },
-    isTV && isFocused,
-  );
+    }, isTV && isFocused);
 
-  const itemRatio = parseAspectRatio(item.aspectRatio, dominantRatio);
-  const cardHeight = Math.round(gridPosterWidth / itemRatio);
-  const activeBorderRadius =
-    typeof item.borderRadius === 'number' && item.borderRadius >= 0
-      ? item.borderRadius
-      : 10;
-  const rawTag =
-    item.cornerTag ??
-    item.tag ??
-    (item as any).badge ??
-    (item as any).rating;
-  const activeTag = rawTag != null ? String(rawTag).trim() : '';
+    const itemRatio = parseAspectRatio(item.aspectRatio, dominantRatio);
+    const cardHeight = Math.round(gridPosterWidth / itemRatio);
+    const activeBorderRadius =
+      typeof item.borderRadius === 'number' && item.borderRadius >= 0
+        ? item.borderRadius
+        : CINEMA_POSTER_RADIUS;
+    const rawTag =
+      item.cornerTag ?? item.tag ?? (item as any).badge ?? (item as any).rating;
+    const activeTag = rawTag != null ? String(rawTag).trim() : '';
 
-  const listWidth = itemRatio > 1.2 ? 110 : LIST_POSTER_WIDTH;
-  const listHeight = Math.round(listWidth / itemRatio);
-  const posterWidth = viewType === 1 ? gridPosterWidth : listWidth;
+    const listWidth = itemRatio > 1.2 ? 110 : LIST_POSTER_WIDTH;
+    const listHeight = Math.round(listWidth / itemRatio);
+    const posterWidth = viewType === 1 ? gridPosterWidth : listWidth;
 
-  return (
-    <Pressable
-      ref={pressableRef}
-      focusable={true}
-      isTVSelectable={true}
-      hasTVPreferredFocus={preferredFocus}
-      onFocus={() => {
-        setIsFocused(true);
-        rememberFocus();
-        onTVFocus?.();
-      }}
-      onBlur={() => {
-        setIsFocused(false);
-        forgetFocus();
-      }}
-      onPress={handlePress}
-      style={{
-        zIndex: isFocused ? 999 : 1,
-        transform: [{scale: isFocused ? 1.05 : 1}],
-      }}
-      className={
-        viewType === 1
-          ? 'flex flex-col m-3 items-center'
-          : 'flex-row m-3 items-center'
-      }>
-      <View
+    return (
+      <Pressable
+        ref={pressableRef}
+        accessibilityRole="button"
+        accessibilityLabel={item.title}
+        focusable={true}
+        isTVSelectable={true}
+        hasTVPreferredFocus={preferredFocus}
+        onFocus={() => {
+          setIsFocused(true);
+          rememberFocus();
+          onTVFocus?.();
+        }}
+        onBlur={() => {
+          setIsFocused(false);
+          forgetFocus();
+        }}
+        onPress={handlePress}
         style={{
-          position: 'relative',
-          width: posterWidth,
-          height: viewType === 1 ? cardHeight : listHeight,
-          borderRadius: activeBorderRadius,
-          overflow: 'hidden',
-          backgroundColor: colors.surfaceContainerHigh,
-          // Fixed width so focus does not shrink the poster.
-          borderWidth: isTV ? 3 : 1,
-          borderColor: isFocused ? focusBorderColor : colors.outlineVariant,
-        }}>
-        <Image
-          source={{
-            uri:
-              item.image ||
-              'https://placehold.jp/24/363636/ffffff/100x150.png?text=Vega',
-          }}
-          resizeMode="cover"
-          resizeMethod="resize"
-          style={{
-            width: '100%',
-            height: '100%',
-          }}
-        />
-        {activeTag.length > 0 ? (
-          <PosterCornerTag
-            tag={activeTag}
-            posterWidth={posterWidth}
-            posterBorderRadius={activeBorderRadius}
-            zIndex={10}
-          />
-        ) : null}
-      </View>
-      <AppText
-        role={viewType === 1 ? 'bodySmall' : 'bodyLargeEmphasized'}
-        numberOfLines={2}
-        style={
-          viewType === 1
-            ? { width: gridPosterWidth, marginTop: 6 }
-            : undefined
-        }
+          zIndex: isFocused ? 999 : 1,
+          transform: [{scale: isFocused ? 1.05 : 1}],
+          marginHorizontal: GRID_ITEM_MARGIN,
+          marginVertical: viewType === 1 ? 10 : 5,
+          ...(viewType === 1
+            ? {width: gridPosterWidth}
+            : {
+                borderRadius: 18,
+                borderColor: isFocused
+                  ? focusBorderColor
+                  : colors.outlineVariant,
+                borderWidth: isFocused && isTV ? 2 : StyleSheet.hairlineWidth,
+                backgroundColor: colors.surfaceContainerLow,
+                padding: 9,
+              }),
+        }}
         className={
-          viewType === 1
-            ? `text-center text-m3-on-surface ${isFocused ? 'font-bold' : ''}`
-            : `ml-3.5 flex-1 text-m3-on-surface ${isFocused ? 'font-bold' : ''}`
+          viewType === 1 ? 'flex flex-col items-start' : 'flex-row items-center'
         }>
-        {item.title}
-      </AppText>
-    </Pressable>
-  );
-});
+        <View
+          style={{
+            position: 'relative',
+            width: posterWidth,
+            height: viewType === 1 ? cardHeight : listHeight,
+            borderRadius: activeBorderRadius,
+            overflow: 'hidden',
+            backgroundColor: colors.surfaceContainerHigh,
+            // Fixed width so focus does not shrink the poster.
+            borderWidth: isTV ? 3 : 1,
+            borderColor: isFocused ? focusBorderColor : colors.outlineVariant,
+          }}>
+          {item.image && failedArtwork !== item.image ? (
+            <Image
+              source={{uri: item.image}}
+              onError={() => setFailedArtwork(item.image)}
+              resizeMode="cover"
+              resizeMethod="resize"
+              style={StyleSheet.absoluteFill}
+            />
+          ) : (
+            <View style={styles.posterFallback}>
+              <MaterialCommunityIcons
+                name="movie-outline"
+                size={25}
+                color={colors.onSurfaceVariant}
+              />
+            </View>
+          )}
+          {activeTag.length > 0 ? (
+            <PosterCornerTag
+              tag={activeTag}
+              posterWidth={posterWidth}
+              posterBorderRadius={activeBorderRadius}
+              zIndex={10}
+            />
+          ) : null}
+        </View>
+        <AppText
+          role={viewType === 1 ? 'bodySmallEmphasized' : 'bodyLargeEmphasized'}
+          numberOfLines={2}
+          style={
+            viewType === 1 ? {width: gridPosterWidth, marginTop: 6} : undefined
+          }
+          className={
+            viewType === 1
+              ? `text-left text-m3-on-surface ${isFocused ? 'font-bold' : ''}`
+              : `ml-3.5 flex-1 text-m3-on-surface ${isFocused ? 'font-bold' : ''}`
+          }>
+          {item.title}
+        </AppText>
+        {viewType !== 1 && (
+          <MaterialCommunityIcons
+            name="chevron-right"
+            size={21}
+            color={colors.onSurfaceVariant}
+          />
+        )}
+      </Pressable>
+    );
+  },
+);
 
-const ScrollList = ({ route }: Props): React.ReactElement => {
+const ScrollList = ({route}: Props): React.ReactElement => {
   const colors = useM3Colors();
   const floatingTabBarInset = useFloatingTabBarInset();
-  const { width: windowWidth } = useWindowDimensions();
+  const {width: windowWidth} = useWindowDimensions();
   const navigation =
     useNavigation<NativeStackNavigationProp<SearchStackParamList>>();
   const [posts, setPosts] = useState<Post[]>([]);
-  const { filter, providerValue } = route.params;
+  const {filter, providerValue} = route.params;
   const [page, setPage] = useState<number>(1);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isEnd, setIsEnd] = useState<boolean>(false);
+  const [loadError, setLoadError] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
+  const [catalogWidth, setCatalogWidth] = useState(0);
   const provider = useBrowsingProvider();
   const [viewType, setViewType] = useState<number>(
     settingsStorage.getListViewType(),
@@ -217,21 +246,12 @@ const ScrollList = ({ route }: Props): React.ReactElement => {
       : 2 / 3;
   }, [posts]);
 
-  // Derive the grid from the available width and aspect ratio
-  const gridAvailableWidth = windowWidth - GRID_SCREEN_PADDING * 2;
-  const isLandscapeCatalog = dominantRatio > 1.2;
-  const targetPosterWidth = isLandscapeCatalog ? 160 : GRID_POSTER_WIDTH;
-  const minColumns = isLandscapeCatalog
-    ? (windowWidth < 360 ? 1 : 2)
-    : (windowWidth < 350 ? 2 : 3);
-  const gridColumns = Math.max(
-    minColumns,
-    Math.floor(
-      gridAvailableWidth / (targetPosterWidth + GRID_ITEM_MARGIN * 2),
-    ),
-  );
-  const gridPosterWidth =
-    Math.floor(gridAvailableWidth / gridColumns) - GRID_ITEM_MARGIN * 2;
+  const {columns: gridColumns, posterWidth: gridPosterWidth} =
+    getCinemaCatalogGrid(
+      catalogWidth || windowWidth - GRID_SCREEN_PADDING * 2,
+      dominantRatio,
+      GRID_ITEM_MARGIN,
+    );
   const numColumns = viewType === 1 ? gridColumns : 1;
 
   const isSearch = Boolean(route.params?.isSearch);
@@ -251,6 +271,7 @@ const ScrollList = ({ route }: Props): React.ReactElement => {
       }
 
       setIsLoading(true);
+      setLoadError(false);
 
       // Promise chain instead of try/catch/finally: React Compiler skips any
       // component with a finally clause or conditionals inside a try block.
@@ -280,8 +301,14 @@ const ScrollList = ({ route }: Props): React.ReactElement => {
           setPosts(prev => (page === 1 ? newPosts : [...prev, ...newPosts]));
         })
         .catch(error => {
-          if (cancelled || signal.aborted || (error as any)?.name === 'AbortError') return;
+          if (
+            cancelled ||
+            signal.aborted ||
+            (error as any)?.name === 'AbortError'
+          )
+            return;
           console.error('Error fetching posts:', error);
+          setLoadError(true);
           setIsEnd(true);
         });
 
@@ -296,7 +323,14 @@ const ScrollList = ({ route }: Props): React.ReactElement => {
       cancelled = true;
       controller.abort();
     };
-  }, [page, filter, activeProviderValue, isSearch]);
+  }, [page, filter, activeProviderValue, isSearch, retryCount]);
+
+  const retry = () => {
+    setIsEnd(false);
+    setIsLoading(true);
+    setLoadError(false);
+    setRetryCount(count => count + 1);
+  };
 
   const onEndReached = async () => {
     // Don't trigger more loading if we're already loading, at the end, or initial posts haven't arrived
@@ -308,7 +342,7 @@ const ScrollList = ({ route }: Props): React.ReactElement => {
 
   const skeletons: ListItem[] = Array.from({
     length: viewType === 1 ? gridColumns * 3 : 6,
-  }).map((_, i) => ({ id: `skeleton-${i}`, isSkeleton: true }));
+  }).map((_, i) => ({id: `skeleton-${i}`, isSkeleton: true}));
   const listData: ListItem[] =
     posts.length === 0 && isLoading ? skeletons : posts;
 
@@ -319,10 +353,9 @@ const ScrollList = ({ route }: Props): React.ReactElement => {
 
     return (
       <View
+        style={{marginHorizontal: GRID_ITEM_MARGIN, marginVertical: 10}}
         className={
-          viewType === 1
-            ? 'flex flex-col m-3 items-center'
-            : 'flex-row m-3 items-center'
+          viewType === 1 ? 'flex flex-col items-start' : 'flex-row items-center'
         }>
         <SkeletonLoader
           height={viewType === 1 ? defaultSkeletonHeight : listSkeletonHeight}
@@ -333,7 +366,7 @@ const ScrollList = ({ route }: Props): React.ReactElement => {
           height={viewType === 1 ? 12 : 18}
           width={viewType === 1 ? gridPosterWidth : '65%'}
           marginVertical={viewType === 1 ? 8 : 0}
-          style={viewType === 1 ? undefined : { marginLeft: 12 }}
+          style={viewType === 1 ? undefined : {marginLeft: 12}}
         />
       </View>
     );
@@ -343,25 +376,85 @@ const ScrollList = ({ route }: Props): React.ReactElement => {
   // Render a full row of placeholders instead of a single stray one.
   const renderLoadingMoreSkeletons = () => (
     <View className={viewType === 1 ? 'flex-row flex-wrap' : ''}>
-      {Array.from({ length: viewType === 1 ? gridColumns : 2 }).map((_, i) => (
+      {Array.from({length: viewType === 1 ? gridColumns : 2}).map((_, i) => (
         <View key={`footer-skeleton-${i}`}>{renderSkeletonItem()}</View>
       ))}
     </View>
   );
 
+  const renderCatalogNotice = (failed: boolean) => (
+    <View
+      style={[
+        styles.notice,
+        {
+          backgroundColor: colors.surfaceContainerLow,
+          borderColor: colors.outlineVariant,
+        },
+      ]}>
+      <MaterialCommunityIcons
+        name={failed ? 'cloud-alert-outline' : 'movie-search-outline'}
+        size={27}
+        color={colors.primary}
+      />
+      <AppText role="titleMediumEmphasized" style={{color: colors.onSurface}}>
+        {failed ? 'Could not load titles' : 'No titles found'}
+      </AppText>
+      {failed ? (
+        <Pressable
+          accessibilityRole="button"
+          onPress={retry}
+          style={({pressed}) => [
+            styles.retry,
+            {
+              backgroundColor: colors.primaryContainer,
+              opacity: pressed ? 0.75 : 1,
+            },
+          ]}>
+          <AppText
+            role="labelLargeEmphasized"
+            style={{color: colors.onPrimaryContainer}}>
+            Try again
+          </AppText>
+        </Pressable>
+      ) : (
+        <AppText
+          role="bodyMedium"
+          style={{color: colors.onSurfaceVariant, textAlign: 'center'}}>
+          {isSearch
+            ? 'Try a different search from the previous screen.'
+            : 'There are no titles in this collection right now.'}
+        </AppText>
+      )}
+    </View>
+  );
+
   return (
     <ScreenSafeArea className="h-full w-full bg-m3-background p-4">
-      <View className="w-full px-4 font-semibold my-6 flex-row justify-between items-center">
-        <View style={{flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1}}>
-          <IconButton
-            icon="arrow-left"
-            label="Back"
-            onPress={() => navigation.goBack()}
-          />
+      <View
+        style={[
+          styles.header,
+          {
+            borderColor: colors.outlineVariant,
+            backgroundColor: colors.surfaceContainerHigh,
+          },
+        ]}>
+        <CinemaGlass dark={!isLightHex(colors.background)} />
+        <IconButton
+          icon="arrow-left"
+          label="Back"
+          onPress={() => navigation.goBack()}
+        />
+        <View style={styles.headerTitle}>
           <AppText
-            role="headlineLargeEmphasized"
-            numberOfLines={1}
-            className="flex-1 text-m3-on-background">
+            role="labelSmallEmphasized"
+            style={{color: colors.onSurfaceVariant, letterSpacing: 2}}>
+            {isSearch ? 'SEARCH RESULTS' : 'COLLECTION'}
+          </AppText>
+          <AppText
+            accessibilityRole="header"
+            role="titleLargeEmphasized"
+            numberOfLines={2}
+            style={{color: colors.onSurface}}>
             {route.params.title}
           </AppText>
         </View>
@@ -375,24 +468,33 @@ const ScrollList = ({ route }: Props): React.ReactElement => {
           }}
         />
       </View>
-      <View className="flex-1 w-full">
+      <View
+        className="flex-1 w-full"
+        onLayout={event =>
+          setCatalogWidth(Math.floor(event.nativeEvent.layout.width))
+        }>
         <FlashList
+          ListEmptyComponent={
+            !isLoading ? renderCatalogNotice(loadError) : null
+          }
           ListFooterComponent={
             <View className={posts.length > 0 && isLoading ? 'mb-16' : ''}>
               {posts.length > 0 && isLoading
                 ? renderLoadingMoreSkeletons()
-                : null}
+                : posts.length > 0 && loadError
+                  ? renderCatalogNotice(true)
+                  : null}
               <View className="h-32" />
             </View>
           }
           data={listData}
           numColumns={numColumns}
           key={`view-type-${viewType}-${numColumns}-${Math.round(dominantRatio * 100)}`}
-          contentContainerStyle={{ paddingBottom: 80 + floatingTabBarInset }}
+          contentContainerStyle={{paddingBottom: 80 + floatingTabBarInset}}
           keyExtractor={(item, i) =>
             'isSkeleton' in item ? item.id : `${item.title}-${i}`
           }
-          renderItem={({ item, index }) => {
+          renderItem={({item, index}) => {
             if ('isSkeleton' in item) {
               return renderSkeletonItem();
             }
@@ -404,7 +506,9 @@ const ScrollList = ({ route }: Props): React.ReactElement => {
                 gridPosterWidth={gridPosterWidth}
                 dominantRatio={dominantRatio}
                 hasTVPreferredFocus={isTV && index === 0 && !initialCardFocused}
-                onTVFocus={initialCardFocused ? undefined : markInitialCardFocused}
+                onTVFocus={
+                  initialCardFocused ? undefined : markInitialCardFocused
+                }
                 onPress={() =>
                   navigation.navigate('Info', {
                     link: item.link,
@@ -418,18 +522,39 @@ const ScrollList = ({ route }: Props): React.ReactElement => {
           onEndReached={onEndReached}
           onEndReachedThreshold={0.5}
         />
-        {!isLoading && posts.length === 0 ? (
-          <View className="w-full h-full flex items-center justify-center">
-            <AppText
-              role="titleLargeEmphasized"
-              className="text-center text-m3-on-surface-variant">
-              No Content Found
-            </AppText>
-          </View>
-        ) : null}
       </View>
     </ScreenSafeArea>
   );
 };
+
+const styles = StyleSheet.create({
+  header: {
+    alignItems: 'center',
+    borderRadius: 22,
+    borderWidth: StyleSheet.hairlineWidth,
+    flexDirection: 'row',
+    gap: 7,
+    marginBottom: 13,
+    overflow: 'hidden',
+    padding: 7,
+  },
+  headerTitle: {flex: 1, minWidth: 0, gap: 2},
+  notice: {
+    alignItems: 'center',
+    borderRadius: 22,
+    borderWidth: StyleSheet.hairlineWidth,
+    gap: 10,
+    margin: 6,
+    padding: 24,
+  },
+  posterFallback: {alignItems: 'center', flex: 1, justifyContent: 'center'},
+  retry: {
+    alignItems: 'center',
+    borderRadius: 22,
+    justifyContent: 'center',
+    minHeight: 44,
+    paddingHorizontal: 18,
+  },
+});
 
 export default ScrollList;
