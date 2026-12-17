@@ -97,7 +97,7 @@ export const SectionHeading = ({
         marginBottom: 18,
       }}>
       <AppIcon name={icon} size={26} color={colors.primary} />
-      <AppText role="titleLargeEmphasized" style={{ color: colors.onBackground }}>
+      <AppText accessibilityRole="header" role="titleLargeEmphasized" style={{ color: colors.onBackground }}>
         {title}
       </AppText>
     </View>

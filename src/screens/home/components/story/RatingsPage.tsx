@@ -45,7 +45,7 @@ export const RatingsPage: React.FC<RatingsPageProps> = ({
               gap: 12,
               marginBottom: 16,
             }}>
-            <AppIcon name="star" size={38} color="#f5c518" />
+            <AppIcon name="star" size={38} color={colors.primary} />
             <View>
               <View
                 style={{ alignItems: 'baseline', flexDirection: 'row', gap: 4 }}>
@@ -155,7 +155,7 @@ export const RatingsPage: React.FC<RatingsPageProps> = ({
                 flexDirection: 'row',
                 gap: 4,
               }}>
-              <AppIcon name="star" size={16} color="#f5c518" />
+              <AppIcon name="star" size={16} color={colors.primary} />
               <AppText
                 role="labelLargeEmphasized"
                 style={{ color: colors.onSurface }}>

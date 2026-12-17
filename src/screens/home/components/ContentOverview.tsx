@@ -374,7 +374,7 @@ const ContentOverview = ({
               style={{
                 width: artworkSize.width,
                 height: artworkSize.height,
-                borderRadius: 16,
+                borderRadius: 12,
                 borderColor: 'rgba(255,255,255,0.20)',
                 borderWidth: StyleSheet.hairlineWidth,
                 elevation: 10,
@@ -471,7 +471,7 @@ const ContentOverview = ({
                 <AppIcon
                   name="star"
                   size={14}
-                  color={isDark ? '#FFD47A' : '#845400'}
+                  color={colors.primary}
                 />
                 <AppText
                   role="labelLargeEmphasized"
@@ -596,7 +596,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 4,
   },
-  tagRow: {flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginTop: 12},
+  tagRow: {flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10},
   tag: {
     borderWidth: StyleSheet.hairlineWidth,
     borderRadius: 12,
@@ -632,7 +632,7 @@ const styles = StyleSheet.create({
   actionLabel: {marginTop: 5, textAlign: 'center'},
   synopsis: {
     borderTopWidth: StyleSheet.hairlineWidth,
-    marginTop: 22,
+    marginTop: 18,
     paddingTop: 14,
     paddingBottom: 2,
   },
@@ -655,7 +655,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   providerLabel: {flexShrink: 1},
-  synopsisSkeleton: {gap: 7, marginTop: 12},
+  synopsisSkeleton: {gap: 6, marginTop: 10},
 });
 
 export default ContentOverview;

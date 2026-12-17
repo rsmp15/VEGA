@@ -75,8 +75,8 @@ const Webview = ({route, navigation}: Props) => {
 
   return (
     <ScreenSafeArea className="h-full w-full bg-m3-background">
-      <View className="mt-6 h-16 w-full flex-row items-center justify-between bg-m3-surface-container px-4">
-        <AppText role="titleLargeEmphasized" className="text-m3-on-surface">
+      <View className="mx-3 my-2 min-h-16 flex-row items-center justify-between rounded-2xl bg-m3-surface-container px-3">
+        <AppText accessibilityRole="header" numberOfLines={1} role="titleMediumEmphasized" className="flex-1 text-m3-on-surface">
           Web
         </AppText>
         <TVFocusGuide trapFocusUp={isTV} trapFocusRight={isTV} style={{flexDirection: 'row', alignItems: 'center', gap: 8}}>
@@ -183,8 +183,11 @@ const Webview = ({route, navigation}: Props) => {
         </WebViewCursorOverlay>
       ) : (
         <View className="flex-1 items-center justify-center">
-          <AppText role="bodyLarge" className="text-m3-on-surface-variant">
+          <AppText accessibilityRole="header" role="titleLargeEmphasized" className="text-m3-on-surface">
             Unsupported link
+          </AppText>
+          <AppText className="mt-2 px-6 text-center text-m3-on-surface-variant">
+            Close this view to return to Vega.
           </AppText>
         </View>
       )}

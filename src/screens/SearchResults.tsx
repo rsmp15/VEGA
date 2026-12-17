@@ -266,11 +266,11 @@ const SearchResults = ({route, navigation}: Props): React.ReactElement => {
           )}
           <View style={styles.queryTitle}>
             {!isTV && (
-              <AppText role="labelSmallEmphasized" style={{color: colors.onSurfaceVariant, letterSpacing: 2}}>
+              <AppText role="labelSmallEmphasized" style={{color: colors.onSurfaceVariant, letterSpacing: 1.1}}>
                 SEARCH RESULTS
               </AppText>
             )}
-            <AppText accessibilityRole="header" role="headlineMediumEmphasized" numberOfLines={2} style={{color: colors.onSurface}}>
+            <AppText accessibilityRole="header" role={isTV ? "headlineMediumEmphasized" : "titleLargeEmphasized"} numberOfLines={2} style={{color: colors.onSurface}}>
               {route?.params?.filter}
             </AppText>
           </View>
@@ -377,14 +377,14 @@ export default SearchResults;
 const styles = StyleSheet.create({
   header: {
     alignItems: 'center',
-    borderRadius: 22,
+    borderRadius: 16,
     borderWidth: isTV ? 0 : StyleSheet.hairlineWidth,
     flexDirection: 'row',
     gap: 8,
     marginHorizontal: 16,
     marginTop: 16,
     overflow: 'hidden',
-    padding: 7,
+    padding: 5,
   },
   queryTitle: {flex: 1, minWidth: 0, gap: 2},
   mobileEditRow: {

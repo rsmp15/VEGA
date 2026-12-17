@@ -272,7 +272,7 @@ const Slider = ({
   return (
     <TVFocusGuide
       autoFocus={false}
-      style={{gap: 8, marginTop: 26, overflow: 'visible'}}>
+      style={{gap: isTV ? 8 : 4, marginTop: isTV ? 26 : 14, overflow: 'visible'}}>
       <View
         style={{
           alignItems: 'center',
@@ -286,6 +286,7 @@ const Slider = ({
           role="titleLargeEmphasized"
           style={{
             color: colors.onBackground,
+            ...(!isTV && {fontSize: 19, lineHeight: 25}),
             flex: 1,
             minWidth: 0,
           }}
@@ -319,7 +320,7 @@ const Slider = ({
                 alignItems: 'center',
                 flexDirection: 'row',
                 flexWrap: 'nowrap',
-                height: 24,
+                minHeight: 24,
                 justifyContent: 'center',
               }}>
               <AppText
@@ -340,7 +341,7 @@ const Slider = ({
       {deferPosts ? (
         // One static placeholder instead of mounting animated skeletons and
         // native text/image cells for every incoming row in the same commit.
-        <View accessibilityLabel={title + ' loading'} style={{height: 243, marginHorizontal: 20, borderRadius: 18, backgroundColor: colors.surfaceContainerHigh}} />
+        <View accessibilityLabel={title + ' loading'} style={{height: 243, marginHorizontal: CINEMA_GUTTER, borderRadius: CINEMA_POSTER_RADIUS, backgroundColor: colors.surfaceContainerHigh}} />
       ) : isLoading ? (
         <View className="flex flex-row gap-2 overflow-hidden">
           {Array.from({length: skeletonCount}).map((_, index) => (
@@ -393,7 +394,7 @@ const Slider = ({
           removeClippedSubviews={false}
           ListFooterComponent={
             !isLoading && error ? (
-              <View className="flex flex-row w-96 justify-center h-10 items-center">
+              <View className="flex flex-row w-full justify-center min-h-12 items-center">
                 <AppText
                   role="bodyMedium"
                   className="text-center text-m3-error">
@@ -401,7 +402,7 @@ const Slider = ({
                 </AppText>
               </View>
             ) : !isLoading && posts.length === 0 ? (
-              <View className="flex flex-row w-96 justify-center h-10 items-center">
+              <View className="flex flex-row w-full justify-center min-h-12 items-center">
                 <AppText
                   role="bodyMedium"
                   className="text-center text-m3-on-surface-variant">

@@ -88,7 +88,7 @@ export const RelatedPage: React.FC<RelatedPageProps> = ({
                     <AppIcon
                       name="star"
                       size={14}
-                      color="#f5c518"
+                      color={colors.primary}
                     />
                     <AppText
                       role="labelMediumEmphasized"

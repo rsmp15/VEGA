@@ -1,5 +1,5 @@
 import {useAppReducedMotion} from '../lib/hooks/useAppReducedMotion';
-import {View, FlatList, Keyboard, StyleSheet} from 'react-native';
+import {Image, View, FlatList, Keyboard, StyleSheet} from 'react-native';
 import React, {useState, useEffect, useCallback, memo, useRef} from 'react';
 import {useNavigation} from '@react-navigation/native';
 import type {BottomTabNavigationProp} from '@react-navigation/bottom-tabs';
@@ -33,6 +33,8 @@ const MAX_HISTORY_ITEMS = 30; // Maximum number of history items to store
 const SearchResultItem = memo(
   ({item, onPress}: {item: OMDBResult; onPress: (title: string) => void}) => {
     const colors = useM3Colors();
+    const [failedPoster, setFailedPoster] = useState<string>();
+    const showPoster = !isTV && item.Poster?.startsWith('https://') && item.Poster !== failedPoster;
     const handlePress = useCallback(() => {
       onPress(item.Title);
     }, [item.Title, onPress]);
@@ -52,7 +54,7 @@ const SearchResultItem = memo(
           style={{
             backgroundColor: colors.surfaceContainerLow,
             borderRadius: 20,
-            padding: 14,
+            padding: isTV ? 14 : 9,
           }}>
           <View style={{alignItems: 'center', flexDirection: 'row'}}>
             <View
@@ -60,16 +62,23 @@ const SearchResultItem = memo(
                 alignItems: 'center',
                 backgroundColor: colors.secondaryContainer,
                 borderRadius: 16,
-                height: 44,
+                height: showPoster ? 64 : 44,
                 justifyContent: 'center',
                 marginRight: 14,
                 width: 44,
               }}>
-              <AppIcon
+              {showPoster ? (
+                <Image
+                  accessible={false}
+                  source={{uri: item.Poster}}
+                  style={{width: 44, height: 64, borderRadius: 8}}
+                  onError={() => setFailedPoster(item.Poster)}
+                />
+              ) : <AppIcon
                 name={item.Type === 'series' ? 'television' : 'movie-open'}
                 size={22}
                 color={colors.onSecondaryContainer}
-              />
+              />}
             </View>
             <View style={{flex: 1}}>
               <AppText
@@ -80,7 +89,7 @@ const SearchResultItem = memo(
               <AppText
                 role="bodySmall"
                 style={{color: colors.onSurfaceVariant, marginTop: 2}}>
-                {item.Type === 'series' ? 'TV Show' : 'Movie'} • {item.Year}
+                {item.Type === 'series' ? 'TV Show' : item.Type === 'episode' ? 'Episode' : 'Movie'} • {item.Year}
               </AppText>
             </View>
             <AppIcon
@@ -353,14 +362,8 @@ const Search = () => {
         ) : (
           <View style={[styles.searchIntro, {borderColor: colors.outlineVariant, backgroundColor: colors.surfaceContainerHigh}]}>
             <CinemaGlass dark={darkGlass} />
-            <AppText role="labelSmallEmphasized" style={[styles.kicker, {color: colors.onSurfaceVariant}]}>
-              VEGA DISCOVER
-            </AppText>
-            <AppText accessibilityRole="header" role="headlineLargeEmphasized" style={{color: colors.onSurface}}>
+            <AppText accessibilityRole="header" role="headlineSmallEmphasized" style={{color: colors.onSurface}}>
               Search
-            </AppText>
-            <AppText role="bodyMedium" style={{color: colors.onSurfaceVariant}}>
-              Find movies, series and anime across your installed providers.
             </AppText>
           </View>
         )}
@@ -448,12 +451,12 @@ const Search = () => {
               <AppText
                 role="bodyLarge"
                 className="text-center text-m3-on-surface">
-                Your next watch starts here
+                Search by title
               </AppText>
               <AppText
                 role="bodyMedium"
                 className="mt-1 text-center text-m3-on-surface-variant">
-                Search by title, then browse every provider in one place
+                Find movies, series and anime across your installed providers.
               </AppText>
             </AnimatedContainer>
           )}
@@ -465,15 +468,14 @@ const Search = () => {
 
 const styles = StyleSheet.create({
   searchIntro: {
-    borderRadius: 24,
+    borderRadius: 18,
     borderWidth: StyleSheet.hairlineWidth,
     gap: 6,
     marginBottom: 14,
     overflow: 'hidden',
     paddingHorizontal: 19,
-    paddingVertical: 16,
+    paddingVertical: 10,
   },
-  kicker: {letterSpacing: 2},
   emptyIcon: {
     alignItems: 'center',
     borderRadius: 26,

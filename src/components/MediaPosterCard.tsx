@@ -379,14 +379,14 @@ const MediaPosterCardBase = React.forwardRef<View, MediaPosterCardProps>(
                   ) : null}
                 </View>
                 <AppText
-                  role="labelMediumEmphasized"
+                  role={isTV ? "labelMediumEmphasized" : "labelMedium"}
                   ellipsizeMode="tail"
                   numberOfLines={1}
                   style={{
                     color: selected
                       ? colors.onPrimaryContainer
                       : colors.onSurface,
-                    marginTop: selected ? 4 : 7,
+                    marginTop: selected ? 4 : 6,
                     marginHorizontal: selected ? 4 : 0,
                   }}>
                   {title}

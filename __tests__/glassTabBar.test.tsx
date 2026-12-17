@@ -25,7 +25,7 @@ let mockInsets = {top: 24, right: 0, bottom: 16, left: 0};
 let latestPanBuilder: any;
 let latestTapBuilder: any;
 let latestAnimatedStyleFn: (() => any) | undefined;
-let mockItemOpacityStyleFns: Array<() => {opacity: number}> = [];
+let mockItemOpacityStyleFns: Array<() => {opacity: number; transform: [{scale: number}]}> = [];
 const mockRace = jest.fn((pan: unknown, tap: unknown) => ({
   type: 'race',
   pan,
@@ -78,8 +78,8 @@ jest.mock('react-native-reanimated', () => {
       } else if (
         evaluated &&
         typeof evaluated.opacity === 'number' &&
-        evaluated.opacity >= 0.56 &&
-        !('transform' in evaluated) &&
+        evaluated.opacity >= 0.74 &&
+        typeof evaluated.transform?.[0]?.scale === 'number' &&
         !('backgroundColor' in evaluated)
       ) {
         mockItemOpacityStyleFns.push(fn);
@@ -456,9 +456,13 @@ it('tracks finger movement 1:1 without recreating gesture or re-rendering on hov
   // Hover emphasis updates smoothly on UI thread with zero React re-renders and keeps gesture memoized
   expect(onRender).toHaveBeenCalledTimes(rendersAfterLayout);
   expect(detector.props.gesture).toBe(initialGesture);
-  expect(getItemOpacity(0)).toBeCloseTo(0.78, 5);
-  expect(getItemOpacity(1)).toBeCloseTo(0.78, 5);
-  expect(getItemOpacity(2)).toBeCloseTo(0.56, 5);
+  expect(getItemOpacity(0)).toBeCloseTo(0.87, 5);
+  expect(getItemOpacity(1)).toBeCloseTo(0.87, 5);
+  expect(getItemOpacity(2)).toBeCloseTo(0.74, 5);
+
+  const styles = mockItemOpacityStyleFns.slice(-FIVE_ITEMS.length);
+  expect(styles[0]().transform[0].scale).toBeCloseTo(0.98);
+  expect(styles[2]().transform[0].scale).toBeCloseTo(0.96);
 
   // Continue dragging to tab 2 (center x = 4 + 200 = 204)
   act(() => {
@@ -468,7 +472,7 @@ it('tracks finger movement 1:1 without recreating gesture or re-rendering on hov
   expect(mockHapticTrigger).toHaveBeenCalledTimes(2);
   expect(onRender).toHaveBeenCalledTimes(rendersAfterLayout);
   expect(getItemOpacity(2)).toBeCloseTo(1, 5);
-  expect(getItemOpacity(0)).toBeCloseTo(0.56, 5);
+  expect(getItemOpacity(0)).toBeCloseTo(0.74, 5);
 
   // Release on tab 2 => skips duplicate navigation haptic
   act(() => {

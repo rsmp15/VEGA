@@ -27,6 +27,7 @@ const InfoSkeleton = ({onBack}: {onBack: () => void}) => {
       onPress={onBack}
       style={{
         borderRadius: 24,
+        backgroundColor: colors.surfaceContainerHigh,
         alignItems: 'center',
         height: 48,
         justifyContent: 'center',
@@ -37,7 +38,7 @@ const InfoSkeleton = ({onBack}: {onBack: () => void}) => {
       }}>
       <AppIcon name="arrow-left" color={colors.onBackground} size={28} />
     </TVFocusable>
-    <View style={{gap: 14, paddingHorizontal: 20, paddingTop: 22}}>
+    <View style={{gap: 10, paddingHorizontal: 20, paddingTop: 22}}>
       <SkeletonLoader show height={38} width={190} marginVertical={0} />
       <View style={{flexDirection: 'row', gap: 8}}>
         <SkeletonLoader show height={28} width={62} marginVertical={0} />

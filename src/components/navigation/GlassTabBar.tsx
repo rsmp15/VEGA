@@ -323,6 +323,7 @@ export const GlassTabBar = React.memo(function GlassBar({
                 isFocused={index === selectedIndex}
                 showLabels={showLabels}
                 compactText={compactText}
+                reducedMotion={reducedMotion}
                 position={position}
                 onSelect={onSelect}
               />

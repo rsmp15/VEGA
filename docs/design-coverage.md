@@ -1,0 +1,36 @@
+# VEGA interface review
+
+The route registry is in `src/App.tsx`. Paths below are relative to `src/` and omit the .tsx suffix. Repeated destinations use a single implementation. Each entry describes source and automated checks, with native acceptance still open on every row. Visual fixtures use fictional media. They cannot verify touch targets, text layout, focus, playback or platform services.
+
+| Route or state | Source | Review and evidence |
+| --- | --- | --- |
+| TabStack, HomeStack, SearchStack, WatchListStack, DownloadsStack, SettingsStack | components/navigation/StreamingTabBar, GlassTabBarItem, AnimatedTabIcon | 07 · Compact dual-weight glyphs and tint on the existing pill. Motion follows the selection and honors Reduce Motion. animatedTabIcon, tvTabNavigation |
+| Home | screens/home/Home, components/Hero, Slider, MediaPosterCard | 07 · Lower feature height on tall phones, tighter shelves and caption spacing, adaptive ratios. cinemaHeroHeight, heroMetadataStaleTime |
+| Search | screens/Search, components/search/SearchHistory | 07 · Removable history chips on touch screens, TV row graph retained. Poster, failure fallback and type labels. searchHistoryChips, tvSearchFieldFocus |
+| SearchResults | screens/SearchResults, components/Slider | 07 · Smaller query header and shelves. searchResultsProviders covers retries and empty providers |
+| ScrollList in Home and Search | screens/ScrollList | 07 · Grid/list header, retry target, empty and error panels. cinemaCatalogGrid verifies sizing only |
+| Info from all five stacks | screens/home/Info, home/components/ContentOverview, InfoSkeleton, story, components/EpisodeRowContent | 07 · Rating contrast, story headings, overview spacing, back target on skeleton and episode hierarchy. contentOverviewActions, episodeRowContent, synopsisExpansion |
+| Webview from Home and Search | screens/WebView | 07 · Bounded toolbar, readable fallback, external content untouched. Source review only for UI |
+| WatchList, history, collections | screens/Library, components/library | Pending |
+| LocalContent and import | screens/LocalContent, components/local-content | Pending |
+| Downloads from tabs and Settings | screens/downloads/Downloads | Pending |
+| DownloadedDetails | screens/downloads/DownloadedDetails, downloads/components | Pending |
+| Settings | screens/settings/Settings and Settings.ios | Pending |
+| Appearance | screens/settings/Appearance | Pending |
+| Preferences | screens/settings/Preference | Pending |
+| PlayerSettings | screens/settings/PlayerSettings | Pending |
+| PlayerControlSettings | screens/settings/PlayerControlSettings | Pending |
+| SubTitlesPreferences | screens/settings/SubtitleSettings | Pending |
+| DataManagement | screens/settings/DataManagement | Pending |
+| Extensions and provider management | screens/settings/Extensions | Pending |
+| FollowedShows | screens/settings/FollowedShows | Pending |
+| About | screens/settings/About | Pending |
+| Startup, provider setup, recovery and dialogs | App, components/Touturial, GlobalErrorBoundary, ErrorBoundary, AppDialog | Pending |
+| Player, controls, overlays, remote playback | screens/home/Player, components/media-console, player, remote-player | Pending |
+
+## Native acceptance still required
+
+- Check dark, light, ambient and custom seeds, increased type, narrow screens, landscape, and complex scripts. Inspect contrast over bright and dark art.
+- On Android TV and tvOS where supported, test remote navigation, Back, restoring focus after removal or modal dismissal, and long lists. On phones, test VoiceOver, TalkBack and system Reduce Motion.
+- Exercise fresh launch, permissions, missing providers, offline/error states, local and downloaded media, queue handover, casts and recovery on real devices. Rebuild for fonts and expo-network.
+- iOS resolves native .ios files where present. Downloads can enter through Settings depending on the tab preference. DisableProviders is commented out in the registry. There is no dedicated channel directory or profile destination.

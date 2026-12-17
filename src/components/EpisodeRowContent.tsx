@@ -275,7 +275,7 @@ const EpisodeRowContent = ({
       )}
       <View className="min-w-0 flex-1">
         <Text
-          role="titleMedium"
+          role="titleMediumEmphasized"
           numberOfLines={descriptionText ? 1 : 2}
           style={{color: textColor}}>
           {title}

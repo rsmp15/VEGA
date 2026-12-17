@@ -447,7 +447,7 @@ const ScrollList = ({route}: Props): React.ReactElement => {
         <View style={styles.headerTitle}>
           <AppText
             role="labelSmallEmphasized"
-            style={{color: colors.onSurfaceVariant, letterSpacing: 2}}>
+            style={{color: colors.onSurfaceVariant, letterSpacing: 1.1}}>
             {isSearch ? 'SEARCH RESULTS' : 'COLLECTION'}
           </AppText>
           <AppText
@@ -530,18 +530,18 @@ const ScrollList = ({route}: Props): React.ReactElement => {
 const styles = StyleSheet.create({
   header: {
     alignItems: 'center',
-    borderRadius: 22,
+    borderRadius: 16,
     borderWidth: StyleSheet.hairlineWidth,
     flexDirection: 'row',
     gap: 7,
-    marginBottom: 13,
+    marginBottom: 9,
     overflow: 'hidden',
-    padding: 7,
+    padding: 5,
   },
   headerTitle: {flex: 1, minWidth: 0, gap: 2},
   notice: {
     alignItems: 'center',
-    borderRadius: 22,
+    borderRadius: 16,
     borderWidth: StyleSheet.hairlineWidth,
     gap: 10,
     margin: 6,
@@ -550,9 +550,9 @@ const styles = StyleSheet.create({
   posterFallback: {alignItems: 'center', flex: 1, justifyContent: 'center'},
   retry: {
     alignItems: 'center',
-    borderRadius: 22,
+    borderRadius: 16,
     justifyContent: 'center',
-    minHeight: 44,
+    minHeight: 48,
     paddingHorizontal: 18,
   },
 });

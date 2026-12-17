@@ -971,8 +971,8 @@ const Hero = memo(
 const styles = StyleSheet.create({
   artFrame: {overflow: 'hidden', position: 'absolute'},
   featureTag: {alignItems: 'center', flexDirection: 'row', gap: 6, marginBottom: 5},
-  featureDot: {width: 6, height: 6, borderRadius: 3, backgroundColor: '#E9AA64'},
-  eyebrow: {color: '#F0D1AF', letterSpacing: 2.6},
+  featureDot: {width: 6, height: 6, borderRadius: 3, backgroundColor: '#A9D3FF'},
+  eyebrow: {color: '#D2E5FF', letterSpacing: 1.8},
   saveButton: {
     alignItems: 'center',
     borderRadius: 11,

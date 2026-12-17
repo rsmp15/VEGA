@@ -1,7 +1,7 @@
 /** One vertical threshold for the hero and its scroll-visibility check. */
 export const TV_HERO_HEIGHT = 410;
 export const CINEMA_GUTTER = 20;
-export const CINEMA_POSTER_RADIUS = 12;
+export const CINEMA_POSTER_RADIUS = 10;
 
 /** Keep a shelf peeking below the feature on phones instead of filling the viewport. */
 export function getCinemaHeroHeight(
@@ -14,6 +14,6 @@ export function getCinemaHeroHeight(
   const landscape = viewportHeight < 480;
   return landscape
     ? Math.max(300, Math.round(viewportHeight * 0.92)) + expandedType
-    : Math.max(410, Math.min(550, Math.round(viewportHeight * 0.64))) +
+    : Math.max(410, Math.min(502, Math.round(viewportHeight * 0.56))) +
         expandedType;
 }

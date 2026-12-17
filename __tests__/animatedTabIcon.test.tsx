@@ -16,12 +16,12 @@ it.each(['home', 'search', 'watchlist', 'download', 'settings'] as const)(
     const getIcon = () => tree.root.findByType(AppIcon);
     expect(getIcon().props.name).toBe(name);
     expect(getIcon().props.accessible).toBe(false);
-    expect(getIcon().props.strokeWidth).toBe(2);
+    expect(getIcon().props.strokeWidth).toBe(2.45);
     expect(hugeIconRegistry[name].length).toBeGreaterThan(0);
     act(() => {
       tree.update(<AnimatedTabIcon name={name} active={false} color="#fff" />);
     });
-    expect(getIcon().props.strokeWidth).toBe(1.65);
+    expect(getIcon().props.strokeWidth).toBe(1.9);
     act(() => tree.unmount());
   },
 );

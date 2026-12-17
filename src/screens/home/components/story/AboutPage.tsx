@@ -88,17 +88,17 @@ export const AboutPage: React.FC<AboutPageProps> = ({
           <View
             style={{
               alignItems: 'center',
-              backgroundColor: '#f5c518',
+              backgroundColor: colors.primaryContainer,
               borderRadius: 12,
               flexDirection: 'row',
               gap: 4,
               paddingHorizontal: 10,
               paddingVertical: 5,
             }}>
-            <AppIcon name="star" size={16} color="#000000" />
+            <AppIcon name="star" size={16} color={colors.onPrimaryContainer} />
             <AppText
               role="labelLargeEmphasized"
-              style={{ color: '#000000', fontWeight: 'bold' }}>
+              style={{ color: colors.onPrimaryContainer, fontWeight: 'bold' }}>
               {formatRating(data.rating)}
               {data.voteCount ? ` (${formatCount(data.voteCount)})` : ''}
             </AppText>
