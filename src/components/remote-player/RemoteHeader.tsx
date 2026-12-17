@@ -82,7 +82,7 @@ export const RemoteHeader: React.FC<RemoteHeaderProps> = ({
           borderRadius: 20,
           flexDirection: 'row',
           gap: 8,
-          height: 40,
+          minHeight: 44,
           maxWidth: '70%',
           overflow: 'hidden',
           paddingLeft: 12,
@@ -100,7 +100,7 @@ export const RemoteHeader: React.FC<RemoteHeaderProps> = ({
           color={colors.primary}
         />
         <AppText
-          role="labelLarge"
+          role="labelLargeEmphasized"
           numberOfLines={1}
           style={{color: colors.onSurface, flexShrink: 1}}>
           {connectedDevice?.name || 'Choose a device'}
@@ -201,7 +201,7 @@ const MenuRow: React.FC<{
       }}>
       <AppIcon name={icon} size={24} color={colors.onSurfaceVariant} />
       <View style={{flex: 1}}>
-        <AppText role="bodyLarge" style={{color: colors.onSurface}}>
+        <AppText role="titleMedium" style={{color: colors.onSurface}}>
           {title}
         </AppText>
         {detail ? (

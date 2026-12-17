@@ -3883,7 +3883,8 @@ const Player = ({route}: Props): React.JSX.Element => {
     return wrapPlayerTheme(
       <SafeAreaView className="bg-black flex-1 justify-center items-center">
         <SystemBars hidden={{statusBar: statusBarHidden, navigationBar: !isRemoteActive}} />
-        <Text className="text-red-500 text-lg text-center mb-4">
+        <AppIcon name="error-outline" color="#FDA9AC" size={40} />
+        <Text accessibilityRole="alert" className="text-white text-lg font-bold text-center my-4 px-4">
           Failed to load stream. Please try again.
         </Text>
         <TVFocusable
@@ -3892,7 +3893,7 @@ const Player = ({route}: Props): React.JSX.Element => {
           focusScale={1.08}
           borderRadius={12}
           style={{
-            backgroundColor: '#DC2626',
+            backgroundColor: '#285481',
             paddingHorizontal: 24,
             paddingVertical: 12,
             borderRadius: 12,
@@ -4100,7 +4101,7 @@ const Player = ({route}: Props): React.JSX.Element => {
                 size={24}
                 color="white"
               />
-              <Text className="text-white text-sm capitalize opacity-80">
+              <Text className="text-white text-sm font-medium opacity-95">
                 {selectedStream?.server || 'Change server'}
               </Text>
             </TVFocusPressable>
@@ -4116,7 +4117,7 @@ const Player = ({route}: Props): React.JSX.Element => {
                 size={24}
                 color="white"
               />
-              <Text className="text-white text-sm capitalize opacity-80">
+              <Text className="text-white text-sm font-medium opacity-95">
                 {selectedStream?.server || 'Change server'}
               </Text>
             </TouchableOpacity>
@@ -4526,7 +4527,7 @@ const Player = ({route}: Props): React.JSX.Element => {
                 {/* Audio Tab */}
                 {activeTab === 'audio' && (
                   <ScrollView style={{flex: 1, width: '100%'}} className="p-1 px-3">
-                    <Text className="mb-2 text-xs font-bold uppercase tracking-wider text-center text-white/70">
+                    <Text accessibilityRole="header" className="mb-2 text-sm font-bold text-center text-white/90">
                       Audio
                     </Text>
                     {supportsPlaybackDelays && <PlayerDelayControl
@@ -4541,7 +4542,7 @@ const Player = ({route}: Props): React.JSX.Element => {
                     />}
                     {audioTracks.length === 0 && (
                       <View className="flex justify-center items-center py-4">
-                        <Text className="text-white/70 text-xs">
+                        <Text className="text-white/85 text-sm">
                           Loading audio tracks...
                         </Text>
                       </View>
@@ -4593,7 +4594,7 @@ const Player = ({route}: Props): React.JSX.Element => {
                     data={textTracks}
                     ListHeaderComponent={
                       <View>
-                        <Text className="mb-2 text-xs font-bold uppercase tracking-wider text-center text-white/70">
+                        <Text accessibilityRole="header" className="mb-2 text-sm font-bold text-center text-white/90">
                           Subtitles
                         </Text>
                         {subtitleKey ? (

@@ -24,6 +24,8 @@ export const RemoteMediaCard: React.FC<RemoteMediaCardProps> = ({
   const audioTracks = useRemoteStore(state => state.audioTracks);
   const activeAudioTrackId = useRemoteStore(state => state.activeAudioTrackId);
   const [artworkSize, setArtworkSize] = useState<{uri: string; ratio: number} | null>(null);
+  const [failedPoster, setFailedPoster] = useState<string>();
+  const hasPoster = !!poster && poster !== failedPoster;
   const [availableSize, setAvailableSize] = useState({width: 0, height: 0});
 
   useEffect(() => {
@@ -61,7 +63,7 @@ export const RemoteMediaCard: React.FC<RemoteMediaCardProps> = ({
             alignItems: 'center',
             aspectRatio,
             backgroundColor: colors.surfaceContainerHigh,
-            borderRadius: 28,
+            borderRadius: 16,
             height: artworkHeight,
             justifyContent: 'center',
             maxHeight: 420,
@@ -70,18 +72,19 @@ export const RemoteMediaCard: React.FC<RemoteMediaCardProps> = ({
           {/* resizeMethod="resize" decodes at the size measured on load. The
               card starts at height 0, so the poster was decoded tiny and shown
               blurry. Use "scale" and mount only after layout. */}
-          {poster && artworkHeight > 0 ? (
+          {hasPoster && artworkHeight > 0 ? (
             <Image
               source={{uri: poster}}
               resizeMode="contain"
               resizeMethod="scale"
+              onError={() => setFailedPoster(poster)}
               onLoad={event => {
                 const {width, height} = event.nativeEvent.source;
                 if (width > 0 && height > 0) setArtworkSize({uri: poster, ratio: width / height});
               }}
               style={{height: '100%', width: '100%'}}
             />
-          ) : poster ? null : (
+          ) : hasPoster ? null : (
             <AppIcon
               name="movie-open-outline"
               size={56}
@@ -92,7 +95,8 @@ export const RemoteMediaCard: React.FC<RemoteMediaCardProps> = ({
       </View>
 
       <AppText
-        role="titleLarge"
+        accessibilityRole="header"
+        role="titleLargeEmphasized"
         numberOfLines={1}
         style={{color: colors.onSurface, textAlign: 'center'}}>
         {title || 'Untitled'}
@@ -101,7 +105,7 @@ export const RemoteMediaCard: React.FC<RemoteMediaCardProps> = ({
         <AppText
           role="bodyMedium"
           numberOfLines={1}
-          style={{color: colors.onSurfaceVariant, marginTop: 2, textAlign: 'center'}}>
+          style={{color: colors.onSurfaceVariant, marginTop: 5, textAlign: 'center'}}>
           {details}
         </AppText>
       )}

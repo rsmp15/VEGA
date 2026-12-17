@@ -325,7 +325,7 @@ const SearchSubtitles = ({
               keyboardDismissMode="on-drag"
               contentContainerStyle={{flexGrow: 1, paddingBottom: 24}}>
             <View
-              className="rounded-3xl p-3"
+              className="rounded-2xl p-3"
               style={{
                 backgroundColor: colors.surfaceContainerLow,
                 borderColor: colors.outlineVariant,
@@ -476,7 +476,7 @@ const SearchSubtitles = ({
                     </View>
                     <View className="min-w-0 flex-1">
                       <AppText
-                        className="text-base font-semibold"
+                        role="titleMediumEmphasized"
                         style={{color: colors.onSurface}}
                         numberOfLines={1}>
                         {result?.MovieName?.trim() || 'Untitled subtitle'}
@@ -527,7 +527,7 @@ const SearchSubtitles = ({
                     color={error ? colors.error : colors.onSurfaceVariant}
                   />
                   <AppText
-                    className="mt-3 text-base font-semibold"
+                    accessibilityRole="header" role="titleMediumEmphasized" className="mt-3"
                     style={{
                       color: error ? colors.error : colors.onSurfaceVariant,
                     }}>

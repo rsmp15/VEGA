@@ -276,7 +276,7 @@ const ControlOverlay = React.memo(
           Math.max(0, Math.min(1, value / maximum)) * 100,
         )}%` as `${number}%`,
         borderRadius: 3,
-        backgroundColor: isVolume && value > 1 ? '#FFB74D' : 'white',
+        backgroundColor: isVolume && value > 1 ? '#FDA9AC' : 'white',
       }),
       [value, maximum, isVolume],
     );

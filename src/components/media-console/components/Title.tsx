@@ -1,5 +1,6 @@
 import React from 'react';
-import {StyleSheet, Text, View} from 'react-native';
+import {StyleSheet, View} from 'react-native';
+import Text from '../../ui/Text';
 import {controlForegroundColor} from '../../../lib/player/controlStyle';
 import {styles} from './styles';
 
@@ -26,15 +27,17 @@ export const Title = (title: TitleProps) => {
           },
         ]}>
         <Text
+          accessibilityRole="header"
+          role="titleLargeEmphasized"
           style={[
             styles.text,
             _styles.titleText,
             {
               color: controlForegroundColor(opacity),
-              fontSize: 17 * scale,
+              fontSize: 18 * scale,
               lineHeight: 22 * scale,
               fontWeight: '700',
-              letterSpacing: -0.2,
+              letterSpacing: -0.25,
               includeFontPadding: false,
             },
           ]}
@@ -47,7 +50,7 @@ export const Title = (title: TitleProps) => {
               _styles.secondaryText,
               {
                 color: controlForegroundColor(opacity, 0.78),
-                fontSize: 12.5 * scale,
+                fontSize: 13 * scale,
                 lineHeight: 16 * scale,
                 fontWeight: '500',
                 includeFontPadding: false,
@@ -63,7 +66,9 @@ export const Title = (title: TitleProps) => {
               _styles.statusText,
               {
                 color: controlForegroundColor(opacity, 0.78),
-                fontSize: 10.5 * scale,
+                fontSize: 11 * scale,
+                lineHeight: 14 * scale,
+                fontVariant: ['tabular-nums'],
                 fontWeight: '600',
                 includeFontPadding: false,
               },

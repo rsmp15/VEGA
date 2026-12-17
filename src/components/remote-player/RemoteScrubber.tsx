@@ -127,7 +127,7 @@ export const RemoteScrubber: React.FC = () => {
               return next;
             });
           }}>
-          <AppText role="labelMedium" style={{color: colors.onSurfaceVariant}}>
+          <AppText role="labelMedium" style={{color: colors.onSurfaceVariant, fontVariant: ['tabular-nums']}}>
             {formatTime(displayedTime)}
           </AppText>
         </Pressable>
@@ -144,7 +144,7 @@ export const RemoteScrubber: React.FC = () => {
               return next;
             });
           }}>
-          <AppText role="labelMedium" style={{color: colors.onSurfaceVariant}}>
+          <AppText role="labelMedium" style={{color: colors.onSurfaceVariant, fontVariant: ['tabular-nums']}}>
             {showTimeRemaining && duration > 0
               ? `-${formatTime(Math.max(0, duration - displayedTime))}`
               : formatTime(duration)}

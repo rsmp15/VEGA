@@ -33,9 +33,9 @@ const Action = ({
       style={{alignItems: 'center', flex: 1, gap: 4, paddingVertical: 8}}>
       <AppIcon name={icon} size={24} color={colors.onSurfaceVariant} />
       <AppText
-        role="labelMedium"
-        numberOfLines={1}
-        style={{color: colors.onSurfaceVariant}}>
+        role="labelMediumEmphasized"
+        numberOfLines={2}
+        style={{color: colors.onSurfaceVariant, textAlign: 'center'}}>
         {label}
       </AppText>
     </Pressable>

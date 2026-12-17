@@ -6,10 +6,10 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   useWindowDimensions,
   View,
 } from 'react-native';
+import Text from '../ui/Text';
 import type {
   PlaybackDetailItem,
   PlaybackDetailsData,
@@ -397,7 +397,7 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 420,
     maxHeight: '84%',
-    backgroundColor: 'rgba(18, 18, 22, 0.97)',
+    backgroundColor: 'rgba(14, 21, 31, 0.98)',
     borderRadius: 24,
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.12)',
@@ -422,7 +422,7 @@ const styles = StyleSheet.create({
   },
   title: {
     color: '#FFFFFF',
-    fontSize: 17,
+    fontSize: 18,
     fontWeight: '700',
     letterSpacing: -0.2,
   },
@@ -452,13 +452,13 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.08)',
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.12)',
-    borderRadius: 999,
+    borderRadius: 10,
     paddingHorizontal: 10,
     paddingVertical: 4,
   },
   badgeText: {
     color: 'rgba(255, 255, 255, 0.92)',
-    fontSize: 11.5,
+    fontSize: 12,
     fontWeight: '600',
   },
   scroll: {

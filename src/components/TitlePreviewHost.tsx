@@ -98,7 +98,7 @@ function TitlePreviewOverlay({
         style={{
           width: '100%',
           maxWidth: 420,
-          borderRadius: 24,
+          borderRadius: 16,
           overflow: 'hidden',
           backgroundColor: '#000000',
           elevation: 16,
@@ -196,14 +196,14 @@ function TitlePreviewOverlay({
               accessibilityRole="button"
               accessibilityLabel={muted ? 'Unmute preview' : 'Mute preview'}
               onPress={() => setMuted(value => !value)}
-              borderRadius={20}
+              borderRadius={22}
               style={{
                 position: 'absolute',
                 top: 10,
                 right: 10,
-                width: 38,
-                height: 38,
-                borderRadius: 19,
+                width: 44,
+                height: 44,
+                borderRadius: 22,
                 backgroundColor: 'rgba(0, 0, 0, 0.65)',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -235,9 +235,9 @@ function TitlePreviewOverlay({
                 seek(timeAt(nativeEvent.locationX));
               }}
               onResponderTerminate={() => {isScrubbing.current = false;}}
-              style={{position: 'absolute', left: 14, right: 14, bottom: 0, height: 36, justifyContent: 'center'}}>
-              <View pointerEvents="none" style={{height: 3, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.45)'}}>
-                <View style={{width: `${Math.min(100, position / duration * 100)}%`, height: 3, borderRadius: 2, backgroundColor: '#FFFFFF'}} />
+              style={{position: 'absolute', left: 14, right: 14, bottom: 0, height: 44, justifyContent: 'center'}}>
+              <View pointerEvents="none" style={{height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.45)'}}>
+                <View style={{width: `${Math.min(100, position / duration * 100)}%`, height: 4, borderRadius: 2, backgroundColor: '#BDDBFF'}} />
               </View>
             </View>
           ) : null}

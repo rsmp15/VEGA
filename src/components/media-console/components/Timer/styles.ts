@@ -9,5 +9,6 @@ export const styles = StyleSheet.create({
     color: '#FFF',
     fontWeight: '600',
     fontSize: 14,
+    fontVariant: ['tabular-nums'],
   },
 });

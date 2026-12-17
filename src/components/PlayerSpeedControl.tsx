@@ -1,5 +1,6 @@
 import React, {forwardRef, useEffect, useState} from 'react';
-import {ScrollView, Text, View} from 'react-native';
+import {ScrollView, View} from 'react-native';
+import Text from './ui/Text';
 import AppIcon from './ui/AppIcon';
 import {Host, Slider} from '../platform/controls';
 import {fillMaxWidth} from '../platform/controlModifiers';
@@ -53,7 +54,7 @@ const PlayerSpeedControl = forwardRef<View, Props>(
         contentContainerStyle={{paddingHorizontal: 8, paddingBottom: 8}}>
         <Text
           style={{
-            color: 'rgba(255,255,255,0.68)',
+            color: 'rgba(255,255,255,0.82)',
             fontSize: 12,
             fontWeight: '700',
             textTransform: 'uppercase',
@@ -68,6 +69,7 @@ const PlayerSpeedControl = forwardRef<View, Props>(
           style={{
             color: 'white',
             fontSize: 22,
+            lineHeight: 28,
             fontWeight: '700',
             textAlign: 'center',
             fontVariant: ['tabular-nums'],
@@ -212,7 +214,7 @@ const PlayerSpeedControl = forwardRef<View, Props>(
                 {Number.isInteger(speed) ? speed.toFixed(1) : speed}x
               </Text>
               {speed === 1 && (
-                <Text style={{color: 'rgba(255,255,255,0.65)', fontSize: 10}}>
+                <Text style={{color: 'rgba(255,255,255,0.82)', fontSize: 10}}>
                   Normal
                 </Text>
               )}

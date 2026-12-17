@@ -1,6 +1,7 @@
 import AppIcon from './ui/AppIcon';
 import React, {useEffect, useRef, useState} from 'react';
-import {Pressable, Text, View} from 'react-native';
+import {Pressable, View} from 'react-native';
+import Text from './ui/Text';
 import {useTVFocusBorderColor} from '../lib/tv/useTVFocusBorderColor';
 
 /** Largest delay either way, in milliseconds. */

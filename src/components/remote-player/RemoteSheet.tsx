@@ -75,7 +75,7 @@ export const RemoteSheet: React.FC<RemoteSheetProps> = ({
               paddingBottom: 8,
               paddingTop: 4,
             }}>
-            <AppText role="titleLarge" style={{color: colors.onSurface}}>
+            <AppText accessibilityRole="header" role="titleLargeEmphasized" style={{color: colors.onSurface}}>
               {title}
             </AppText>
             {headerRight}
@@ -156,14 +156,14 @@ export const RemoteSheetOption: React.FC<RemoteSheetOptionProps> = ({
         <AppIcon name={icon} size={22} color={supportingColor} />
       ) : null}
       <View style={{flex: 1, minWidth: 0}}>
-        <AppText role="bodyLarge" numberOfLines={1} style={{color: contentColor}}>
+        <AppText role="titleMedium" numberOfLines={2} style={{color: contentColor}}>
           {title}
         </AppText>
         {!!supportingText && (
           <AppText
             role="bodyMedium"
             numberOfLines={1}
-            style={{color: supportingColor, opacity: selected ? 0.8 : 1}}>
+            style={{color: supportingColor, opacity: selected ? 0.94 : 1}}>
             {supportingText}
           </AppText>
         )}
@@ -190,7 +190,7 @@ export const RemoteSheetSectionLabel: React.FC<{text: string}> = ({text}) => {
   const colors = useM3Colors();
   return (
     <AppText
-      role="labelLarge"
+      accessibilityRole="header" role="labelLargeEmphasized"
       style={{color: colors.primary, paddingHorizontal: 16, paddingBottom: 8, paddingTop: 16}}>
       {text}
     </AppText>

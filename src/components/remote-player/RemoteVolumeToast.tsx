@@ -65,7 +65,7 @@ export const RemoteVolumeToast: React.FC = () => {
         style={{
           alignItems: 'center',
           backgroundColor: colors.surfaceContainerHigh,
-          borderRadius: 28,
+          borderRadius: 18,
           elevation: 6,
           flexDirection: 'row',
           gap: 12,
@@ -95,7 +95,7 @@ export const RemoteVolumeToast: React.FC = () => {
           />
         </View>
         <AppText
-          role="labelLarge"
+          role="labelLargeEmphasized"
           style={{color: colors.onSurface, textAlign: 'right', width: 40}}>
           {percent}%
         </AppText>

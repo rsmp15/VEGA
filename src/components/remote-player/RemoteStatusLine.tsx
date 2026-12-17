@@ -59,7 +59,7 @@ export const RemoteStatusLine: React.FC<RemoteStatusLineProps> = ({
     content = (
       <View style={{alignItems: 'center', flexDirection: 'row', gap: 10}}>
         <ActivityIndicator size="small" color={colors.primary} />
-        <AppText role="labelLarge" numberOfLines={1} style={{color: colors.primary}}>
+        <AppText role="labelLargeEmphasized" numberOfLines={1} style={{color: colors.primary}}>
           {preparingSubtitle ? 'Preparing subtitles…' : preparingText || (seeking ? 'Seeking…' : 'Buffering…')}
         </AppText>
       </View>
@@ -83,7 +83,7 @@ export const RemoteStatusLine: React.FC<RemoteStatusLineProps> = ({
             ? 'Finished'
             : `Playing on ${connectedDevice.name}`;
     content = (
-      <AppText role="labelLarge" numberOfLines={1} style={{color: colors.primary}}>
+      <AppText role="labelLargeEmphasized" numberOfLines={1} style={{color: colors.primary}}>
         {text}
       </AppText>
     );
@@ -102,7 +102,7 @@ export const RemoteStatusLine: React.FC<RemoteStatusLineProps> = ({
       }}>
       {!!detailText && (
         <AppText
-          role="labelSmall"
+          role="labelMedium"
           numberOfLines={1}
           style={{color: colors.onSurfaceVariant, marginBottom: 8}}>
           {detailText}

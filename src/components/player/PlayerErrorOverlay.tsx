@@ -1,6 +1,7 @@
 import AppIcon from '../ui/AppIcon';
 import React, {useEffect, useState} from 'react';
-import {Clipboard, Platform, Pressable, StyleSheet, Text, View} from 'react-native';
+import {Clipboard, Platform, Pressable, StyleSheet, View} from 'react-native';
+import Text from '../ui/Text';
 import {Toast} from '../../platform/feedback';
 import {TVFocusable} from '../tv';
 import type {PlaybackErrorDetails} from '../../lib/player/playbackErrorRetry';
@@ -122,7 +123,7 @@ export default function PlayerErrorOverlay({
             <AppIcon name="error-outline" size={24} color="#F87171" />
           </View>
           <View style={styles.headerText}>
-            <Text style={styles.title}>{error.title}</Text>
+            <Text role="titleMediumEmphasized" accessibilityRole="alert" style={styles.title}>{error.title}</Text>
             {error.codeLabel ? (
               <Text style={styles.codeLabel}>{error.codeLabel}</Text>
             ) : null}
@@ -203,7 +204,7 @@ const styles = StyleSheet.create({
   card: {
     width: '100%',
     maxWidth: 460,
-    backgroundColor: '#18181B',
+    backgroundColor: '#131B27',
     borderRadius: 16,
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.12)',
@@ -218,7 +219,7 @@ const styles = StyleSheet.create({
   iconBadge: {
     width: 42,
     height: 42,
-    borderRadius: 21,
+    borderRadius: 14,
     backgroundColor: 'rgba(248, 113, 113, 0.14)',
     alignItems: 'center',
     justifyContent: 'center',
@@ -228,7 +229,7 @@ const styles = StyleSheet.create({
   },
   title: {
     color: '#FFFFFF',
-    fontSize: 17,
+    fontSize: 18,
     fontWeight: '700',
   },
   codeLabel: {
@@ -239,7 +240,7 @@ const styles = StyleSheet.create({
   },
   summary: {
     color: '#D4D4D8',
-    fontSize: 13.5,
+    fontSize: 14,
     lineHeight: 19,
   },
   actions: {
@@ -259,7 +260,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   buttonText: {
-    fontSize: 13.5,
+    fontSize: 14,
     fontWeight: '600',
   },
 });

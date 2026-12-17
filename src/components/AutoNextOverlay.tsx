@@ -1,5 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {BackHandler, Pressable, Text, View} from 'react-native';
+import {BackHandler, Pressable, View} from 'react-native';
+import Text from './ui/Text';
 import {isTV} from '../lib/tv/constants';
 import {TVFocusGuide} from './tv';
 import {readableOnColor} from '../theme/seeds';
@@ -54,7 +55,7 @@ const AutoNextOverlay = ({
     <View
       accessibilityLiveRegion="polite"
       style={{
-        backgroundColor: 'rgba(20, 20, 20, 0.85)',
+        backgroundColor: 'rgba(12, 19, 30, 0.94)',
         borderColor: 'rgba(255, 255, 255, 0.28)',
         borderWidth: 1,
         borderRadius: 16,
@@ -66,7 +67,8 @@ const AutoNextOverlay = ({
         style={{
           color: 'rgba(255, 255, 255, 0.95)',
           fontWeight: '700',
-          fontSize: 14,
+          fontSize: 15,
+          fontVariant: ['tabular-nums'],
         }}>
         {`Next episode in ${remaining}s`}
       </Text>
@@ -75,7 +77,7 @@ const AutoNextOverlay = ({
         trapFocusRight
         trapFocusUp
         trapFocusDown
-        style={{flexDirection: 'row', gap: 10}}>
+        style={{flexDirection: 'row', flexWrap: 'wrap', gap: 8}}>
         <OverlayButton
           label="Play now"
           focusColor={focusColor}
@@ -123,6 +125,8 @@ const OverlayButton = ({
           borderColor: focused ? '#FFFFFF' : 'transparent',
           borderWidth: 2,
           borderRadius: 20,
+          minHeight: 44,
+          justifyContent: 'center',
           paddingVertical: 6,
           paddingHorizontal: 14,
         }}>

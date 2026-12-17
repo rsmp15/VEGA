@@ -101,7 +101,7 @@ export const RemotePlayerScreen: React.FC<RemotePlayerScreenProps> = ({
               resizeMode="cover"
               resizeMethod="resize"
               blurRadius={backdrop ? 0 : 12}
-              style={{height: BACKDROP_HEIGHT, opacity: 0.35, width: '100%'}}
+              style={{height: BACKDROP_HEIGHT, opacity: 0.25, width: '100%'}}
             />
             <LinearGradient
               colors={[`${colors.background}00`, colors.background]}
