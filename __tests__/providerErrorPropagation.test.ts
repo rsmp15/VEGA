@@ -73,4 +73,19 @@ describe('ProviderManager error propagation', () => {
       '{"response":{"status":503},"message":"upstream unavailable"}',
     );
   });
+  it('forwards the genre cancellation signal to the existing sandbox bridge', async () => {
+    const controller = new AbortController();
+    const genres = [{title: 'Drama', filter: 'genre/drama'}];
+    mockInvoke.mockResolvedValue({genres});
+
+    const manager = new ProviderManager();
+    await expect(manager.getGenres({
+      providerValue: 'anime-provider',
+      signal: controller.signal,
+    })).resolves.toEqual(genres);
+    expect(mockInvoke).toHaveBeenCalledWith(expect.objectContaining({
+      providerValue: 'anime-provider',
+      signal: controller.signal,
+    }));
+  });
 });

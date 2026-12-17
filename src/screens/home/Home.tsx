@@ -56,6 +56,7 @@ import StatusBarScrim from '../../components/ui/StatusBarScrim';
 import {isTV} from '../../lib/tv/constants';
 import useNavigationPreferencesStore from '../../lib/zustand/navigationPreferencesStore';
 import {useFloatingTabBarInset} from '../../components/navigation/FloatingTabBarInsetContext';
+import HomeCategoryBrowse from './components/HomeCategoryBrowse';
 
 type Props = NativeStackScreenProps<HomeStackParamList, 'Home'>;
 
@@ -82,7 +83,7 @@ const homeRowType = (row: HomeRow) =>
 // ready so fast D-pad presses do not run past the rendered content.
 const HOME_DRAW_DISTANCE = isTV ? 800 : 250;
 
-const Home = ({}: Props) => {
+const Home = ({navigation}: Props) => {
   const holdPreviewActive = useTitlePreviewStore(state => state.activePreview?.dismissOnRelease === true);
   const colors = useM3Colors();
   const ThemeBackdrop = useThemeBackdrop();
@@ -295,9 +296,10 @@ const Home = ({}: Props) => {
     ],
   );
 
-  const staged = useStagedHomeRows(rows, JSON.stringify([
+  const providerScope = JSON.stringify([
     provider.source?.author, provider.source?.url, provider.value, provider.version,
-  ]), !isTV, isFocused);
+  ]);
+  const staged = useStagedHomeRows(rows, providerScope, !isTV, isFocused);
   const providerValue = provider?.value;
   const renderRow = useCallback(
     ({item}: {item: HomeRow}) => (
@@ -389,6 +391,7 @@ const Home = ({}: Props) => {
     ],
   );
 
+  const browseCatalogs = skeletonCatalog.length ? skeletonCatalog : homeData;
   const listHeader = useMemo(
     () => (
       <>
@@ -397,6 +400,13 @@ const Home = ({}: Props) => {
           isDrawerOpen={isTV ? isDrawerOpen : drawerSceneActive}
           isVisible={heroVisible && !searchOpen}
           onOpenDrawer={openDrawer}
+        />
+        <HomeCategoryBrowse
+          key={providerScope}
+          providerScope={providerScope}
+          providerValue={providerValue}
+          catalogs={browseCatalogs}
+          navigation={navigation}
         />
         {showContinueWatching && <ContinueWatching fullArtworkAndTitles />}
       </>
@@ -409,6 +419,10 @@ const Home = ({}: Props) => {
       pinned,
       searchOpen,
       showContinueWatching,
+      providerScope,
+      providerValue,
+      browseCatalogs,
+      navigation,
     ],
   );
 

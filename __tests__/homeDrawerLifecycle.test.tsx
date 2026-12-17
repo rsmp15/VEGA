@@ -1,14 +1,28 @@
 import React from 'react';
 import renderer, {act} from 'react-test-renderer';
+import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 import Home from '../src/screens/home/Home';
+import type {Catalog} from '../src/lib/providers/types';
 
 let mockShowContinueWatching = false;
+let mockProvider = {value: 'test', display_name: 'Test'};
+let mockCatalog: Catalog[] = [];
+const mockGetGenres = jest.fn();
+jest.mock('../src/lib/services/ProviderManager', () => ({
+  providerManager: {getGenres: (...args: unknown[]) => mockGetGenres(...args)},
+}));
+jest.mock('../src/components/ui/AppIcon', () => 'AppIcon');
+jest.mock('react-native', () => {
+  const rn = jest.requireActual('react-native');
+  Object.defineProperty(rn, 'Pressable', {value: 'CategoryPressable'});
+  return rn;
+});
 
 jest.mock('@react-navigation/native', () => ({useIsFocused: () => true, useFocusEffect: jest.fn()}));
-jest.mock('../src/lib/zustand/contentStore', () => ({__esModule: true, default: (select: any) => select({provider: {value: 'test'}, installedProviders: [{}]})}));
+jest.mock('../src/lib/zustand/contentStore', () => ({__esModule: true, default: (select: any) => select({provider: mockProvider, installedProviders: [{}]})}));
 jest.mock('../src/lib/zustand/herostore', () => ({__esModule: true, default: (select: any) => select({setHeroes: jest.fn()})}));
 jest.mock('../src/lib/zustand/navigationPreferencesStore', () => ({__esModule: true, default: (select: any) => select({showContinueWatching: mockShowContinueWatching})}));
-jest.mock('../src/lib/hooks/useHomePageData', () => ({useHomePageData: () => ({data: [], catalog: [], isLoading: false}), getRandomHeroPosts: () => [], clearHeroCache: jest.fn()}));
+jest.mock('../src/lib/hooks/useHomePageData', () => ({useHomePageData: () => ({data: [], catalog: mockCatalog, isLoading: false}), getRandomHeroPosts: () => [], clearHeroCache: jest.fn()}));
 jest.mock('../src/lib/hooks/useStagedHomeRows', () => ({useStagedHomeRows: (rows: any) => ({rows})}));
 jest.mock('../src/lib/storage', () => ({mainStorage: {getBool: () => false}}));
 jest.mock('../src/lib/sync/syncService', () => ({syncFromSharedFolder: jest.fn(), syncFromSharedFolderIfDue: jest.fn()}));
@@ -73,4 +87,147 @@ it('opts both Home shelves into full artwork and titles without changing their r
   expect(shelf.props.providerValue).toBe('test');
   act(() => tree.unmount());
   mockShowContinueWatching = false;
+});
+
+
+function button(tree: renderer.ReactTestRenderer, label: string) {
+  return tree.root.findAllByType('CategoryPressable' as never)
+    .find(item => item.props.accessibilityLabel === label);
+}
+
+async function flushQuery() {
+  await act(async () => {await new Promise(resolve => setTimeout(resolve, 25));});
+}
+
+describe('Home browse categories', () => {
+  let tree: renderer.ReactTestRenderer;
+  let client: QueryClient;
+  const navigate = jest.fn();
+  const screen = () => (
+    <QueryClientProvider client={client}>
+      <Home {...({navigation: {navigate}} as any)} />
+    </QueryClientProvider>
+  );
+
+  beforeEach(() => {
+    client = new QueryClient({defaultOptions: {queries: {gcTime: Infinity}}});
+    mockProvider = {value: 'movies-src', display_name: 'Movies source'};
+    mockCatalog = [{title: 'New arrivals', filter: ''}, {title: 'Popular', filter: 'popular'}];
+    mockGetGenres.mockReset();
+    navigate.mockReset();
+  });
+
+  afterEach(() => {
+    act(() => tree.unmount());
+    client.clear();
+    mockProvider = {value: 'test', display_name: 'Test'};
+    mockCatalog = [];
+  });
+
+  it('requests genres only when opened, then routes genre and existing shelf to the exact provider and filter', async () => {
+    mockGetGenres.mockResolvedValue([
+      {title: 'Science fiction', filter: '/genres/scifi?sort=oldest'},
+      {title: 'Thrillers', filter: '/genres/thriller'},
+      {title: 'Redundant genre', filter: 'popular'},
+      {title: 'Bad filter', filter: null},
+      null,
+    ]);
+    act(() => {tree = renderer.create(screen());});
+    expect(mockGetGenres).not.toHaveBeenCalled();
+    expect(button(tree, 'Browse by category')?.props.accessibilityState).toEqual({expanded: false});
+    expect(button(tree, 'Popular')).toBeDefined();
+    act(() => button(tree, 'New arrivals')!.props.onPress());
+    expect(navigate).toHaveBeenLastCalledWith('ScrollList', {
+      title: 'New arrivals', filter: '', providerValue: 'movies-src', isSearch: false,
+    });
+
+    act(() => button(tree, 'Browse by category')!.props.onPress());
+    expect(button(tree, 'Popular')).toBeDefined();
+    await flushQuery();
+    expect(mockGetGenres).toHaveBeenCalledWith({
+      providerValue: 'movies-src', signal: expect.anything(),
+    });
+    const labels = tree.root.findAllByType('CategoryPressable' as never).map(item => item.props.accessibilityLabel);
+    expect(labels.filter(label => ['Science fiction', 'Thrillers', 'New arrivals', 'Popular'].includes(label)))
+      .toEqual(['New arrivals', 'Popular', 'Science fiction', 'Thrillers']);
+    expect(button(tree, 'Redundant genre')).toBeUndefined();
+    expect(button(tree, 'Bad filter')).toBeUndefined();
+    expect(button(tree, 'Science fiction')?.props.focusable).toBe(true);
+    act(() => button(tree, 'Science fiction')!.props.onPress());
+    expect(navigate).toHaveBeenLastCalledWith('ScrollList', {
+      title: 'Science fiction',
+      filter: '/genres/scifi?sort=oldest',
+      providerValue: 'movies-src',
+      isSearch: false,
+    });
+    act(() => button(tree, 'New arrivals')!.props.onPress());
+    expect(navigate).toHaveBeenLastCalledWith('ScrollList', {
+      title: 'New arrivals', filter: '', providerValue: 'movies-src', isSearch: false,
+    });
+  });
+
+  it('retains shelf shortcuts if genres fail and retries without guessing any categories', async () => {
+    mockGetGenres.mockRejectedValueOnce(new Error('unavailable')).mockResolvedValueOnce([]);
+    act(() => {tree = renderer.create(screen());});
+    act(() => button(tree, 'Browse by category')!.props.onPress());
+    await flushQuery();
+    expect(button(tree, 'Popular')).toBeDefined();
+    act(() => button(tree, 'Retry genres')!.props.onPress());
+    await flushQuery();
+    expect(mockGetGenres).toHaveBeenCalledTimes(2);
+    expect(button(tree, 'Retry genres')).toBeUndefined();
+    expect(button(tree, 'Popular')).toBeDefined();
+  });
+
+  it('cancels the old provider request and resets the browse panel on provider switch', async () => {
+    let oldSignal: AbortSignal | undefined;
+    let completeOld: (value: Catalog[]) => void = () => {};
+    mockGetGenres.mockImplementationOnce(({signal}) => {
+      oldSignal = signal;
+      return new Promise(resolve => {completeOld = resolve;});
+    }).mockResolvedValueOnce([{title: 'New source genre', filter: 'new-source-genre'}]);
+    act(() => {tree = renderer.create(screen());});
+    act(() => button(tree, 'Browse by category')!.props.onPress());
+    await flushQuery();
+    expect(oldSignal?.aborted).toBe(false);
+
+    mockProvider = {value: 'second-src', display_name: 'Second source'};
+    mockCatalog = [{title: 'New source shelf', filter: 'new-source-shelf'}];
+    act(() => tree.update(screen()));
+    expect(oldSignal?.aborted).toBe(true);
+    expect(button(tree, 'New source shelf')).toBeDefined();
+    expect(button(tree, 'Browse by category')?.props.accessibilityState).toEqual({expanded: false});
+
+    act(() => button(tree, 'Browse by category')!.props.onPress());
+    completeOld([{title: 'Stale genre', filter: 'old'}]);
+    await flushQuery();
+    expect(button(tree, 'Stale genre')).toBeUndefined();
+    expect(button(tree, 'New source genre')).toBeDefined();
+    act(() => button(tree, 'New source genre')!.props.onPress());
+    expect(navigate).toHaveBeenLastCalledWith('ScrollList', {
+      title: 'New source genre', filter: 'new-source-genre', providerValue: 'second-src', isSearch: false,
+    });
+  });
+
+  it('expands a long genre list without changing provider ordering or the home shelves', async () => {
+    mockCatalog = Array.from({length: 5}, (_, index) => ({
+      title: `Shelf ${index + 1}`, filter: `shelf-${index + 1}`,
+    }));
+    mockGetGenres.mockResolvedValue(Array.from({length: 8}, (_, index) => ({
+      title: `Genre ${index + 1}`, filter: `genre-${index + 1}`,
+    })));
+    act(() => {tree = renderer.create(screen());});
+    expect(button(tree, 'Shelf 4')).toBeDefined();
+    expect(button(tree, 'Shelf 5')).toBeUndefined();
+    act(() => button(tree, 'Browse by category')!.props.onPress());
+    await flushQuery();
+    expect(button(tree, 'Shelf 5')).toBeDefined();
+    expect(button(tree, 'Genre 6')).toBeDefined();
+    expect(button(tree, 'Genre 7')).toBeUndefined();
+    act(() => button(tree, 'Show all genres')!.props.onPress());
+    expect(button(tree, 'Genre 8')).toBeDefined();
+    act(() => button(tree, 'Show fewer genres')!.props.onPress());
+    expect(button(tree, 'Genre 7')).toBeUndefined();
+    expect(button(tree, 'Shelf 1')).toBeDefined();
+  });
 });

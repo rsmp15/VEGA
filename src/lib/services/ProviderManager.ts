@@ -192,9 +192,12 @@ export class ProviderManager {
   };
   getGenres = async ({
     providerValue,
+    signal,
   }: {
     providerValue: string;
+    signal?: AbortSignal;
   }): Promise<Catalog[]> => {
+    throwIfProviderAborted(signal);
     const catalogModule = this.getModule(providerValue, 'catalog');
     if (!catalogModule) {
       return [];
@@ -202,13 +205,15 @@ export class ProviderManager {
     try {
       const moduleExports = await this.executeModule<{
         genres?: Catalog[] | (() => Promise<Catalog[]> | Catalog[]);
-      }>(catalogModule, providerValue);
+      }>(catalogModule, providerValue, undefined, {}, signal);
       let genres = moduleExports?.genres;
       if (typeof genres === 'function') {
         genres = await (genres as any)();
       }
+      throwIfProviderAborted(signal);
       return this.requireArray<Catalog>(genres ?? [], providerValue, 'genres');
     } catch (error) {
+      if (signal?.aborted) throw error;
       console.error('Error loading genres:', error);
       throw new Error(
         getErrorMessage(
