@@ -35,6 +35,8 @@ import LibraryIcon from './LibraryIcon';
 interface LibraryCollectionDialogProps {
   visible: boolean;
   onClose: () => void;
+  /** Skip the entrance/exit motion when requested by the calling screen. */
+  reduceMotion?: boolean;
   /** Title to save. Opens the category picker for it. */
   item?: WatchListItem;
   /** Category to edit. Without `item` or this, the dialog creates one. */
@@ -56,6 +58,7 @@ const NAME_MAX_LENGTH = 40;
 const LibraryCollectionDialog = ({
   visible,
   onClose,
+  reduceMotion = false,
   item,
   collection,
   onSaved,
@@ -620,7 +623,7 @@ const LibraryCollectionDialog = ({
   return (
     <Modal
       visible={visible}
-      animationType="fade"
+      animationType={reduceMotion ? 'none' : 'fade'}
       transparent
       onRequestClose={handleBackOrClose}>
       <View

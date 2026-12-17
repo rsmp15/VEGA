@@ -15,6 +15,7 @@ import SynopsisText from './SynopsisText';
 const DARK = '#0D0F13';
 const WHITE = '#FAFAFA';
 const MUTED = '#CDD0D5';
+const SAVED_GREEN = '#50E787';
 
 type Props = {
   title?: string;
@@ -28,6 +29,7 @@ type Props = {
   genres?: string[];
   tags?: string[];
   inLibrary: boolean;
+  libraryPickerOpen: boolean;
   isFollowing: boolean;
   downloadOpen: boolean;
   synopsis: string;
@@ -38,7 +40,7 @@ type Props = {
   onBack: () => void;
   onOpenMenu: () => void;
   onPrimary?: () => void;
-  onToggleLibrary: () => void;
+  onOpenLibrary: () => void;
   onToggleSynopsis: () => void;
   onOpenStory?: () => void;
   onFollowShow?: () => void;
@@ -47,13 +49,12 @@ type Props = {
   onSearchTitle?: () => void;
 };
 
-const HeaderButton = ({icon, label, onPress, selected}: {
-  icon: string; label: string; onPress: () => void; selected?: boolean;
+const HeaderButton = ({icon, label, onPress}: {
+  icon: string; label: string; onPress: () => void;
 }) => (
   <CinemaGlassButton
     onPress={onPress}
     accessibilityLabel={label}
-    accessibilityState={selected === undefined ? undefined : {selected}}
     cornerRadius={23}
     style={styles.circle}>
     <AppIcon name={icon} color={WHITE} size={22} />
@@ -182,12 +183,20 @@ export default function MovieCinematicOverview(props: Props) {
                 <AppText role="labelLargeEmphasized" style={{color: DARK}}>{props.primaryLabel}</AppText>
               </Pressable>
             ) : null}
-            <HeaderButton
-              icon={props.inLibrary ? 'bookmark-check' : 'bookmark-plus-outline'}
-              label={props.inLibrary ? 'Saved' : 'Save to watchlist'}
-              selected={props.inLibrary}
-              onPress={props.onToggleLibrary}
-            />
+            <CinemaGlassButton
+              testID="movie-hero-library"
+              accessibilityLabel={props.inLibrary ? 'Saved to library. Edit collections' : 'Save to library'}
+              accessibilityState={{expanded: props.libraryPickerOpen}}
+              onPress={props.onOpenLibrary}
+              cornerRadius={23}
+              style={styles.circle}>
+              <AppIcon
+                name={props.inLibrary ? 'check' : 'plus'}
+                color={props.inLibrary ? SAVED_GREEN : WHITE}
+                size={25}
+                strokeWidth={2.35}
+              />
+            </CinemaGlassButton>
           </View>
         </View>
 

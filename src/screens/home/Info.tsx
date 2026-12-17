@@ -116,6 +116,7 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
     state.shows.some(item => item.id === followShowId),
   );
   const [collectionPickerVisible, setCollectionPickerVisible] = useState(false);
+  useEffect(() => setCollectionPickerVisible(false), [providerValue, route.params.link]);
   const [followDialogVisible, setFollowDialogVisible] = useState(false);
   const [activeSeasonIndex, setActiveSeasonIndex] = useState(0);
   const [activeSeasonEpisodes, setActiveSeasonEpisodes] = useState<
@@ -370,9 +371,10 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
         ignoreAndroidSystemSettings: false,
       });
     }
-    // With one category, save to it or remove directly. With none or several,
-    // ask where to save.
-    if (localTitle || !onlyCollectionId) {
+    // A phone movie always opens the chooser, even when the only collection is
+    // Watchlist. A saved check opens the same editor instead of removing it.
+    // Keep the one-category shortcut on the legacy series/TV overview.
+    if (useMovieCinema || localTitle || !onlyCollectionId) {
       setCollectionPickerVisible(true);
       return;
     }
@@ -399,6 +401,7 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
     removeItem,
     route.params.link,
     setItemCollections,
+    useMovieCinema,
   ]);
 
   const handleActiveSeasonChange = useCallback(
@@ -632,6 +635,7 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
                     genres={meta?.genres}
                     tags={info?.tags}
                     inLibrary={inLibrary}
+                    libraryPickerOpen={collectionPickerVisible}
                     isFollowing={isFollowing}
                     downloadOpen={downloadGridVisible}
                     synopsis={synopsis}
@@ -642,7 +646,7 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
                     onBack={navigation.goBack}
                     onOpenMenu={() => setMetadataMenuVisible(true)}
                     onPrimary={hasMovieSources ? handleMoviePrimary : undefined}
-                    onToggleLibrary={toggleLibrary}
+                    onOpenLibrary={toggleLibrary}
                     onToggleSynopsis={() => setReadMore(value => !value)}
                     onOpenStory={hasStory ? () => setStoryVisible(true) : undefined}
                     onFollowShow={canFollowShow ? () => setFollowDialogVisible(true) : undefined}
@@ -782,6 +786,7 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
           />
           <LibraryCollectionDialog
             visible={collectionPickerVisible}
+            reduceMotion={useMovieCinema && reduceMotion}
             onClose={() => setCollectionPickerVisible(false)}
             item={{
               title: displayTitle,
