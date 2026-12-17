@@ -120,10 +120,17 @@ const useThemeStore = create<Theme>()(
         )
           ? normalizeBaseBackgroundStyle(persisted.backgroundStyle)
           : currentState.backgroundStyle;
+        const hadGlassIntensity = typeof persisted.glassIntensity === 'number' &&
+          Number.isFinite(persisted.glassIntensity);
+        // In the old control zero meant translucent glass without live blur.
+        // A migrated Light finish must not re-enable that renderer.
+        const legacyBlurWasOff = !hadGlassIntensity &&
+          typeof legacyBlur === 'number' && Number.isFinite(legacyBlur) && legacyBlur <= 0;
         return {
           ...currentState,
           ...restPersisted,
           glassIntensity: restoreGlassIntensity(persisted.glassIntensity, legacyBlur),
+          ...(legacyBlurWasOff ? {blurEnabled: false} : {}),
           backgroundStyle,
           ambientFluidMode,
         };

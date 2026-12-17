@@ -133,7 +133,7 @@ jest.mock('react-native-reanimated', () => {
   }
   return {
     __esModule: true,
-    default: {View: MockView, Image: MockImage},
+    default: {View: MockView, Image: MockImage, createAnimatedComponent: (component: unknown) => component},
     FadeIn: builder,
     FadeInDown: builder,
     runOnJS: (fn: unknown) => fn,
