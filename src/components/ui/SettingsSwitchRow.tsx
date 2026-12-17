@@ -9,6 +9,8 @@ import {TVFocusable} from '../tv';
 import AppText from './Text';
 import {rippleColor} from './rippleColor';
 import {getSwitchColors} from './switchColors';
+import {useGlassControls} from '../../theme/GlassControlContext';
+import {GlassToggleChrome} from './GlassFormChrome';
 
 interface SettingsSwitchRowProps {
   title: string;
@@ -28,6 +30,8 @@ const SettingsSwitchRow = React.forwardRef<View, SettingsSwitchRowProps>(({
   nextFocusUp,
 }: SettingsSwitchRowProps, forwardedRef) => {
   const colors = useM3Colors();
+  const glassIntensity = useGlassControls();
+  const usesGlass = !isTV && glassIntensity !== 0;
   const touchStartX = useRef<number | null>(null);
   const rowRef = useRef<View>(null);
   const [rowHandle, setRowHandle] = useState<number | null>(null);
@@ -70,7 +74,7 @@ const SettingsSwitchRow = React.forwardRef<View, SettingsSwitchRowProps>(({
     />
   );
 
-  const renderContent = (isFocused: boolean) => (
+  const renderContent = (isFocused: boolean, pressed = false) => (
     <SettingsSearchAnchor label={title}>
       <View
         className="min-h-16 flex-row items-center px-4 py-3"
@@ -95,7 +99,9 @@ const SettingsSwitchRow = React.forwardRef<View, SettingsSwitchRowProps>(({
             </AppText>
           ) : null}
         </View>
-        {Platform.OS === 'ios' ? (
+        {usesGlass ? (
+          <GlassToggleChrome value={value} intensity={glassIntensity} pressed={pressed} />
+        ) : Platform.OS === 'ios' ? (
           // The row handles touch and VoiceOver. A directly touched UISwitch
           // can produce its own feedback outside Vega's haptics preference.
           <View pointerEvents="none" accessibilityElementsHidden>
@@ -127,20 +133,25 @@ const SettingsSwitchRow = React.forwardRef<View, SettingsSwitchRowProps>(({
 
   return (
     <Pressable
+      testID={usesGlass ? 'glass-settings-switch' : undefined}
       accessibilityRole="switch"
       accessibilityState={{checked: value}}
       accessibilityLabel={title}
-      onPressIn={Platform.OS === 'ios' ? event => {
-        touchStartX.current = event.nativeEvent.pageX;
+      onPressIn={Platform.OS === 'ios' || usesGlass ? event => {
+        touchStartX.current = event.nativeEvent?.pageX ?? null;
       } : undefined}
       onPress={event => {
         const startX = touchStartX.current;
         touchStartX.current = null;
-        const dx = startX == null ? 0 : event.nativeEvent.pageX - startX;
+        const dx = startX == null ? 0 : (event.nativeEvent?.pageX ?? startX) - startX;
         const next = Math.abs(dx) > 12 ? (I18nManager.isRTL ? dx < 0 : dx > 0) : !value;
         if (next !== value) handleToggle(next);
       }}
       onAccessibilityTap={Platform.OS === 'ios' ? () => handleToggle(!value) : undefined}
+      accessibilityActions={usesGlass && Platform.OS === 'android' ? [{name: 'activate'}] : undefined}
+      onAccessibilityAction={usesGlass && Platform.OS === 'android' ? event => {
+        if (event.nativeEvent.actionName === 'activate') handleToggle(!value);
+      } : undefined}
       // Ripple keeps playing after a quick tap, unlike a pressed-state
       // opacity change that flips back before it can be seen.
       android_ripple={{color: rippleColor(colors.onSurface)}}>
@@ -152,7 +163,7 @@ const SettingsSwitchRow = React.forwardRef<View, SettingsSwitchRowProps>(({
                 ? colors.surfaceContainerHighest
                 : 'transparent',
           }}>
-          {renderContent(false)}
+          {renderContent(false, pressed)}
         </View>
       )}
     </Pressable>

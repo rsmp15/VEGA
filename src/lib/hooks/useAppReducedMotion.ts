@@ -1,9 +1,8 @@
-import {createContext, useContext, useEffect, useState} from 'react';
+import {useEffect, useState} from 'react';
 import {AccessibilityInfo} from 'react-native';
 import {useReducedMotion} from 'react-native-reanimated';
 
-export const AppMotionContext = createContext(false);
-export const useAppReducedMotion = () => useContext(AppMotionContext);
+export {AppMotionContext, useAppReducedMotion} from './AppMotionContext';
 
 // Reanimated snapshots the OS preference at startup. Keep it live as well.
 export function useMotionPreference(preference: boolean) {

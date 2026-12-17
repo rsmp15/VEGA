@@ -1,3 +1,4 @@
+jest.mock('react-native-linear-gradient', () => require('react-native').View);
 jest.mock('../src/lib/zustand/navigationPreferencesStore', () => (select: any) => select({}));
 jest.mock('../src/lib/services/ProviderManager', () => ({}));
 jest.mock('@dr.pogodin/react-native-fs', () => ({}));
