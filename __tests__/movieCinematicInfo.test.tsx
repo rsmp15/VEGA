@@ -3,6 +3,7 @@ import {FlatList, Image, Linking, View} from 'react-native';
 import renderer, {act} from 'react-test-renderer';
 import Info from '../src/screens/home/Info';
 import {AppMotionContext} from '../src/lib/hooks/AppMotionContext';
+import {useTmdbMovieTitleArt} from '../src/lib/hooks/useTmdbMovieTitleArt';
 
 const mockNavigation = {goBack: jest.fn(), navigate: jest.fn()};
 const mockLibrary = jest.fn();
@@ -82,6 +83,7 @@ const getImage = (testID: string) => tree.root.findAllByType(Image).find(node =>
 
 beforeEach(() => {
   jest.clearAllMocks(); mockIsTV = false;
+  (useTmdbMovieTitleArt as jest.Mock).mockReturnValue(undefined);
   mockInfo = {
     type: 'movie', title: 'Ridge Run', poster: media + '/poster.jpg', logo: media + '/wordmark.png',
     trailerUrl: media + '/trailer', image: media + '/hero.jpg', synopsis: 'A real description.',
@@ -139,4 +141,18 @@ it.each([['series', false], ['movie', true]])('preserves the existing Info for %
   render();
   expect(getImage('movie-hero-artwork')).toBeUndefined();
   expect(getSeasons().props.moviePrimaryActionRef).toBeUndefined();
+});
+
+
+it('keeps provider artwork first and confines the best-effort TMDB title art to the movie hero', () => {
+  (useTmdbMovieTitleArt as jest.Mock).mockReturnValue('https://image.tmdb.org/t/p/w500/sample.png');
+  mockInfo.tmdbId = 123;
+  render();
+  expect(useTmdbMovieTitleArt).toHaveBeenLastCalledWith(expect.objectContaining({enabled: false, tmdbId: 123}));
+  expect(getImage('movie-title-artwork').props.source.uri).toBe(media + '/wordmark.png');
+  mockInfo = {...mockInfo, logo: undefined};
+  act(() => tree.update(makeView()));
+  expect(useTmdbMovieTitleArt).toHaveBeenLastCalledWith(expect.objectContaining({enabled: true, tmdbId: 123}));
+  expect(getImage('movie-title-artwork').props.source.uri).toBe('https://image.tmdb.org/t/p/w500/sample.png');
+  expect(getSeasons().props.poster.logo).toBeUndefined();
 });

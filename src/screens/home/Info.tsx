@@ -30,6 +30,7 @@ import ScreenOverlayHost from '../../components/ScreenOverlayHost';
 import LocalEpisodeList from '../../components/local-content/LocalEpisodeList';
 import SkeletonLoader from '../../components/Skeleton';
 import {useContentDetails} from '../../lib/hooks/useContentInfo';
+import {useTmdbMovieTitleArt} from '../../lib/hooks/useTmdbMovieTitleArt';
 import {useArtworkShape} from '../../lib/hooks/useHomePageData';
 import {useInfoAccent} from '../../lib/hooks/useInfoAccent';
 import type {EpisodeLink, Link} from '../../lib/providers/types';
@@ -191,6 +192,11 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
   const displayLogo = meta?.logo || info?.logo;
   const useMovieCinema = !isTV && info?.type === 'movie';
   const movieDisplayLogo = meta?.logo?.trim() || info?.logo?.trim();
+  const tmdbTitleArt = useTmdbMovieTitleArt({
+    enabled: useMovieCinema && screenFocused && !isMetaLoading && !localTitle && !movieDisplayLogo,
+    tmdbId: info?.tmdbId,
+    imdbId: info?.imdbId,
+  });
   const synopsis =
     meta?.description || info?.synopsis || 'No synopsis available';
   const realPosterImage =
@@ -616,7 +622,7 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
                 {useMovieCinema ? (
                   <MovieCinematicOverview
                     title={displayTitle}
-                    logo={movieDisplayLogo}
+                    logo={movieDisplayLogo || tmdbTitleArt}
                     artwork={realBackgroundImage || realPosterImage}
                     alternateArtwork={realPosterImage}
                     providerName={contentProviderName}
