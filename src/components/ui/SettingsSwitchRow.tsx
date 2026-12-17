@@ -8,6 +8,8 @@ import {settingsStorage} from '../../lib/storage/SettingsStorage';
 import {TVFocusable} from '../tv';
 import AppText from './Text';
 import {settingsType} from './settingsTypography';
+import type {AppIconName} from './AppIcon';
+import {SettingsRowGlyph, SettingsRowRule} from './SettingsRowChrome';
 import {rippleColor} from './rippleColor';
 import {getSwitchColors} from './switchColors';
 import {useGlassControls} from '../../theme/GlassControlContext';
@@ -15,6 +17,7 @@ import {GlassToggleChrome} from './GlassFormChrome';
 
 interface SettingsSwitchRowProps {
   title: string;
+  icon?: AppIconName;
   description?: string;
   value: boolean;
   onValueChange: (value: boolean) => void;
@@ -24,6 +27,7 @@ interface SettingsSwitchRowProps {
 
 const SettingsSwitchRow = React.forwardRef<View, SettingsSwitchRowProps>(({
   title,
+  icon,
   description,
   value,
   onValueChange,
@@ -84,11 +88,10 @@ const SettingsSwitchRow = React.forwardRef<View, SettingsSwitchRowProps>(({
             ? colors.surfaceContainerHighest
             : 'transparent',
           borderRadius: isFocused ? 12 : 0,
-          borderBottomColor: divider ? colors.outlineVariant : 'transparent',
-          borderBottomWidth: divider ? 1 : 0,
           width: '100%',
         }}>
-        <View className="mr-4 flex-1">
+        {!isTV && icon ? <SettingsRowGlyph name={icon} /> : null}
+        <View style={{flex: 1, marginEnd: 16}}>
           <AppText role="titleMedium" style={[!isTV && settingsType.rowTitle, {color: colors.onSurface}]}>
             {title}
           </AppText>
@@ -110,6 +113,7 @@ const SettingsSwitchRow = React.forwardRef<View, SettingsSwitchRowProps>(({
           </View>
         ) : toggle}
       </View>
+      {divider ? <SettingsRowRule withGlyph={!isTV && !!icon} /> : null}
     </SettingsSearchAnchor>
   );
 

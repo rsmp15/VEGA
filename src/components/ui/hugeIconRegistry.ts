@@ -26,6 +26,8 @@ import ArrowUpRight01Icon from '@hugeicons/core-free-icons/ArrowUpRight01Icon';
 import AspectRatioIcon from '@hugeicons/core-free-icons/AspectRatioIcon';
 import AudioWave01Icon from '@hugeicons/core-free-icons/AudioWave01Icon';
 import Baby01Icon from '@hugeicons/core-free-icons/Baby01Icon';
+import BatteryIcon from '@hugeicons/core-free-icons/BatteryIcon';
+import BatteryWarningIcon from '@hugeicons/core-free-icons/BatteryWarningIcon';
 import BellIcon from '@hugeicons/core-free-icons/BellIcon';
 import BellOffIcon from '@hugeicons/core-free-icons/BellOffIcon';
 import BellPlusIcon from '@hugeicons/core-free-icons/BellPlusIcon';
@@ -55,6 +57,7 @@ import CancelCircleIcon from '@hugeicons/core-free-icons/CancelCircleIcon';
 import Car01Icon from '@hugeicons/core-free-icons/Car01Icon';
 import CastIcon from '@hugeicons/core-free-icons/CastIcon';
 import CatIcon from '@hugeicons/core-free-icons/CatIcon';
+import BrushIcon from '@hugeicons/core-free-icons/BrushIcon';
 import ChartBarLineIcon from '@hugeicons/core-free-icons/ChartBarLineIcon';
 import CheckListIcon from '@hugeicons/core-free-icons/CheckListIcon';
 import CheckmarkBadge01Icon from '@hugeicons/core-free-icons/CheckmarkBadge01Icon';
@@ -130,6 +133,7 @@ import HashtagIcon from '@hugeicons/core-free-icons/HashtagIcon';
 import HdIcon from '@hugeicons/core-free-icons/HdIcon';
 import Heading01Icon from '@hugeicons/core-free-icons/Heading01Icon';
 import HeadphonesIcon from '@hugeicons/core-free-icons/HeadphonesIcon';
+import HardDriveIcon from '@hugeicons/core-free-icons/HardDriveIcon';
 import HeartbreakIcon from '@hugeicons/core-free-icons/HeartbreakIcon';
 import HistoryIcon from '@hugeicons/core-free-icons/HistoryIcon';
 import Home01Icon from '@hugeicons/core-free-icons/Home01Icon';
@@ -155,6 +159,7 @@ import Menu01Icon from '@hugeicons/core-free-icons/Menu01Icon';
 import Mic01Icon from '@hugeicons/core-free-icons/Mic01Icon';
 import Minimize01Icon from '@hugeicons/core-free-icons/Minimize01Icon';
 import MinusSignIcon from '@hugeicons/core-free-icons/MinusSignIcon';
+import Motion01Icon from '@hugeicons/core-free-icons/Motion01Icon';
 import Moon01Icon from '@hugeicons/core-free-icons/Moon01Icon';
 import MoreHorizontalIcon from '@hugeicons/core-free-icons/MoreHorizontalIcon';
 import MoreVerticalIcon from '@hugeicons/core-free-icons/MoreVerticalIcon';
@@ -290,6 +295,8 @@ export const hugeIconRegistry = {
   'av-timer': Timer01Icon,
   'baby-face-outline': Baby01Icon,
   'backup-restore': CloudDownloadIcon,
+  'battery-check-outline': BatteryIcon,
+  'battery-alert-variant-outline': BatteryWarningIcon,
   bell: BellIcon,
   'bell-off-outline': BellOffIcon,
   'bell-outline': BellIcon,
@@ -299,6 +306,7 @@ export const hugeIconRegistry = {
   bike: BikeIcon,
   bird: BirdIcon,
   blur: BlurIcon,
+  brush: BrushIcon,
   bold: BoldIcon,
   bomb: BombIcon,
   'book-alert-outline': BookAlertIcon,
@@ -451,6 +459,7 @@ export const hugeIconRegistry = {
   hd: HdIcon,
   header: Heading01Icon,
   headphones: HeadphonesIcon,
+  'hard-drive': HardDriveIcon,
   heart: FavouriteIcon,
   'heart-broken': HeartbreakIcon,
   height: ArrowUpDownIcon,
@@ -497,6 +506,7 @@ export const hugeIconRegistry = {
   microphone: Mic01Icon,
   minus: MinusSignIcon,
   mobile: SmartPhone01Icon,
+  motion: Motion01Icon,
   mode: Settings02Icon,
   more: MoreHorizontalIcon,
   movie: ClapperboardIcon,

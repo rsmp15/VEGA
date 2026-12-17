@@ -1,5 +1,6 @@
 import {SettingsSearchAnchor} from './SettingsSearchTarget';
-import AppIcon from './AppIcon';
+import type {AppIconName} from './AppIcon';
+import {SettingsRowChevron, SettingsRowGlyph, SettingsRowRule} from './SettingsRowChrome';
 import React, {ReactNode} from 'react';
 import {findNodeHandle, Platform, Pressable, View} from 'react-native';
 import {useM3Colors} from '../../theme/M3PaletteContext';
@@ -16,7 +17,7 @@ import {useSafeIsNavFocused} from '../../lib/tv/useTVNavFocusMemory';
 interface SettingsRowProps {
   title: string;
   description?: string;
-  icon?: React.ComponentProps<typeof AppIcon>['name'];
+  icon?: AppIconName;
   onPress?: () => void;
   onFocus?: () => void;
   trailing?: ReactNode;
@@ -27,7 +28,7 @@ interface SettingsRowProps {
 interface SettingsRowContentProps {
   title: string;
   description?: string;
-  icon?: React.ComponentProps<typeof AppIcon>['name'];
+  icon?: AppIconName;
   trailing?: ReactNode;
   divider: boolean;
   isFocused: boolean;
@@ -44,53 +45,42 @@ const SettingsRowContent = ({
   isFocused,
   showChevron,
   colors,
-}: SettingsRowContentProps) => (
-  <SettingsSearchAnchor label={title}>
-    <View
-      className="min-h-[52px] flex-row items-center px-4 py-3"
-      style={{
-        backgroundColor: isFocused
-          ? colors.surfaceContainerHighest
-          : 'transparent',
-        borderRadius: isFocused ? 12 : 0,
-        borderBottomColor: divider ? colors.outlineVariant : 'transparent',
-        borderBottomWidth: divider ? 1 : 0,
-      }}>
-      {icon ? (
+}: SettingsRowContentProps) => {
+  const leadingIcon = icon ?? (!isTV && showChevron ? 'tune-variant' : undefined);
+  return (
+    <SettingsSearchAnchor label={title}>
+      <View>
         <View
-          className="mr-3 h-6 w-6 items-center justify-center">
-          <AppIcon
-            name={icon}
-            size={21}
-            color={colors.onSurfaceVariant}
-            pointerEvents="none"
-          />
+          className="min-h-[52px] flex-row items-center px-4 py-3"
+          style={{
+            backgroundColor: isFocused ? colors.surfaceContainerHighest : 'transparent',
+            borderRadius: isFocused ? 12 : 0,
+          }}>
+          {leadingIcon ? <SettingsRowGlyph name={leadingIcon} /> : null}
+          <View style={{flex: 1, marginEnd: 12}}>
+            <AppText role="titleMedium" className="text-m3-on-surface" style={!isTV ? settingsType.rowTitle : undefined}>
+              {title}
+            </AppText>
+            {description ? (
+              <AppText
+                role="bodySmall"
+                className="mt-1 text-m3-on-surface-variant" style={!isTV ? settingsType.rowSubtitle : undefined}>
+                {description}
+              </AppText>
+            ) : null}
+          </View>
+          {trailing || showChevron ? (
+            <View style={{flexDirection: 'row', alignItems: 'center', gap: 6}}>
+              {trailing}
+              {showChevron ? <SettingsRowChevron /> : null}
+            </View>
+          ) : null}
         </View>
-      ) : null}
-      <View className="mr-3 flex-1">
-        <AppText role="titleMedium" className="text-m3-on-surface" style={!isTV ? settingsType.rowTitle : undefined}>
-          {title}
-        </AppText>
-        {description ? (
-          <AppText
-            role="bodySmall"
-            className="mt-1 text-m3-on-surface-variant" style={!isTV ? settingsType.rowSubtitle : undefined}>
-            {description}
-          </AppText>
-        ) : null}
+        {divider ? <SettingsRowRule withGlyph={!!leadingIcon} /> : null}
       </View>
-      {trailing ??
-        (showChevron ? (
-          <AppIcon
-            name="chevron-right"
-            size={22}
-            color={colors.onSurfaceVariant}
-            pointerEvents="none"
-          />
-        ) : null)}
-    </View>
-  </SettingsSearchAnchor>
-);
+    </SettingsSearchAnchor>
+  );
+};
 
 const TVSettingsRow = React.forwardRef<View, SettingsRowProps>(({
   title,

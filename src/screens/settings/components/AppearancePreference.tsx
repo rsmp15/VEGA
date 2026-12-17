@@ -6,6 +6,8 @@ import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
 import {TVFocusable} from '../../../components/tv';
 import SettingsSection from '../../../components/ui/SettingsSection';
 import SettingsSwitchRow from '../../../components/ui/SettingsSwitchRow';
+import {SettingsRowGlyph} from '../../../components/ui/SettingsRowChrome';
+import {settingsType} from '../../../components/ui/settingsTypography';
 import AppText from '../../../components/ui/Text';
 import {rippleColor} from '../../../components/ui/rippleColor';
 import {settingsStorage} from '../../../lib/storage';
@@ -83,28 +85,18 @@ const AppearancePreference = () => {
           styles.wallpaperInner,
           !isDynamicColorAvailable ? styles.disabledOpacity : undefined,
         ]}>
-        <View
-          style={[
-            styles.rowIconBadge,
-            {backgroundColor: colors.secondaryContainer},
-          ]}>
-          <AppIcon
-            name="wallpaper"
-            size={21}
-            color={colors.onSecondaryContainer}
-          />
-        </View>
+        <SettingsRowGlyph name="wallpaper" />
         <View style={styles.rowTextBlock}>
           <AppText
             role="bodyLargeEmphasized"
             numberOfLines={1}
-            style={{color: colors.onSurface}}>
+            style={[!isTV && settingsType.rowTitle, {color: colors.onSurface}]}>
             Wallpaper colors
           </AppText>
           <AppText
             role="bodySmall"
             numberOfLines={2}
-            style={{color: colors.onSurfaceVariant, marginTop: 2}}>
+            style={[!isTV && settingsType.rowSubtitle, {color: colors.onSurfaceVariant, marginTop: 2}]}>
             {isDynamicColorAvailable
               ? 'Match the system Material You palette'
               : 'Requires Android 12 or newer'}
@@ -337,6 +329,7 @@ const AppearancePreference = () => {
 
       <SettingsSwitchRow
         title="Dynamic info accent"
+        icon="palette-outline"
         description="Match the info page accent to each title's artwork"
         value={dynamicInfoAccentEnabled}
         onValueChange={enabled => {
@@ -361,14 +354,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: 16,
-  },
-  rowIconBadge: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    marginRight: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   rowTextBlock: {
     flex: 1,

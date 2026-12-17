@@ -123,6 +123,7 @@ const Appearance = ({navigation}: Props) => {
         <SettingsSection title="Motion">
           <SettingsSwitchRow
             title="Reduce motion"
+            icon="motion"
             description="Limit transitions and stop automatic Home rotation. System Reduce Motion always applies."
             value={reduceMotion}
             onValueChange={setReduceMotion}
@@ -133,6 +134,7 @@ const Appearance = ({navigation}: Props) => {
           {!isTV && (
             <SettingsRow
               title="Bottom bar style"
+              icon="view-dashboard-outline"
               description={glassTabBar ? 'Glass' : 'Material'}
               onPress={() => setShowBottomBarStyles(true)}
             />
@@ -140,6 +142,7 @@ const Appearance = ({navigation}: Props) => {
           {!isTV && glassTabBar && (
             <SettingsSwitchRow
               title="Hide glass bar on subpages"
+              icon="eye-off-outline"
               description="Hide the floating Glass bar on detail and settings pages"
               value={hideGlassTabBarInSubpages}
               onValueChange={setHideGlassTabBarInSubpages}
@@ -147,6 +150,7 @@ const Appearance = ({navigation}: Props) => {
           )}
           <SettingsSwitchRow
             title="Hide downloads tab"
+            icon="download-circle-outline"
             description="Move Downloads from the tab bar to Settings"
             value={hideDownloadsTab}
             onValueChange={setHideDownloadsTab}
@@ -156,12 +160,14 @@ const Appearance = ({navigation}: Props) => {
         <SettingsSection title="Home">
           <SettingsSwitchRow
             title="Hamburger menu"
+            icon="menu"
             description="Show the provider menu button on Home"
             value={showHamburgerMenu}
             onValueChange={setShowHamburgerMenu}
           />
           <SettingsSwitchRow
             title="Continue watching"
+            icon="history"
             description="Show the Continue watching row on Home. Playback positions are still saved."
             value={showContinueWatching}
             onValueChange={setShowContinueWatching}

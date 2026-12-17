@@ -534,7 +534,7 @@ const Settings = ({navigation}: Props) => {
                   <SettingsRow
                     title="Appearance"
                     description="Theme mode, background, colors, and layout"
-                    icon="palette-outline"
+                    icon="brush"
                     onPress={() => navigation.navigate('Appearance')}
                   />
                   <SettingsRow
@@ -564,7 +564,7 @@ const Settings = ({navigation}: Props) => {
                   <SettingsRow
                     title="Data management"
                     description="Backups, cache, watch progress, and sync"
-                    icon="database-outline"
+                    icon="hard-drive"
                     divider={false}
                     onPress={() => navigation.navigate('DataManagement')}
                   />

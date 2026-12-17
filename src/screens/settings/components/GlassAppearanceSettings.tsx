@@ -46,6 +46,7 @@ export default function GlassAppearanceSettings() {
     <>
       <SettingsSliderRow
         title="Glass intensity"
+        icon="tune-variant"
         description="Adjust the tint, highlight and available blur. Off keeps a solid finish."
         value={draft}
         min={0}
@@ -91,6 +92,7 @@ export default function GlassAppearanceSettings() {
       {supported && (
         <SettingsSwitchRow
           title="Blur effects"
+          icon="blur"
           description={
             dark
               ? 'Use live backdrop blur on supported surfaces. Turn off for a lighter glass finish.'

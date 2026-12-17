@@ -1,20 +1,35 @@
 import {Platform, StyleSheet, type TextStyle} from 'react-native';
+import {vegaFontFamily} from '../../theme/typography';
 
-// Match the Settings type scale in BitChord 1189e6a. Use the device's system
-// face for these weights (SF on iOS, native sans fallback on Android).
-const fontFamily = Platform.select({ios: 'System', android: 'sans-serif'});
+type SettingsWeight = '400' | '600' | '700' | '800';
 
-const type = (
-  fontSize: number,
-  fontWeight: TextStyle['fontWeight'],
-  letterSpacing = 0,
-): TextStyle => ({fontFamily, fontSize, fontWeight, letterSpacing, lineHeight: undefined});
+export function settingsTypographyFor(platform: string) {
+  const type = (
+    fontSize: number,
+    weight: SettingsWeight,
+    letterSpacing = 0,
+    face: 'display' | 'ui' = 'ui',
+  ): TextStyle => {
+    // Keep BitChord's sizes and tracking. iOS can use its system SF face; Android
+    // uses the closest weight already shipped with VEGA (Inter / Inter Display).
+    const androidWeight = weight === '800' ? '700' : weight === '600' ? '500' : weight;
+    return {
+      fontFamily: platform === 'ios' ? 'System' : vegaFontFamily(face, androidWeight, platform),
+      fontSize,
+      fontWeight: platform === 'android' ? androidWeight : weight,
+      letterSpacing,
+      lineHeight: undefined,
+    };
+  };
 
-export const settingsType = StyleSheet.create({
-  title: type(34, '800', -0.8),
-  subpageTitle: type(22, '700', -0.4),
-  dialogTitle: type(20, '700', -0.3),
-  rowTitle: type(16, '400'),
-  rowSubtitle: type(14, '400'),
-  sectionLabel: type(11, '600'),
-});
+  return StyleSheet.create({
+    title: type(34, '800', -0.8, 'display'),
+    subpageTitle: type(22, '700', -0.4, 'display'),
+    dialogTitle: type(20, '700', -0.3, 'display'),
+    rowTitle: type(16, '400'),
+    rowSubtitle: type(14, '400'),
+    sectionLabel: type(11, '600'),
+  });
+}
+
+export const settingsType = settingsTypographyFor(Platform.OS);

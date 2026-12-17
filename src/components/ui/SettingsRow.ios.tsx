@@ -1,7 +1,8 @@
 import {SettingsSearchAnchor} from './SettingsSearchTarget';
-import AppIcon from './AppIcon';
+import type {AppIconName} from './AppIcon';
+import {SettingsRowChevron, SettingsRowGlyph, SettingsRowRule} from './SettingsRowChrome';
 import React, {ReactNode} from 'react';
-import {Pressable, StyleSheet, View} from 'react-native';
+import {Pressable, View} from 'react-native';
 import {useM3Colors} from '../../theme/M3PaletteContext';
 import AppText from './Text';
 import {settingsType} from './settingsTypography';
@@ -10,7 +11,7 @@ import SettingsPressMotion from './SettingsPressMotion';
 interface SettingsRowProps {
   title: string;
   description?: string;
-  icon?: React.ComponentProps<typeof AppIcon>['name'];
+  icon?: AppIconName;
   onPress?: () => void;
   onFocus?: () => void;
   trailing?: ReactNode;
@@ -31,6 +32,7 @@ const SettingsRow = React.forwardRef<View, SettingsRowProps>(
     ref,
   ) => {
     const colors = useM3Colors();
+    const leadingIcon = icon ?? (onPress ? 'tune-variant' : undefined);
 
     const content = (
       <SettingsSearchAnchor label={title}>
@@ -43,24 +45,8 @@ const SettingsRow = React.forwardRef<View, SettingsRowProps>(
               paddingHorizontal: 16,
               paddingVertical: 12,
             }}>
-            {icon ? (
-              <View
-                style={{
-                  width: 24,
-                  height: 24,
-                  marginEnd: 14,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}>
-                <AppIcon
-                  name={icon}
-                  size={21}
-                  color={colors.onSurfaceVariant}
-                  pointerEvents="none"
-                />
-              </View>
-            ) : null}
-            <View style={{flex: 1, marginRight: 10}}>
+            {leadingIcon ? <SettingsRowGlyph name={leadingIcon} /> : null}
+            <View style={{flex: 1, marginEnd: 12}}>
               <AppText role="titleMedium" className="text-m3-on-surface" style={settingsType.rowTitle}>
                 {title}
               </AppText>
@@ -72,36 +58,14 @@ const SettingsRow = React.forwardRef<View, SettingsRowProps>(
                 </AppText>
               ) : null}
             </View>
-            {trailing ? (
+            {trailing || onPress ? (
               <View style={{flexDirection: 'row', alignItems: 'center', gap: 6}}>
                 {trailing}
-                {onPress ? (
-                  <AppIcon
-                    name="chevron-right"
-                    size={20}
-                    color={colors.onSurfaceVariant}
-                    pointerEvents="none"
-                  />
-                ) : null}
+                {onPress ? <SettingsRowChevron /> : null}
               </View>
-            ) : onPress ? (
-              <AppIcon
-                name="chevron-right"
-                size={20}
-                color={colors.onSurfaceVariant}
-                pointerEvents="none"
-              />
             ) : null}
           </View>
-          {divider ? (
-            <View
-              style={{
-                height: StyleSheet.hairlineWidth,
-                marginStart: icon ? 54 : 16,
-                backgroundColor: colors.outlineVariant,
-              }}
-            />
-          ) : null}
+          {divider ? <SettingsRowRule withGlyph={!!leadingIcon} /> : null}
         </View>
       </SettingsSearchAnchor>
     );

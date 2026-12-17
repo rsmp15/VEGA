@@ -1,6 +1,6 @@
 import {SettingsSearchAnchor} from './SettingsSearchTarget';
 import {registerInteractionCommit} from '../../lib/performance/idleWork';
-import AppIcon from './AppIcon';
+import AppIcon, {type AppIconName} from './AppIcon';
 import {Host, Slider} from '../../platform/controls';
 import {fillMaxWidth} from '../../platform/controlModifiers';
 import React, {useCallback, useRef} from 'react';
@@ -12,11 +12,12 @@ import {isTV} from '../../lib/tv';
 import {TVFocusable} from '../tv/TVFocusable';
 import AppText from './Text';
 import {settingsType} from './settingsTypography';
+import {SettingsRowGlyph, SettingsRowRule} from './SettingsRowChrome';
 
 interface SettingsSliderRowProps {
   title: string;
   description?: string;
-  icon?: React.ComponentProps<typeof AppIcon>['name'];
+  icon?: AppIconName;
   value: number;
   min: number;
   max: number;
@@ -116,26 +117,10 @@ const SettingsSliderRow = ({
 
   return (
     <SettingsSearchAnchor label={title}>
-      <View
-        className="px-4 py-3"
-        style={{
-          borderBottomColor: colors.outlineVariant,
-          borderBottomWidth: divider ? 1 : 0,
-        }}>
+      <View className="px-4 py-3">
         <View className="flex-row items-center justify-between">
           <View className="flex-row items-center flex-1 mr-2">
-            {icon ? (
-              <View
-                className="mr-3 h-10 w-10 items-center justify-center rounded-xl"
-                style={{backgroundColor: colors.secondaryContainer}}>
-                <AppIcon
-                  name={icon}
-                  size={21}
-                  color={colors.onSecondaryContainer}
-                  pointerEvents="none"
-                />
-              </View>
-            ) : null}
+            {icon ? <SettingsRowGlyph name={icon} /> : null}
             <View className="flex-1">
               <AppText role="titleMedium" className="text-m3-on-surface" style={!isTV ? settingsType.rowTitle : undefined}>
                 {title}
@@ -287,6 +272,7 @@ const SettingsSliderRow = ({
           )}
         </View>
       </View>
+      {divider ? <SettingsRowRule withGlyph={!!icon} /> : null}
     </SettingsSearchAnchor>
   );
 };
