@@ -23,6 +23,7 @@ import {useBrowsingProvider, useVisibleInstalledProviders} from '../../lib/hooks
 import useTitlePreviewStore from '../../lib/zustand/titlePreviewStore';
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {useFocusEffect, useIsFocused} from '@react-navigation/native';
+import {PHONE_HERO_HEIGHT, TV_HERO_HEIGHT} from '../../theme/cinema';
 import SoftTopBlur from '../../components/ui/SoftTopBlur';
 import Animated, {useAnimatedStyle, useSharedValue} from 'react-native-reanimated';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -200,7 +201,7 @@ const Home = ({}: Props) => {
     }
     setStatusBarScrimVisible(offsetY > 12);
     setIsAtTop(offsetY <= 0);
-    setHeroVisible(offsetY < 410);
+    setHeroVisible(offsetY < (isTV ? TV_HERO_HEIGHT : PHONE_HERO_HEIGHT));
   }, [pinned, underlap, overscrollPull]);
 
   // Heroes are kept per provider, so a refetch does not pick new ones.
@@ -417,7 +418,7 @@ const Home = ({}: Props) => {
     [errorComponent],
   );
 
-  const topIconColor = lightSurface && !isAtTop ? colors.onBackground : '#fff';
+  const topIconColor = lightSurface ? colors.onBackground : '#FFFFFF';
 
   // Early return for no providers
   if (
@@ -463,7 +464,7 @@ const Home = ({}: Props) => {
             swipeEdgeWidth={disableDrawer ? 0 : 70}
             swipeEnabled={!disableDrawer && !isTV}
             renderDrawerContent={renderDrawerContent}>
-            <FocusedStatusBar style={lightSurface && statusBarScrimVisible ? 'dark' : 'light'} />
+            <FocusedStatusBar style={lightSurface && (!isTV || statusBarScrimVisible) ? 'dark' : 'light'} />
 
             {pinned && (
               <Animated.View
@@ -526,6 +527,7 @@ const Home = ({}: Props) => {
                 )}
                 <Animated.View pointerEvents="box-none" style={[{marginHorizontal: 16, flexDirection: 'row', justifyContent: showMenu && !disableDrawer ? 'space-between' : 'flex-end'}, controlStyle]}>
                   {showMenu && !disableDrawer && <HeroTopButton icon="menu" iconColor={topIconColor} label="Open provider drawer" onPress={openDrawer} />}
+                  <AppText accessibilityRole="header" numberOfLines={1} role="titleMediumEmphasized" style={{color: topIconColor, flex: 1, alignSelf: 'center', letterSpacing: 4, marginHorizontal: 10}}>VEGA</AppText>
                   <HeroTopButton icon="magnify" iconColor={topIconColor} label={`Search in ${provider.display_name}`} onPress={() => setSearchOpen(true)} />
                 </Animated.View>
                 {(manualRefreshing || pullSpinnerVisible) && (

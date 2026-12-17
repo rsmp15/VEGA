@@ -1,5 +1,5 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import {useWindowDimensions, View} from 'react-native';
+import {StyleSheet, useWindowDimensions, View} from 'react-native';
 import {FlatList} from 'react-native-gesture-handler';
 import React, {
   memo,
@@ -31,6 +31,7 @@ import {TVFocusable, TVFocusGuide} from './tv';
 import {useTVFocusBorderColor} from '../lib/tv/useTVFocusBorderColor';
 
 import AppText from './ui/Text';
+import {CINEMA_GUTTER, CINEMA_POSTER_RADIUS} from '../theme/cinema';
 import {beginUIInteraction, endUIInteraction} from '../lib/performance/idleWork';
 
 const SKELETON_CARD_SPAN = 136;
@@ -103,7 +104,7 @@ const SliderPosterItem = memo(
         poster={item.image}
         width={cardWidth}
         aspectRatio={item.aspectRatio}
-        borderRadius={item.borderRadius}
+        borderRadius={item.borderRadius ?? (isTV ? undefined : CINEMA_POSTER_RADIUS)}
         cornerTag={item.cornerTag || item.tag}
         onPress={handlePress}
         onLongPress={preview ? handleLongPress : undefined}
@@ -271,20 +272,22 @@ const Slider = ({
   return (
     <TVFocusGuide
       autoFocus={false}
-      style={{gap: 14, marginTop: 28, overflow: 'visible'}}>
+      style={{gap: 8, marginTop: 26, overflow: 'visible'}}>
       <View
         style={{
           alignItems: 'center',
           flexDirection: 'row',
           justifyContent: 'space-between',
-          paddingHorizontal: 20,
+          paddingHorizontal: CINEMA_GUTTER,
+          gap: 10,
         }}>
+        {!isTV && <View accessibilityElementsHidden importantForAccessibility="no" style={{backgroundColor: colors.primary, borderRadius: 2, height: 15, width: 3}} />}
         <AppText
+          accessibilityRole="header"
           role="titleLargeEmphasized"
           style={{
             color: colors.onBackground,
             flex: 1,
-            marginRight: 12,
             minWidth: 0,
           }}
           numberOfLines={1}>
@@ -302,9 +305,11 @@ const Slider = ({
               alignItems: 'center',
               backgroundColor: colors.surfaceContainerHigh,
               borderRadius: 18,
+              borderColor: colors.outlineVariant,
+              borderWidth: StyleSheet.hairlineWidth,
               flexShrink: 0,
               justifyContent: 'center',
-              minHeight: 36,
+              minHeight: 44,
               // The chevron glyph has ~6dp of empty space on its right, so
               // less right padding makes both sides look even.
               paddingLeft: 14,
@@ -375,7 +380,7 @@ const Slider = ({
           style={{overflow: 'visible'}}
           contentContainerStyle={{
             paddingVertical: 12,
-            paddingHorizontal: 20,
+            paddingHorizontal: CINEMA_GUTTER,
             overflow: 'visible',
           }}
           ItemSeparatorComponent={SliderSeparator}

@@ -17,6 +17,7 @@ import useDownloadsStore from '../lib/zustand/downloadsStore';
 import useContinueWatchingStore, {
   type ContinueWatchingItem,
 } from '../lib/zustand/continueWatchingStore';
+import {CINEMA_GUTTER, CINEMA_POSTER_RADIUS} from '../theme/cinema';
 import {useM3Colors} from '../theme/M3PaletteContext';
 import MediaPosterCard from './MediaPosterCard';
 import AppText from './ui/Text';
@@ -67,6 +68,7 @@ const ContinueWatchingCard = ({
         subtitle={episodeTitle}
         poster={poster}
         width={width}
+        borderRadius={isTV ? undefined : CINEMA_POSTER_RADIUS}
         selected={selected}
         selectionMode={selectionMode}
         onPress={() => onOpen(item)}
@@ -265,13 +267,14 @@ const ContinueWatching = ({localOnly = false}: {localOnly?: boolean}) => {
   const isAllSelected = items.length > 0 && selectedIds.size === items.length;
 
   return (
-    <View style={{gap: 14, marginTop: 28}}>
+    <View style={{gap: 8, marginTop: 26}}>
       <View
         style={{
           alignItems: 'center',
           flexDirection: 'row',
           justifyContent: 'space-between',
-          paddingHorizontal: 20,
+          paddingHorizontal: CINEMA_GUTTER,
+          gap: 10,
         }}>
         {isSelectionMode ? (
           <View
@@ -314,12 +317,12 @@ const ContinueWatching = ({localOnly = false}: {localOnly?: boolean}) => {
             </AppText>
           </View>
         ) : (
-          <AppText
-            role="titleLargeEmphasized"
-            numberOfLines={1}
-            style={{color: colors.onBackground, flex: 1}}>
-            Continue watching
-          </AppText>
+          <>
+            {!isTV && <View accessibilityElementsHidden importantForAccessibility="no" style={{backgroundColor: colors.primary, borderRadius: 2, height: 15, width: 3}} />}
+            <AppText accessibilityRole="header" role="titleLargeEmphasized" numberOfLines={1} style={{color: colors.onBackground, flex: 1}}>
+              Continue watching
+            </AppText>
+          </>
         )}
 
         {/* Delete button where the see all button appears in slider */}
@@ -435,7 +438,7 @@ const ContinueWatching = ({localOnly = false}: {localOnly?: boolean}) => {
         style={{overflow: 'visible'}}
         contentContainerStyle={{
           paddingVertical: 12,
-          paddingHorizontal: 20,
+          paddingHorizontal: CINEMA_GUTTER,
           overflow: 'visible',
         }}
         ItemSeparatorComponent={() => <View style={{width: 14}} />}
