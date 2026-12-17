@@ -29,6 +29,7 @@ import {
   type MoviePrimaryActionProps,
 } from './MovieHeroActionFallback';
 import {MOVIE_MATTE, MOVIE_WHITE} from './MovieInfoSections';
+import {MOVIE_PRIMARY_MIN_WIDTH} from './movieInfoGeometry';
 
 function useNativeButtonAppearance() {
   const reducedMotion = useAppReducedMotion();
@@ -58,14 +59,14 @@ export function MoviePrimaryAction(props: MoviePrimaryActionProps) {
         <HStack
           alignment="center"
           spacing={7}
-          modifiers={[frame({minWidth: 112, minHeight: 44}), contentShape(shapes.capsule())]}>
+          modifiers={[frame({minWidth: MOVIE_PRIMARY_MIN_WIDTH - 32, minHeight: 44}), contentShape(shapes.capsule())]}>
           <Image
             systemName={props.label === 'Play' ? 'play.fill' : 'chevron.down'}
             size={16}
             color={MOVIE_MATTE}
             modifiers={[accessibilityHidden()]}
           />
-          <Text modifiers={[font({textStyle: 'callout', weight: 'semibold'}), foregroundStyle(MOVIE_MATTE)]}>
+          <Text modifiers={[font({textStyle: 'headline', weight: 'semibold'}), foregroundStyle(MOVIE_MATTE)]}>
             {props.label}
           </Text>
         </HStack>

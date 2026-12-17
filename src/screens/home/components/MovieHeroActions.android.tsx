@@ -11,6 +11,7 @@ import {
   type MoviePrimaryActionProps,
 } from './MovieHeroActionFallback';
 import {MOVIE_MATTE, MOVIE_WHITE} from './MovieInfoSections';
+import {MOVIE_ACTION_HEIGHT, MOVIE_PRIMARY_MIN_WIDTH} from './movieInfoGeometry';
 
 // Compose's exported Button merges the visible Text into its native accessible
 // button node. Its semantics modifier in 57.0.9 only accepts contentType; it
@@ -28,14 +29,14 @@ export function MoviePrimaryAction(props: MoviePrimaryActionProps) {
         onClick={props.onPress}
         colors={{containerColor: MOVIE_WHITE, contentColor: MOVIE_MATTE}}
         contentPadding={{start: 20, end: 20, top: 10, bottom: 10}}
-        modifiers={[defaultMinSize({minWidth: 148, minHeight: 50}), testID(MOVIE_PRIMARY_ACTION_ID)]}>
+        modifiers={[defaultMinSize({minWidth: MOVIE_PRIMARY_MIN_WIDTH, minHeight: MOVIE_ACTION_HEIGHT}), testID(MOVIE_PRIMARY_ACTION_ID)]}>
         <Row horizontalArrangement={{spacedBy: 7}} verticalAlignment="center">
           <RNHostView matchContents>
             <View pointerEvents="none" importantForAccessibility="no-hide-descendants" style={styles.icon}>
               <AppIcon name={getMoviePrimaryGlyph(props.label)} color={MOVIE_MATTE} size={18} />
             </View>
           </RNHostView>
-          <Text color={MOVIE_MATTE} style={{typography: 'labelLarge', fontWeight: '700'}}>
+          <Text color={MOVIE_MATTE} style={{typography: 'labelLarge', fontSize: 17, fontWeight: '700'}}>
             {props.label}
           </Text>
         </Row>

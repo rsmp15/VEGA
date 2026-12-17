@@ -7,10 +7,11 @@ import SkeletonLoader from '../../../components/Skeleton';
 import {Toast} from '../../../platform/feedback';
 import {validateProviderUrl} from '../../../lib/sandbox/urlGuard';
 import {useM3Colors} from '../../../theme/M3PaletteContext';
+import {getMovieTrailerWidth, MOVIE_CONTENT_INSET, MOVIE_TRAILER_GAP} from './movieInfoGeometry';
 
-export const MOVIE_MATTE = '#0D0F13';
+export const MOVIE_MATTE = '#030E10';
 export const MOVIE_WHITE = '#FAFAFA';
-export const MOVIE_MUTED = '#CFD4DC';
+export const MOVIE_MUTED = '#BCC6CD';
 
 type MovieTrailer = {url: string; label: string};
 
@@ -93,14 +94,22 @@ export function getMovieRating(value: unknown): string | undefined {
   return text.match(/^(10(?:\.0+)?|[0-9](?:\.\d+)?)\s*(?:\/\s*10)?$/)?.[1];
 }
 
-const ReadMore = ({expanded, onToggle}: {expanded: boolean; onToggle: () => void}) => (
+const ReadMore = ({expanded, inLine, onToggle}: {expanded: boolean; inLine: boolean; onToggle: () => void}) => (
   <Pressable
     accessibilityRole="button"
     accessibilityLabel={expanded ? 'Show less synopsis' : 'Read more synopsis'}
     accessibilityState={{expanded}}
     onPress={onToggle}
-    style={({pressed}) => [styles.moreTouch, pressed && styles.pressed]}>
-    <AppText role="labelMediumEmphasized" style={styles.moreLabel}>{expanded ? 'Less' : 'More'}</AppText>
+    style={({pressed}) => [styles.moreTouch, inLine && styles.moreInline, pressed && styles.pressed]}>
+    {inLine ? <LinearGradient
+      pointerEvents="none"
+      start={{x: 0, y: 0.5}}
+      end={{x: 1, y: 0.5}}
+      colors={['rgba(3,14,16,0)', MOVIE_MATTE, MOVIE_MATTE]}
+      locations={[0, 0.22, 1]}
+      style={styles.moreFade}
+    /> : null}
+    <AppText role="labelLargeEmphasized" style={styles.moreLabel}>{expanded ? 'LESS' : 'MORE'}</AppText>
   </Pressable>
 );
 
@@ -110,11 +119,14 @@ export function MovieHeroSummary({
   synopsis?: string; loading: boolean; expanded: boolean; onToggle: () => void;
   year?: string; runtime?: string; rating?: string;
 }) {
+  const {width, fontScale} = useWindowDimensions();
   const detail = synopsis?.trim();
   const glyphs = detail ? Array.from(detail) : [];
-  const expandable = glyphs.length > 144;
-  const initial = expandable && !expanded ? glyphs.slice(0, 144).join('') : detail;
-  const shortened = expandable && !expanded && initial
+  const expandable = glyphs.length > 104;
+  const collapsed = expandable && !expanded;
+  const inLine = collapsed && width >= 330 && fontScale <= 1.25;
+  const initial = collapsed ? glyphs.slice(0, 144).join('') : detail;
+  const shortened = collapsed && initial && glyphs.length > 144
     ? `${initial.replace(/\s+\S*$/, '').trimEnd()}…`
     : initial;
   const facts = [year, runtime].filter(Boolean).join(' · ');
@@ -128,17 +140,23 @@ export function MovieHeroSummary({
         </View>
       ) : detail ? (
         <View style={styles.synopsisRow}>
-          <AppText role="bodyMedium" style={styles.synopsis}>{shortened}</AppText>
-          {expandable ? <ReadMore expanded={expanded} onToggle={onToggle} /> : null}
+          <AppText
+            testID="movie-hero-synopsis"
+            role="bodyLarge"
+            numberOfLines={inLine ? 2 : undefined}
+            style={[styles.synopsis, inLine && styles.synopsisInline]}>
+            {shortened}
+          </AppText>
+          {expandable ? <ReadMore expanded={expanded} inLine={inLine} onToggle={onToggle} /> : null}
         </View>
       ) : null}
       {facts || rating ? (
-        <View style={styles.facts}>
-          {facts ? <AppText role="bodyMedium" style={styles.heroFact}>{facts}</AppText> : null}
+        <View testID="movie-hero-facts" style={styles.facts}>
+          {facts ? <AppText role="bodyLarge" style={styles.heroFact}>{facts}</AppText> : null}
           {rating ? (
             <View accessible accessibilityLabel={`Rating ${rating} out of 10`} style={styles.rating}>
               <AppIcon name="star" color={MOVIE_MUTED} size={13} />
-              <AppText role="bodyMedium" style={styles.heroFact}>{rating}/10</AppText>
+              <AppText role="bodyLarge" style={styles.heroFact}>{rating}/10</AppText>
             </View>
           ) : null}
         </View>
@@ -167,7 +185,7 @@ function TrailerCard({item, artwork, width}: {item: MovieTrailer; artwork?: stri
       accessibilityHint="Opens in another app"
       onPress={() => void Linking.openURL(item.url).catch(() => Toast.show('Could not open trailer', Toast.SHORT))}
       style={({pressed}) => [{width}, pressed && styles.pressed]}>
-      <View style={[styles.trailerArt, {backgroundColor: colors.surfaceContainerHighest, borderColor: colors.outlineVariant}]}>
+      <View testID="movie-trailer-card-art" style={[styles.trailerArt, {backgroundColor: colors.surfaceContainerHighest, borderColor: colors.outlineVariant}]}>
         {preview && failed !== preview ? (
           <Image
             accessible={false}
@@ -183,7 +201,7 @@ function TrailerCard({item, artwork, width}: {item: MovieTrailer; artwork?: stri
           <AppIcon name="play" color={MOVIE_WHITE} size={22} />
         </View>
       </View>
-      <AppText role="labelLargeEmphasized" numberOfLines={2} style={{color: colors.onSurface, marginTop: 8}}>
+      <AppText role="labelLargeEmphasized" numberOfLines={2} style={{color: MOVIE_WHITE, marginTop: 8}}>
         {item.label}
       </AppText>
     </Pressable>
@@ -197,10 +215,12 @@ export function MovieTrailerSection({
 }) {
   const {width} = useWindowDimensions();
   if (!trailers.length) return null;
-  const cardWidth = Math.min(428, Math.max(180, width - (trailers.length > 1 ? 73 : 36)));
+  const cardWidth = getMovieTrailerWidth(width);
   return (
-    <View testID="movie-trailer-section" style={styles.section}>
-      <View style={styles.headingInset}><MovieSectionHeading>Trailers</MovieSectionHeading></View>
+    <View testID="movie-trailer-section" style={styles.trailerSection}>
+      <View style={styles.headingInset}>
+        <AppText accessibilityRole="header" role="titleLargeEmphasized" style={styles.trailerHeading}>Trailers</AppText>
+      </View>
       <ScrollView
         horizontal
         directionalLockEnabled
@@ -284,20 +304,25 @@ export function MovieAboutSection({
 }
 
 const styles = StyleSheet.create({
-  heroSummary: {width: '100%', maxWidth: 520, alignSelf: 'center', paddingHorizontal: 18, paddingTop: 4, paddingBottom: 16, gap: 4},
-  synopsisRow: {flexDirection: 'row', alignItems: 'flex-end', gap: 8},
-  synopsis: {flex: 1, color: MOVIE_MUTED, lineHeight: 21},
+  heroSummary: {width: '100%', maxWidth: 590, alignSelf: 'center', paddingHorizontal: MOVIE_CONTENT_INSET, paddingBottom: 14, gap: 6},
+  synopsisRow: {position: 'relative'},
+  synopsis: {color: MOVIE_MUTED, lineHeight: 21, includeFontPadding: false},
+  synopsisInline: {minHeight: 42},
   synopsisSkeleton: {gap: 6, paddingVertical: 4},
-  moreTouch: {minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center'},
-  moreLabel: {color: MOVIE_WHITE, backgroundColor: 'rgba(246,249,255,0.16)', paddingHorizontal: 7, paddingVertical: 3, borderRadius: 7},
-  facts: {flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 12, rowGap: 4, minHeight: 22},
-  heroFact: {color: MOVIE_MUTED},
+  moreTouch: {alignSelf: 'flex-end', minHeight: 44, minWidth: 52, justifyContent: 'flex-end', alignItems: 'flex-end'},
+  moreInline: {position: 'absolute', bottom: 0, end: 0, paddingStart: 12},
+  moreFade: {position: 'absolute', bottom: 0, start: 0, end: 0, height: 21},
+  moreLabel: {color: MOVIE_WHITE, backgroundColor: 'rgba(246,249,255,0.15)', fontSize: 14, lineHeight: 19, paddingHorizontal: 8, borderRadius: 10, overflow: 'hidden', includeFontPadding: false},
+  facts: {flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 9, rowGap: 4, minHeight: 22},
+  heroFact: {color: MOVIE_MUTED, lineHeight: 22, includeFontPadding: false},
   rating: {flexDirection: 'row', alignItems: 'center', gap: 4},
   section: {gap: 10, paddingTop: 15, paddingBottom: 6},
   sectionInset: {paddingHorizontal: 18},
-  headingInset: {paddingHorizontal: 18},
-  rail: {paddingHorizontal: 18, gap: 12},
-  trailerArt: {aspectRatio: 16 / 9, borderRadius: 16, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center'},
+  trailerSection: {backgroundColor: '#000000', gap: 12, paddingTop: 17, paddingBottom: 14},
+  trailerHeading: {color: MOVIE_WHITE, fontSize: 23, lineHeight: 30, includeFontPadding: false},
+  headingInset: {paddingHorizontal: MOVIE_CONTENT_INSET},
+  rail: {paddingHorizontal: MOVIE_CONTENT_INSET, gap: MOVIE_TRAILER_GAP},
+  trailerArt: {aspectRatio: 16 / 9, borderRadius: 14, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center'},
   trailerPlay: {backgroundColor: 'rgba(13,15,19,0.72)', width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center'},
   infoCard: {borderWidth: StyleSheet.hairlineWidth, borderRadius: 16, paddingHorizontal: 13, paddingVertical: 5, gap: 1},
   factRow: {minHeight: 37, paddingVertical: 7, flexDirection: 'row', alignItems: 'baseline', gap: 10},

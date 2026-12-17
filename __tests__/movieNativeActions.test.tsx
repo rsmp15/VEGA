@@ -65,7 +65,7 @@ it('uses native SwiftUI styles, button labels, filled hit shapes and persistent 
   expect(buttonStyle(primary)).toBe('glassProminent');
   expect(primary.props.modifiers).toContainEqual({name: 'accessibilityLabel', args: ['Play']});
   expect(primary.findByType('NativeSwiftUIStack' as any).props.modifiers).toEqual([
-    {name: 'frame', args: [{minWidth: 112, minHeight: 44}]},
+    {name: 'frame', args: [{minWidth: 137, minHeight: 44}]},
     {name: 'contentShape', args: [{shape: 'capsule'}]},
   ]);
   expect(buttonStyle(save)).toBe('glass');

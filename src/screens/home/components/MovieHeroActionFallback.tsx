@@ -4,6 +4,7 @@ import AppIcon from '../../../components/ui/AppIcon';
 import AppText from '../../../components/ui/Text';
 import CinemaGlassButton from '../../../components/ui/CinemaGlassButton';
 import {MOVIE_MATTE, MOVIE_WHITE} from './MovieInfoSections';
+import {MOVIE_ACTION_HEIGHT, MOVIE_PRIMARY_MIN_WIDTH} from './movieInfoGeometry';
 
 export const MOVIE_SAVED_GREEN = '#50E787';
 export const MOVIE_PRIMARY_ACTION_ID = 'movie-hero-primary';
@@ -47,12 +48,12 @@ export function MovieLibraryActionFallback({saved, expanded, onPress}: MovieLibr
       accessibilityLabel={getMovieLibraryActionLabel(saved)}
       accessibilityState={{expanded}}
       onPress={onPress}
-      cornerRadius={25}
+      cornerRadius={MOVIE_ACTION_HEIGHT / 2}
       style={styles.libraryCircle}>
       <AppIcon
         name={saved ? 'check' : 'plus'}
         color={saved ? MOVIE_SAVED_GREEN : MOVIE_WHITE}
-        size={25}
+        size={22}
         strokeWidth={2.35}
       />
     </CinemaGlassButton>
@@ -61,14 +62,14 @@ export function MovieLibraryActionFallback({saved, expanded, onPress}: MovieLibr
 
 const styles = StyleSheet.create({
   primary: {
-    minHeight: 50, minWidth: 148, borderRadius: 25, backgroundColor: MOVIE_WHITE,
+    minHeight: MOVIE_ACTION_HEIGHT, minWidth: MOVIE_PRIMARY_MIN_WIDTH, borderRadius: MOVIE_ACTION_HEIGHT / 2, backgroundColor: MOVIE_WHITE,
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7,
     paddingHorizontal: 22, paddingVertical: 7, maxWidth: '80%',
   },
-  primaryLabel: {color: MOVIE_MATTE},
+  primaryLabel: {color: MOVIE_MATTE, fontSize: 17, lineHeight: 22},
   libraryCircle: {
-    width: 50, height: 50, alignItems: 'center', justifyContent: 'center',
-    backgroundColor: 'rgba(13,15,19,0.52)',
+    width: MOVIE_ACTION_HEIGHT, height: MOVIE_ACTION_HEIGHT, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: 'rgba(246,249,255,0.16)',
   },
   pressed: {opacity: 0.8},
 });

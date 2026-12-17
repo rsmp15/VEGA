@@ -666,6 +666,7 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
                     libraryPickerOpen={collectionPickerVisible}
                     synopsis={movieSynopsis}
                     synopsisLoading={isSynopsisLoading}
+                    hasTrailers={movieTrailers.length > 0}
                     readMore={readMore}
                     primaryLabel={hasSingleMovieSource ? 'Play' : localTitle ? 'Choose video' : 'Choose source'}
                     onBack={navigation.goBack}

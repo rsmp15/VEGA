@@ -1,11 +1,12 @@
 import React, {useState} from 'react';
-import {Image, StyleSheet, View, useWindowDimensions} from 'react-native';
+import {Image, Pressable, StyleSheet, View, useWindowDimensions} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import LinearGradient from 'react-native-linear-gradient';
 import AppIcon from '../../../components/ui/AppIcon';
 import AppText from '../../../components/ui/Text';
 import CinemaGlassButton from '../../../components/ui/CinemaGlassButton';
 import {MovieLibraryAction, MoviePrimaryAction} from './MovieHeroActions';
+import {getMovieHeroGeometry, MOVIE_ACTION_GAP} from './movieInfoGeometry';
 import {normalizeContentTags} from '../../../lib/contentTags';
 import {M3PaletteContext, useM3Colors} from '../../../theme/M3PaletteContext';
 import {
@@ -27,6 +28,7 @@ type Props = {
   libraryPickerOpen: boolean;
   synopsis?: string;
   synopsisLoading: boolean;
+  hasTrailers: boolean;
   readMore: boolean;
   primaryLabel: string;
   onBack: () => void;
@@ -37,22 +39,32 @@ type Props = {
   onToggleSynopsis: () => void;
 };
 
-const HeaderButton = ({icon, label, onPress}: {
-  icon: string; label: string; onPress: () => void;
-}) => (
+const ARTWORK_EDGE = '#15262A';
+const HeaderButton = ({icon, label, onPress, glass}: {
+  icon: string; label: string; onPress: () => void; glass?: boolean;
+}) => glass ? (
   <CinemaGlassButton
     onPress={onPress}
     accessibilityLabel={label}
-    cornerRadius={23}
-    style={styles.circle}>
+    cornerRadius={18}
+    hitSlop={4}
+    style={styles.toolbarGlass}>
     <AppIcon name={icon} color={WHITE} size={22} />
   </CinemaGlassButton>
+) : (
+  <Pressable
+    accessibilityRole="button"
+    accessibilityLabel={label}
+    onPress={onPress}
+    style={({pressed}) => [styles.toolbarButton, pressed && styles.toolbarPressed]}>
+    <AppIcon name={icon} color={WHITE} size={21} />
+  </Pressable>
 );
 
 function MovieTitle({title, logo}: {title: string; logo?: string}) {
   const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
   return (
-    <View style={[styles.titleBlock, logo && status !== 'failed' && styles.titleBlockWithArt]}
+    <View testID="movie-hero-title" style={styles.titleBlock}
       accessible accessibilityRole="header" accessibilityLabel={title}>
       {logo && status !== 'failed' ? (
         <Image
@@ -82,7 +94,7 @@ function HeroArtwork({artwork, fallback, height}: {
   const [failed, setFailed] = useState<string[]>([]);
   const uri = [artwork, fallback].find(value => value && !failed.includes(value));
   return (
-    <View pointerEvents="none" style={[styles.backdrop, {height}]}>
+    <View pointerEvents="none" testID="movie-hero-backdrop" style={[styles.backdrop, {height}]}>
       {uri ? (
         <Image
           testID="movie-hero-artwork"
@@ -97,8 +109,8 @@ function HeroArtwork({artwork, fallback, height}: {
         />
       ) : null}
       <LinearGradient
-        colors={['rgba(13,15,19,0.64)', 'rgba(13,15,19,0.05)', 'rgba(13,15,19,0.16)', 'rgba(13,15,19,0.88)', DARK]}
-        locations={[0, 0.22, 0.51, 0.86, 1]}
+        colors={['rgba(9,15,17,0.33)', 'rgba(9,15,17,0)', 'rgba(9,15,17,0.01)', 'rgba(21,38,42,0.78)', ARTWORK_EDGE]}
+        locations={[0, 0.15, 0.65, 0.91, 1]}
         style={StyleSheet.absoluteFill}
       />
     </View>
@@ -111,7 +123,7 @@ export default function MovieCinematicOverview(props: Props) {
   const colors = useM3Colors();
   const title = props.title?.trim() || 'Unknown title';
   const hasArtwork = Boolean(props.artwork || props.alternateArtwork);
-  const artworkHeight = Math.min(542, Math.max(300, Math.round(Math.min(height * 0.65, width * 1.46))));
+  const geometry = getMovieHeroGeometry(width, height, top);
   const categories = normalizeContentTags(props.genres?.length ? props.genres : props.tags ?? []).slice(0, 2);
   const rating = getMovieRating(props.rating);
   const bodyColors = {...colors, background: DARK, onBackground: WHITE, onSurfaceVariant: MUTED, primary: WHITE} as const;
@@ -119,24 +131,35 @@ export default function MovieCinematicOverview(props: Props) {
   return (
     <M3PaletteContext.Provider value={bodyColors}>
       <View testID="movie-cinematic-overview" style={styles.root}>
-        <HeroArtwork
-          key={JSON.stringify([props.artwork, props.alternateArtwork])}
-          artwork={props.artwork} fallback={props.alternateArtwork} height={artworkHeight}
-        />
-        <View style={[styles.navigation, {top: top + 7, left: left + 14, right: right + 14}]}>
-          <HeaderButton icon="arrow-left" label="Go back" onPress={props.onBack} />
+        {hasArtwork ? (
+          <>
+            <LinearGradient
+              colors={[ARTWORK_EDGE, DARK]}
+              pointerEvents="none"
+              style={[StyleSheet.absoluteFill, {top: geometry.artworkHeight}]}
+            />
+            <HeroArtwork
+              key={JSON.stringify([props.artwork, props.alternateArtwork])}
+              artwork={props.artwork} fallback={props.alternateArtwork} height={geometry.artworkHeight}
+            />
+          </>
+        ) : null}
+        <View testID="movie-hero-toolbar" style={[styles.navigation, {top: top + 3, left: left + 16, right: right + 16}]}>
+          <HeaderButton glass icon="arrow-left" label="Go back" onPress={props.onBack} />
           <View style={styles.toolbarTrailing}>
-            {props.onShare ? <HeaderButton icon="share" label="Share title" onPress={props.onShare} /> : null}
             <HeaderButton icon="dots-vertical" label="More options" onPress={props.onOpenMenu} />
+            {props.onShare ? <HeaderButton icon="share" label="Share title" onPress={props.onShare} /> : null}
           </View>
         </View>
 
-        <View style={[styles.center, {paddingTop: hasArtwork ? Math.max(top + 68, artworkHeight - 111) : top + 68}]}>
+        <View testID="movie-hero-center" style={[styles.center, hasArtwork
+          ? {paddingTop: geometry.titleTop, paddingBottom: 42}
+          : {paddingTop: geometry.artworkFreeTitleTop, paddingBottom: 18}]}>
           <MovieTitle key={JSON.stringify([title, props.logo])} title={title} logo={props.logo} />
-          <AppText role="labelLargeEmphasized" style={styles.centerMetadata}>
+          <AppText role="bodyLarge" style={styles.centerMetadata}>
             {['Movie', ...categories].join(' · ')}
           </AppText>
-          <View style={styles.primaryRow}>
+          <View testID="movie-hero-primary-row" style={styles.primaryRow}>
             {props.onPrimary ? (
               <MoviePrimaryAction label={props.primaryLabel} onPress={props.onPrimary} />
             ) : null}
@@ -157,7 +180,7 @@ export default function MovieCinematicOverview(props: Props) {
           runtime={props.runtime}
           rating={rating}
         />
-        {colors.background !== DARK ? (
+        {!props.hasTrailers && colors.background !== DARK ? (
           <LinearGradient colors={[DARK, colors.background]} style={{height: 13}} pointerEvents="none" />
         ) : null}
       </View>
@@ -169,13 +192,14 @@ const styles = StyleSheet.create({
   root: {backgroundColor: DARK},
   backdrop: {position: 'absolute', top: 0, start: 0, end: 0, overflow: 'hidden'},
   navigation: {position: 'absolute', flexDirection: 'row', justifyContent: 'space-between', zIndex: 2},
-  toolbarTrailing: {flexDirection: 'row', alignItems: 'center', gap: 8},
-  circle: {width: 46, height: 46, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(13,15,19,0.52)'},
-  center: {alignItems: 'center', paddingHorizontal: 20, paddingBottom: 14, gap: 5},
-  titleBlock: {width: '100%', minHeight: 55, maxWidth: 360, alignItems: 'center', justifyContent: 'center'},
-  titleBlockWithArt: {minHeight: 76},
-  titleArt: {height: 76, width: '92%', position: 'absolute'},
+  toolbarTrailing: {flexDirection: 'row', alignItems: 'center'},
+  toolbarButton: {width: 44, height: 44, alignItems: 'center', justifyContent: 'center'},
+  toolbarGlass: {width: 36, height: 36, margin: 4, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(177,200,203,0.15)'},
+  toolbarPressed: {opacity: 0.68},
+  center: {alignItems: 'center', paddingHorizontal: 20},
+  titleBlock: {width: '100%', minHeight: 73, maxWidth: 360, alignItems: 'center', justifyContent: 'center'},
+  titleArt: {height: 68, width: '78%', maxWidth: 222, position: 'absolute'},
   titleText: {color: WHITE, textAlign: 'center'},
-  centerMetadata: {color: MUTED, textAlign: 'center'},
-  primaryRow: {justifyContent: 'center', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', width: '100%', gap: 10, marginTop: 10},
+  centerMetadata: {color: MUTED, textAlign: 'center', lineHeight: 22, marginTop: 4, includeFontPadding: false},
+  primaryRow: {justifyContent: 'center', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', width: '100%', gap: MOVIE_ACTION_GAP, marginTop: 19},
 });

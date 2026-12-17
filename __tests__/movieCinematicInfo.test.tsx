@@ -1,5 +1,5 @@
 import React from 'react';
-import {FlatList, Image, Linking, Modal, Platform, Share, View} from 'react-native';
+import {Dimensions, FlatList, Image, Linking, Modal, Platform, Share, StyleSheet, View} from 'react-native';
 import renderer, {act} from 'react-test-renderer';
 import {Button as ComposeButton} from '@expo/ui/jetpack-compose';
 import {requireOptionalNativeModule} from 'expo-modules-core';
@@ -19,9 +19,10 @@ const mockPlay = jest.fn(() => true);
 let mockInfo: any;
 let mockMeta: any;
 let mockIsTV = false;
+let mockSafeTop = 14;
 
 jest.mock('@react-navigation/native', () => ({useIsFocused: () => true, useNavigation: () => mockNavigation, useFocusEffect: jest.fn()}));
-jest.mock('react-native-safe-area-context', () => ({useSafeAreaInsets: () => ({top: 14})}));
+jest.mock('react-native-safe-area-context', () => ({useSafeAreaInsets: () => ({top: mockSafeTop})}));
 jest.mock('expo-status-bar', () => ({StatusBar: 'StatusBar'}));
 jest.mock('react-native-haptic-feedback', () => ({trigger: jest.fn()}));
 jest.mock('react-native-linear-gradient', () => 'Gradient');
@@ -122,7 +123,7 @@ const getSeasons = () => tree.root.findByType('Seasons' as any);
 const getImage = (testID: string) => tree.root.findAllByType(Image).find(node => node.props.testID === testID)!;
 
 beforeEach(() => {
-  jest.clearAllMocks(); mockIsTV = false;
+  jest.clearAllMocks(); mockIsTV = false; mockSafeTop = 14;
   persisted.clear();
   useWatchListStore.setState({watchList: [], collections: watchListStorage.getCollections()});
   useLocalContentStore.setState({titles: []});
@@ -395,7 +396,7 @@ it('routes the Android native primary click to the existing Play and Choose sour
       node.props.modifiers?.some((modifier: {args: unknown[]}) => modifier.args?.[0] === 'movie-hero-primary'),
     )!;
 
-    expect(primary().props.modifiers).toContainEqual({args: [{minWidth: 148, minHeight: 50}]});
+    expect(primary().props.modifiers).toContainEqual({args: [{minWidth: 169, minHeight: 50}]});
     expect(primary().findAll(node => node.props.children === 'Play').length).toBeGreaterThan(0);
     act(() => primary().props.onClick());
     expect(mockPlay).toHaveBeenCalledTimes(1);
@@ -419,4 +420,42 @@ it('routes the Android native primary click to the existing Play and Choose sour
     os.restore();
     nativeModule.mockReturnValue(null);
   }
+});
+
+
+const visualNode = (id: string) =>
+  tree.root.findAll(node => node.props.testID === id).at(-1)!;
+const setWindow = (width: number, height: number, fontScale = 1) =>
+  jest.spyOn(Dimensions, 'get').mockReturnValue({width, height, fontScale, scale: 2.34});
+
+it('anchors the phone Movie Info layout to the measured reference proportions', () => {
+  setWindow(393, 876); mockSafeTop = 26;
+  mockInfo.synopsis = 'Ridge Run follows three friends who race to find the mountain signal after neighbors vanish just before sunrise.';
+  mockMeta.trailers = [{source: 'ABCD1234_-Z', name: 'First look'}];
+  render();
+  expect(StyleSheet.flatten(visualNode('movie-hero-backdrop').props.style)).toMatchObject({height: 444});
+  expect(StyleSheet.flatten(visualNode('movie-hero-toolbar').props.style)).toMatchObject({top: 29, left: 16, right: 16});
+  expect(StyleSheet.flatten(visualNode('movie-hero-center').props.style)).toMatchObject({paddingTop: 374, paddingBottom: 42});
+  expect(StyleSheet.flatten(visualNode('movie-hero-primary-row').props.style)).toMatchObject({gap: 12, marginTop: 19});
+  expect(StyleSheet.flatten(visualNode('movie-hero-summary').props.style)).toMatchObject({paddingHorizontal: 20, paddingBottom: 14});
+  expect(visualNode('movie-hero-synopsis').props.numberOfLines).toBe(2);
+  expect(StyleSheet.flatten(visualNode('movie-trailer-section').props.style)).toMatchObject({backgroundColor: '#000000', paddingTop: 17});
+  expect(findByLabel('First look').props.style({pressed: false})[0]).toMatchObject({width: 241});
+  expect(StyleSheet.flatten(visualNode('movie-trailer-card-art').props.style)).toMatchObject({aspectRatio: 16 / 9, borderRadius: 14});
+});
+
+it('keeps large text and artwork-free movies in normal flow without falling behind the toolbar', () => {
+  setWindow(320, 690, 1.6); mockSafeTop = 31;
+  mockInfo = {...mockInfo, logo: undefined, poster: undefined, image: undefined,
+    synopsis: 'A longer description to verify the accessible read more action remains below text in a narrow viewport. '.repeat(4)};
+  render();
+  expect(tree.root.findAll(node => node.props.testID === 'movie-hero-backdrop')).toHaveLength(0);
+  expect(StyleSheet.flatten(visualNode('movie-hero-center').props.style)).toMatchObject({paddingTop: 86, paddingBottom: 18});
+  expect(visualNode('movie-hero-synopsis').props.numberOfLines).toBeUndefined();
+  const more = findByLabel('Read more synopsis');
+  expect(StyleSheet.flatten(more.props.style({pressed: false}))).toMatchObject({minHeight: 44, minWidth: 52});
+  expect(StyleSheet.flatten(more.props.style({pressed: false})).position).toBeUndefined();
+  act(() => more.props.onPress());
+  expect(findByLabel('Show less synopsis').props.accessibilityState).toEqual({expanded: true});
+  expect(visualNode('movie-hero-synopsis').props.children).toBe(mockInfo.synopsis.trim());
 });
