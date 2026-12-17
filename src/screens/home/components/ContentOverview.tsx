@@ -20,6 +20,7 @@ import {AmbientHeroScrim} from '../../../theme/AmbientBackdrop';
 import SkeletonLoader from '../../../components/Skeleton';
 import AppText from '../../../components/ui/Text';
 import CinemaGlass from '../../../components/ui/CinemaGlass';
+import CinemaGlassButton from '../../../components/ui/CinemaGlassButton';
 import SynopsisText from './SynopsisText';
 import {isTV} from '../../../lib/tv';
 import {TVFocusGuide, TVFocusable} from '../../../components/tv';
@@ -88,6 +89,21 @@ const HeaderIconButton = ({
   onLayout?: () => void;
   preferredFocus?: boolean;
 }) => {
+  if (!isTV) {
+    return (
+      <CinemaGlassButton
+        ref={focusRef}
+        onLayout={onLayout}
+        accessibilityLabel={label}
+        accessibilityRole="button"
+        onPress={onPress}
+        cornerRadius={22}
+        android_ripple={{color: 'rgba(255,255,255,0.17)'}}
+        style={styles.headerButton}>
+        <AppIcon name={icon} size={23} color="#FFFFFF" />
+      </CinemaGlassButton>
+    );
+  }
   return (
     <TVFocusable
       ref={focusRef}

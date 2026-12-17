@@ -1,6 +1,8 @@
 import AppIcon from '../../../components/ui/AppIcon';
-import React from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {
+  Animated,
+  I18nManager,
   Pressable,
   StyleSheet,
   View,
@@ -15,6 +17,10 @@ import {settingsStorage} from '../../../lib/storage';
 import {isTV} from '../../../lib/tv';
 import {useM3Colors} from '../../../theme/M3PaletteContext';
 import {isLightHex, mixHex} from '../../../theme/seeds';
+import {useAppReducedMotion} from '../../../lib/hooks/useAppReducedMotion';
+import useThemeStore from '../../../lib/zustand/themeStore';
+import {glassMaterial} from '../../../theme/glassMaterial';
+import CinemaGlass from '../../../components/ui/CinemaGlass';
 
 const HEX6_REGEX = /^#[0-9a-f]{6}$/i;
 
@@ -46,6 +52,13 @@ function ThemeSegmentedControl<T extends string>({
 }: ThemeSegmentedControlProps<T>) {
   const colors = useM3Colors();
   const isLight = isLightHex(colors.background);
+
+  const intensity = useThemeStore(state => state.glassIntensity);
+  const material = glassMaterial(intensity, !isLight);
+  const [width, setWidth] = useState(0);
+  const selectedIndex = options.findIndex(option => option.value === value);
+  const cellWidth = Math.max(0, (width - 10 - (options.length - 1) * 4) / Math.max(1, options.length));
+  const usesPill = !isTV && material.enabled && selectedIndex >= 0 && cellWidth > 0;
 
   const trackBg = isLight
     ? colors.surfaceContainer
@@ -79,6 +92,7 @@ function ThemeSegmentedControl<T extends string>({
 
   return (
     <View
+      onLayout={!isTV && material.enabled ? event => setWidth(event.nativeEvent.layout.width) : undefined}
       style={[
         styles.track,
         {
@@ -87,6 +101,13 @@ function ThemeSegmentedControl<T extends string>({
         },
         style,
       ]}>
+      {usesPill ? (
+        <MovingSelectionPill
+          width={cellWidth}
+          index={selectedIndex}
+          dark={!isLight}
+        />
+      ) : null}
       {options.map(option => {
         const selected = value === option.value;
         const iconColor = selected ? activeIconColor : colors.onSurfaceVariant;
@@ -94,10 +115,10 @@ function ThemeSegmentedControl<T extends string>({
 
         const segmentStyle = [
           styles.segment,
-          selected && isLight ? styles.activeLightShadow : undefined,
+          selected && isLight && !usesPill ? styles.activeLightShadow : undefined,
           {
-            backgroundColor: selected ? activeBg : 'transparent',
-            borderColor: selected ? activeBorder : 'transparent',
+            backgroundColor: selected && !usesPill ? activeBg : 'transparent',
+            borderColor: selected && !usesPill ? activeBorder : 'transparent',
           },
         ];
 
@@ -173,7 +194,41 @@ function ThemeSegmentedControl<T extends string>({
   );
 }
 
+function MovingSelectionPill({width, index, dark}: {width: number; index: number; dark: boolean}) {
+  const reducedMotion = useAppReducedMotion();
+  const target = (I18nManager.isRTL ? -1 : 1) * index * (width + 4);
+  const travel = useRef(new Animated.Value(target)).current;
+  const previousWidth = useRef(width);
+
+  useEffect(() => {
+    if (reducedMotion || previousWidth.current !== width) {
+      travel.setValue(target);
+      previousWidth.current = width;
+      return;
+    }
+    const animation = Animated.spring(travel, {
+      toValue: target,
+      speed: 20,
+      bounciness: 2,
+      useNativeDriver: true,
+      isInteraction: false,
+    });
+    animation.start();
+    return () => animation.stop();
+  }, [reducedMotion, target, travel, width]);
+
+  return (
+    <Animated.View
+      pointerEvents="none"
+      importantForAccessibility="no"
+      style={[styles.lens, {width, transform: [{translateX: travel}]}]}>
+      <CinemaGlass dark={dark} cornerRadius={12} />
+    </Animated.View>
+  );
+}
+
 const styles = StyleSheet.create({
+  lens: {position: 'absolute', start: 4, top: 4, bottom: 4, borderRadius: 12},
   track: {
     flexDirection: 'row',
     borderRadius: 16,

@@ -1,3 +1,4 @@
+import CinemaGlass from '../../components/ui/CinemaGlass';
 import AppIcon from '../../components/ui/AppIcon';
 import {useFocusEffect, useIsFocused, useNavigation} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
@@ -402,6 +403,7 @@ const Downloads = () => {
                       minHeight: 36,
                       paddingHorizontal: 14,
                     }}>
+                    {!isTV ? <CinemaGlass dark={!isLightHex(colors.background)} cornerRadius={18} /> : null}
                     <AppIcon
                       name="checkbox-multiple-marked-outline"
                       size={18}

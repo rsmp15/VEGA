@@ -1,4 +1,6 @@
 import AppIcon from './AppIcon';
+import CinemaGlass from './CinemaGlass';
+import {isLightHex} from '../../theme/seeds';
 import React, {useState, useRef, useEffect} from 'react';
 import {ColorValue, Pressable, View, findNodeHandle} from 'react-native';
 import {useM3Colors} from '../../theme/M3PaletteContext';
@@ -10,6 +12,8 @@ interface IconButtonProps {
   label: string;
   selected?: boolean;
   filled?: boolean;
+  /** Small header action with lightweight glass; TV/selected state stay native. */
+  glass?: boolean;
   size?: number;
   buttonSize?: number;
   buttonWidth?: number;
@@ -30,6 +34,7 @@ const IconButton = React.forwardRef<View, IconButtonProps>(({
   label,
   selected = false,
   filled = false,
+  glass = false,
   size = 22,
   buttonSize = 40,
   buttonWidth,
@@ -67,11 +72,15 @@ const IconButton = React.forwardRef<View, IconButtonProps>(({
     }
   }, [onNodeHandle]);
   const hasContainer = selected || filled;
+  const showsGlass = glass && !isTV && !selected && !containerColor;
+  const dark = showsGlass ? !isLightHex(colors.background) : false;
   const resolvedContentColor =
-    contentColor || (selected ? colors.onSecondaryContainer : colors.primary);
+    contentColor ||
+    (showsGlass ? (dark ? '#f1f6ff' : '#152439') : selected ? colors.onSecondaryContainer : colors.primary);
   const resolvedButtonWidth = buttonWidth || buttonSize;
   const touchWidth = Math.max(resolvedButtonWidth, 48);
   const touchHeight = Math.max(buttonSize, 48);
+  const radius = buttonWidth ? buttonSize / 2.8 : touchHeight / 2;
   const lastPressTime = React.useRef<number>(0);
   const handlePress = React.useCallback(() => {
     if (disabled || !onPress) return;
@@ -128,7 +137,7 @@ const IconButton = React.forwardRef<View, IconButtonProps>(({
       }}
       style={({pressed}) => ({
         alignItems: 'center',
-        backgroundColor: hasContainer
+        backgroundColor: showsGlass ? 'transparent' : hasContainer
           ? containerColor || colors.secondaryContainer
           : isTV && isFocused
             ? colors.surfaceContainerHighest
@@ -137,13 +146,14 @@ const IconButton = React.forwardRef<View, IconButtonProps>(({
               : 'transparent',
         borderColor: isTV && isFocused ? focusBorderColor : 'transparent',
         borderWidth: isTV && isFocused ? 2 : 0,
-        borderRadius: buttonWidth ? buttonSize / 2.8 : touchHeight / 2,
+        borderRadius: radius,
         height: touchHeight,
         justifyContent: 'center',
         opacity: disabled ? 0.38 : pressed ? 0.8 : 1,
         ...(isTV ? {transform: [{scale: isFocused ? 1.15 : pressed ? 0.9 : 1}]} : {}),
         width: touchWidth,
       })}>
+      {showsGlass ? <CinemaGlass dark={dark} cornerRadius={radius} /> : null}
       <AppIcon
         name={icon}
         size={size}

@@ -440,6 +440,7 @@ const ScrollList = ({route}: Props): React.ReactElement => {
         ]}>
         <CinemaGlass dark={!isLightHex(colors.background)} />
         <IconButton
+          glass
           icon="arrow-left"
           label="Back"
           onPress={() => navigation.goBack()}
@@ -459,6 +460,7 @@ const ScrollList = ({route}: Props): React.ReactElement => {
           </AppText>
         </View>
         <IconButton
+          glass
           icon={viewType === 1 ? 'view-grid-outline' : 'view-list-outline'}
           label={viewType === 1 ? 'Switch to list view' : 'Switch to grid view'}
           onPress={() => {

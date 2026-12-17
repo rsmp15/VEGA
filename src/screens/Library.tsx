@@ -1,4 +1,5 @@
 import {scheduleWhenIdle} from '../lib/performance/idleWork';
+import CinemaGlass from '../components/ui/CinemaGlass';
 import AppIcon from '../components/ui/AppIcon';
 
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
@@ -702,6 +703,7 @@ const Library = () => {
                     justifyContent: 'center',
                     width: 36,
                   }}>
+                  {!isTV ? <CinemaGlass dark={!isLightHex(colors.background)} cornerRadius={18} /> : null}
                   <AppIcon
                     name={searchOpen ? 'close' : 'magnify'}
                     size={20}
@@ -725,6 +727,7 @@ const Library = () => {
                     justifyContent: 'center',
                     width: 36,
                   }}>
+                  {!isTV ? <CinemaGlass dark={!isLightHex(colors.background)} cornerRadius={18} /> : null}
                   <AppIcon name="sort" size={20} color={colors.primary} />
                 </TVFocusable>
                 <TVFocusable
@@ -741,6 +744,7 @@ const Library = () => {
                     justifyContent: 'center',
                     width: 36,
                   }}>
+                  {!isTV ? <CinemaGlass dark={!isLightHex(colors.background)} cornerRadius={18} /> : null}
                   <AppIcon name="folder-play-outline" size={20} color={colors.primary} />
                 </TVFocusable>
                 {editableCollection ? (

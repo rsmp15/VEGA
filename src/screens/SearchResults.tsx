@@ -259,6 +259,7 @@ const SearchResults = ({route, navigation}: Props): React.ReactElement => {
             </TVFocusable>
           ) : (
             <IconButton
+              glass
               icon="arrow-left"
               label="Back"
               onPress={() => navigation.goBack()}
@@ -305,6 +306,7 @@ const SearchResults = ({route, navigation}: Props): React.ReactElement => {
             </TVFocusable>
           ) : (
             <IconButton
+              glass
               icon="arrow-right"
               label="Search again"
               filled

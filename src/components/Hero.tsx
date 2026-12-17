@@ -18,7 +18,6 @@ import {
   useWindowDimensions,
   AppState,
   Image,
-  Pressable,
   StyleSheet,
   View,
   findNodeHandle,
@@ -86,7 +85,7 @@ import {TVFocusable, TVFocusGuide} from './tv';
 import {useTVFocusBorderColor} from '../lib/tv/useTVFocusBorderColor';
 
 import HomeProviderSearch from './HomeProviderSearch';
-import CinemaGlass from './ui/CinemaGlass';
+import CinemaGlassButton from './ui/CinemaGlassButton';
 
 interface HeroProps {
   externalControls?: boolean;
@@ -244,18 +243,16 @@ export const HeroTopButton = React.forwardRef<
 
     const glassDark = filled || iconColor === '#FFFFFF' || iconColor === '#fff';
     return (
-      <Pressable
-        ref={ref as any}
+      <CinemaGlassButton
+        ref={ref}
         onLayout={onLayout}
         accessibilityLabel={label}
-        accessibilityRole="button"
+        accessibilityState={{disabled}}
         disabled={disabled}
         onPress={onPress}
+        dark={glassDark}
         android_ripple={{color: filled ? 'rgba(0,0,0,0.16)' : 'rgba(255,255,255,0.18)', borderless: false}}
         style={{
-          borderRadius: 24,
-          borderColor: glassDark ? 'rgba(255,255,255,0.24)' : 'rgba(34,42,62,0.22)',
-          borderWidth: StyleSheet.hairlineWidth,
           alignItems: 'center',
           height: 48,
           justifyContent: 'center',
@@ -263,13 +260,12 @@ export const HeroTopButton = React.forwardRef<
           overflow: 'hidden',
           width: 48,
         }}>
-        <CinemaGlass dark={glassDark} />
         <AppIcon
           name={icon}
           size={filled ? 25 : 23}
           color={filled ? '#FFFFFF' : iconColor}
         />
-      </Pressable>
+      </CinemaGlassButton>
     );
   },
 );
@@ -856,21 +852,20 @@ const Hero = memo(
                 width: '100%',
               }}>
               {!hero?.link ? null : !isTV ? (
-                <Pressable
-                  ref={watchNowRef as any}
+                <CinemaGlassButton
+                  ref={watchNowRef}
                   onLayout={updateWatchNowNode}
-                  accessibilityRole="button"
                   accessibilityLabel="Watch options"
                   onPress={openDetails}
-                  style={({pressed}) => [
-                    styles.playButton,
-                    {backgroundColor: pressed ? '#CED7E8' : '#F3F6FC'},
-                  ]}>
+                  dark={false}
+                  cornerRadius={12}
+                  android_ripple={{color: 'rgba(18,29,55,0.14)'}}
+                  style={styles.playButton}>
                   <AppIcon name="play" size={20} color="#111627" />
                   <AppText numberOfLines={1} role="labelLargeEmphasized" style={{color: '#111627'}}>
                     Watch options
                   </AppText>
-                </Pressable>
+                </CinemaGlassButton>
               ) : (
                 <Button
                   ref={watchNowRef}
@@ -890,18 +885,18 @@ const Hero = memo(
                 </Button>
               )}
               {showHeroLibraryButton && hero?.link && (!isTV ? (
-                <Pressable
-                  accessibilityRole="button"
+                <CinemaGlassButton
                   accessibilityLabel={inLibrary ? 'Saved to Library' : 'Add to Library'}
                   accessibilityState={{selected: inLibrary}}
                   onPress={toggleLibrary}
-                  style={({pressed}) => [styles.saveButton, pressed && {opacity: 0.75}]}>
-                  <CinemaGlass dark />
+                  cornerRadius={12}
+                  android_ripple={{color: 'rgba(255,255,255,0.18)'}}
+                  style={styles.saveButton}>
                   <AppIcon name={inLibrary ? 'check' : 'plus'} size={19} color="#FFFFFF" />
                   <AppText numberOfLines={1} role="labelLargeEmphasized" style={{color: '#FFFFFF'}}>
                     {inLibrary ? 'Saved' : 'My List'}
                   </AppText>
-                </Pressable>
+                </CinemaGlassButton>
               ) : (
                 <HeroTopButton
                   filled
@@ -976,8 +971,6 @@ const styles = StyleSheet.create({
   saveButton: {
     alignItems: 'center',
     borderRadius: 11,
-    borderColor: 'rgba(255,255,255,0.24)',
-    borderWidth: StyleSheet.hairlineWidth,
     flexDirection: 'row',
     flexShrink: 1,
     gap: 5,
