@@ -42,14 +42,16 @@ interface ContinueWatchingCardProps {
 
 const ContinueWatchingCard = ({
   item,
-  width = 124,
+  width: preferredWidth,
   selected = false,
   selectionMode = false,
   onOpen,
   onLongPress,
 }: ContinueWatchingCardProps) => {
   const colors = useM3Colors();
-  const poster = item.poster || item.background;
+  const wide = !isTV && Boolean(item.background);
+  const poster = wide ? item.background : item.poster || item.background;
+  const width = preferredWidth ?? (wide ? 202 : 124);
   const episodeTitle =
     item.episodeTitle ||
     (item.episode?.title && item.episode.title !== item.title
@@ -68,6 +70,7 @@ const ContinueWatchingCard = ({
         subtitle={episodeTitle}
         poster={poster}
         width={width}
+        aspectRatio={wide ? 16 / 9 : undefined}
         borderRadius={isTV ? undefined : CINEMA_POSTER_RADIUS}
         selected={selected}
         selectionMode={selectionMode}
@@ -318,7 +321,6 @@ const ContinueWatching = ({localOnly = false}: {localOnly?: boolean}) => {
           </View>
         ) : (
           <>
-            {!isTV && <View accessibilityElementsHidden importantForAccessibility="no" style={{backgroundColor: colors.primary, borderRadius: 2, height: 15, width: 3}} />}
             <AppText accessibilityRole="header" role="titleLargeEmphasized" numberOfLines={1} style={{color: colors.onBackground, flex: 1}}>
               Continue watching
             </AppText>

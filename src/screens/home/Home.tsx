@@ -14,6 +14,7 @@ import {
   RefreshControl,
   ScrollView,
   StyleSheet,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
@@ -23,7 +24,7 @@ import {useBrowsingProvider, useVisibleInstalledProviders} from '../../lib/hooks
 import useTitlePreviewStore from '../../lib/zustand/titlePreviewStore';
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {useFocusEffect, useIsFocused} from '@react-navigation/native';
-import {PHONE_HERO_HEIGHT, TV_HERO_HEIGHT} from '../../theme/cinema';
+import {getCinemaHeroHeight} from '../../theme/cinema';
 import SoftTopBlur from '../../components/ui/SoftTopBlur';
 import Animated, {useAnimatedStyle, useSharedValue} from 'react-native-reanimated';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -88,6 +89,8 @@ const Home = ({}: Props) => {
   const lightSurface = isLightHex(colors?.background);
   const pinned = Platform.OS === 'ios' && !isTV;
   const {top} = useSafeAreaInsets();
+  const {height: screenHeight, fontScale} = useWindowDimensions();
+  const heroHeight = getCinemaHeroHeight(screenHeight, fontScale, isTV);
   const [searchOpen, setSearchOpen] = useState(false);
   const showMenu = useNavigationPreferencesStore(state => state.showHamburgerMenu ?? true);
   const underlap = useSharedValue(0);
@@ -201,8 +204,8 @@ const Home = ({}: Props) => {
     }
     setStatusBarScrimVisible(offsetY > 12);
     setIsAtTop(offsetY <= 0);
-    setHeroVisible(offsetY < (isTV ? TV_HERO_HEIGHT : PHONE_HERO_HEIGHT));
-  }, [pinned, underlap, overscrollPull]);
+    setHeroVisible(offsetY < heroHeight);
+  }, [heroHeight, pinned, underlap, overscrollPull]);
 
   // Heroes are kept per provider, so a refetch does not pick new ones.
   const heroPosts = useMemo(() => {
@@ -418,7 +421,7 @@ const Home = ({}: Props) => {
     [errorComponent],
   );
 
-  const topIconColor = lightSurface ? colors.onBackground : '#FFFFFF';
+  const topIconColor = lightSurface && !isAtTop ? colors.onBackground : '#FFFFFF';
 
   // Early return for no providers
   if (
@@ -464,7 +467,7 @@ const Home = ({}: Props) => {
             swipeEdgeWidth={disableDrawer ? 0 : 70}
             swipeEnabled={!disableDrawer && !isTV}
             renderDrawerContent={renderDrawerContent}>
-            <FocusedStatusBar style={lightSurface && (!isTV || statusBarScrimVisible) ? 'dark' : 'light'} />
+            <FocusedStatusBar style={lightSurface && statusBarScrimVisible ? 'dark' : 'light'} />
 
             {pinned && (
               <Animated.View

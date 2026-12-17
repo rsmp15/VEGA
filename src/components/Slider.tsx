@@ -43,7 +43,7 @@ const saveRowOffset = (key: string, offset: number) => {
   if (rowOffsets.size > 120) rowOffsets.delete(rowOffsets.keys().next().value!);
 };
 
-const SliderSeparator = () => <View style={{width: 14}} />;
+const SliderSeparator = () => <View style={{width: isTV ? 14 : 10}} />;
 
 // One memoized cell per post, so the press handler stays stable and
 // MediaPosterCard skips re-rendering when the list re-renders.
@@ -281,7 +281,6 @@ const Slider = ({
           paddingHorizontal: CINEMA_GUTTER,
           gap: 10,
         }}>
-        {!isTV && <View accessibilityElementsHidden importantForAccessibility="no" style={{backgroundColor: colors.primary, borderRadius: 2, height: 15, width: 3}} />}
         <AppText
           accessibilityRole="header"
           role="titleLargeEmphasized"
@@ -303,10 +302,10 @@ const Slider = ({
             focusBorderColor={focusBorderColor}
             style={{
               alignItems: 'center',
-              backgroundColor: colors.surfaceContainerHigh,
+              backgroundColor: isTV ? colors.surfaceContainerHigh : 'transparent',
               borderRadius: 18,
               borderColor: colors.outlineVariant,
-              borderWidth: StyleSheet.hairlineWidth,
+              borderWidth: isTV ? StyleSheet.hairlineWidth : 0,
               flexShrink: 0,
               justifyContent: 'center',
               minHeight: 44,

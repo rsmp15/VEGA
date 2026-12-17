@@ -63,7 +63,7 @@ import {
 import {AmbientHeroScrim} from '../theme/AmbientBackdrop';
 import {useAmbientBackdrop} from '../theme/ThemeBackdropContext';
 import useThemeStore from '../lib/zustand/themeStore';
-import {PHONE_HERO_HEIGHT, TV_HERO_HEIGHT} from '../theme/cinema';
+import {getCinemaHeroHeight} from '../theme/cinema';
 
 // Color of the theme backdrop (M3ThemeProvider draws it full-screen with stops at
 // 0, 0.45 and 1) at a given fraction of the screen height.
@@ -143,7 +143,6 @@ const extractHeroArtworkPalette = async (
   };
 };
 
-const HERO_HEIGHT = isTV ? TV_HERO_HEIGHT : PHONE_HERO_HEIGHT;
 const HERO_CONTENT_BOTTOM = 22;
 const MIN_POSTER_HEIGHT = 110;
 
@@ -450,7 +449,8 @@ const Hero = memo(
     // to blurred.
     const {ready: artworkReady, posterLike, aspectRatio} =
       useArtworkShape(imageUri);
-    const {width: viewportWidth, height: viewportHeight} = useWindowDimensions();
+    const {width: viewportWidth, height: viewportHeight, fontScale} = useWindowDimensions();
+    const heroHeight = getCinemaHeroHeight(viewportHeight, fontScale, isTV);
     const backgroundStyle =
       useThemeStore(state => state.backgroundStyle) ?? 'default';
     const rawAmbientFluidMode = useThemeStore(state => state.ambientFluidMode);
@@ -474,12 +474,12 @@ const Hero = memo(
     const posterTop = isTV ? insets.top + 8 : artworkInset + 12;
     const posterBottom = HERO_CONTENT_BOTTOM + contentHeight + 10;
     const posterSize = fitArtworkSize(aspectRatio ?? 2 / 3, Math.max(0, viewportWidth - 80),
-      Math.max(0, HERO_HEIGHT - posterTop - posterBottom));
+      Math.max(0, heroHeight - posterTop - posterBottom));
     const showPoster =
       posterLike &&
       failedImageUri !== imageUri &&
       contentHeight > 0 &&
-      HERO_HEIGHT - posterTop - posterBottom >= MIN_POSTER_HEIGHT;
+      heroHeight - posterTop - posterBottom >= MIN_POSTER_HEIGHT;
 
     useEffect(() => {
       setSearchButtonColor(IMAGE_COLOR_FALLBACK);
@@ -564,7 +564,7 @@ const Hero = memo(
 
     const isLight = isLightHex(colors.background);
     const foreground = isTV && isLight ? colors.onBackground : '#FFFFFF';
-    const topColor = isLight ? colors.onBackground : '#FFFFFF';
+    const topColor = '#FFFFFF';
     const scheme = isLight ? 'light' : 'dark';
     // The hero must fade into whatever the active background shows right below it,
     // including gradient presets, in both light and dark mode.
@@ -572,7 +572,7 @@ const Hero = memo(
     const fadeColor = ambientBackdrop
       ? ambientBackdrop.baseColor
       : themeBackground.gradientColors
-        ? backdropColorAt(themeBackground.gradientColors, HERO_HEIGHT / Math.max(1, viewportHeight))
+        ? backdropColorAt(themeBackground.gradientColors, heroHeight / Math.max(1, viewportHeight))
         : colors.background;
     const gradientColors = isLight
       ? [
@@ -591,10 +591,7 @@ const Hero = memo(
     const gradientLocations = isLight
       ? [0, 0.24, 0.56, 0.82, 1]
       : [0, 0.28, 0.7, 1];
-    const artFrame = isTV
-      ? {top: 0, left: 0, right: 0, bottom: 0}
-      : {top: artworkInset, left: 16, right: 16, bottom: 1};
-    const artRadius = isTV ? 0 : 27;
+
     const watchNowColor =
       isLight && searchButtonColor === IMAGE_COLOR_FALLBACK
         ? colors.primary
@@ -605,12 +602,12 @@ const Hero = memo(
         <View
           style={{
             backgroundColor: ambientBackdrop ? 'transparent' : fadeColor,
-            height: HERO_HEIGHT,
+            height: heroHeight,
             overflow: 'hidden',
           }}>
           <View
             pointerEvents="none"
-            style={[styles.artFrame, artFrame, {backgroundColor: '#171D2A', borderRadius: artRadius}]}>
+            style={[StyleSheet.absoluteFill, styles.artFrame, {backgroundColor: '#111722'}]}>
             <Animated.View style={[StyleSheet.absoluteFill, dragStyle]}>
               {!imageUri || failedImageUri === imageUri ? (
                 <View
@@ -646,22 +643,23 @@ const Hero = memo(
             {isTV && ambientBackdrop ? (
               <AmbientHeroScrim
                 backdrop={ambientBackdrop}
-                heroHeight={HERO_HEIGHT}
+                heroHeight={heroHeight}
                 viewportHeight={viewportHeight}
               />
             ) : (
               <LinearGradient
                 colors={isTV ? gradientColors : [
-                'rgba(9,12,20,0.04)',
-                'rgba(9,12,20,0.17)',
-                'rgba(9,12,20,0.94)',
-                '#090C14',
-              ]}
-                locations={isTV ? gradientLocations : [0, 0.35, 0.86, 1]}
+                  'rgba(3,5,9,0.73)',
+                  'rgba(3,5,9,0.03)',
+                  'rgba(3,5,9,0.22)',
+                  'rgba(3,5,9,0.90)',
+                  'rgba(3,5,9,0.98)',
+                  fadeColor,
+                ]}
+                locations={isTV ? gradientLocations : [0, 0.19, 0.42, 0.75, 0.98, 1]}
                 style={StyleSheet.absoluteFill}
               />
             )}
-            {!isTV && <View style={[StyleSheet.absoluteFill, styles.artEdge, {borderRadius: artRadius}]} />}
           </View>
           {showPoster ? (
             // The sharp poster sits over its blurred copy, between the top
@@ -754,40 +752,45 @@ const Hero = memo(
             style={{
               alignItems: 'center',
               bottom: HERO_CONTENT_BOTTOM,
-              left: isTV ? 20 : 34,
+              left: 20,
               position: 'absolute',
-              right: isTV ? 20 : 34,
+              right: 20,
             }}>
             {textReady ? (
               <Animated.View
                 key={hero?.link || 'empty'}
                 entering={reduceMotion ? undefined : FadeIn.duration(350)}
-                style={{alignItems: 'center', width: '100%'}}>
+                style={{alignItems: isTV || posterLike ? 'center' : 'flex-start', width: '100%'}}>
                 {!isTV && !showPoster && hero?.link && (
-                  <AppText role="labelSmallEmphasized" style={styles.eyebrow}>
-                    FEATURED
-                  </AppText>
+                  <View style={styles.featureTag}>
+                    <View accessibilityElementsHidden importantForAccessibility="no" style={styles.featureDot} />
+                    <AppText role="labelSmallEmphasized" style={styles.eyebrow}>
+                      FEATURED
+                    </AppText>
+                  </View>
                 )}
                 {heroData?.logo && !logoFailed ? (
                   <Image
                     source={{uri: heroData.logo}}
                     onError={() => setLogoFailed(true)}
+                    accessibilityLabel={heroData?.title || hero?.title}
                     resizeMode="contain"
                     resizeMethod="resize"
-                    style={
-                      posterLike
-                        ? {height: 60, width: 210}
-                        : {height: 94, width: 280}
-                    }
+                    style={posterLike
+                      ? {height: 54, width: '76%', maxWidth: 210}
+                      : {height: 86, width: '86%', maxWidth: 285}}
                   />
                 ) : heroData?.title || hero?.title ? (
                   <AppText
                     numberOfLines={posterLike ? 1 : 2}
-                    role={posterLike ? 'titleLargeEmphasized' : 'headlineLarge'}
+                    accessibilityRole="header"
+                    role={posterLike ? 'titleLargeEmphasized' : 'displaySmall'}
                     style={{
                       color: foreground,
                       maxWidth: '100%',
-                      textAlign: 'center',
+                      fontWeight: '800',
+                      letterSpacing: posterLike ? -0.3 : -1.2,
+                      textAlign: isTV || posterLike ? 'center' : 'left',
                     }}>
                     {heroData?.title || hero?.title}
                   </AppText>
@@ -799,14 +802,14 @@ const Hero = memo(
                       flexDirection: 'row',
                       flexWrap: 'wrap',
                       gap: 8,
-                      justifyContent: 'center',
-                      marginTop: posterLike ? 6 : 10,
+                      justifyContent: isTV || posterLike ? 'center' : 'flex-start',
+                      marginTop: posterLike ? 6 : 9,
                     }}>
-                    {genres.map((genre: string) => (
+                    {genres.map((genre: string, index) => (
                       <View
                         key={genre}
                         style={{
-                          backgroundColor: !isTV ? 'rgba(255,255,255,0.12)' :
+                          backgroundColor: !isTV ? 'transparent' :
                             ambientBackdrop?.kind === 'ambient-fluid'
                               ? isLight
                                 ? 'rgba(255,255,255,0.48)'
@@ -814,7 +817,7 @@ const Hero = memo(
                               : isLight
                                 ? hexToRgba(colors.surfaceContainerHigh, 0.88)
                                 : 'rgba(32, 28, 28, 0.82)',
-                          borderColor: !isTV ? 'rgba(255,255,255,0.24)' :
+                          borderColor: !isTV ? 'transparent' :
                             ambientBackdrop?.kind === 'ambient-fluid'
                               ? isLight
                                 ? 'rgba(0,0,0,0.12)'
@@ -823,8 +826,8 @@ const Hero = memo(
                                 ? colors.outlineVariant
                                 : 'rgba(255,255,255,0.24)',
                           borderRadius: !isTV || ambientBackdrop?.kind === 'ambient-fluid' ? 999 : 12,
-                          borderWidth: 1,
-                          paddingHorizontal: posterLike ? 8 : 10,
+                          borderWidth: isTV ? 1 : 0,
+                          paddingHorizontal: isTV ? (posterLike ? 8 : 10) : 0,
                           paddingVertical: posterLike ? 3 : 6,
                         }}>
                         <AppText
@@ -834,7 +837,7 @@ const Hero = memo(
                               : 'labelMediumEmphasized'
                           }
                           style={{color: isTV && isLight ? colors.onSurface : '#FFFFFF'}}>
-                          {genre}
+                          {!isTV && index > 0 ? '·  ' : ''}{genre}
                         </AppText>
                       </View>
                     ))}
@@ -848,7 +851,7 @@ const Hero = memo(
                 alignItems: 'center',
                 flexDirection: 'row',
                 gap: 12,
-                justifyContent: 'center',
+                justifyContent: isTV || posterLike ? 'center' : 'flex-start',
                 marginTop: posterLike ? 10 : 14,
                 width: '100%',
               }}>
@@ -857,15 +860,15 @@ const Hero = memo(
                   ref={watchNowRef as any}
                   onLayout={updateWatchNowNode}
                   accessibilityRole="button"
-                  accessibilityLabel="Watch now"
+                  accessibilityLabel="Watch options"
                   onPress={openDetails}
                   style={({pressed}) => [
                     styles.playButton,
                     {backgroundColor: pressed ? '#CED7E8' : '#F3F6FC'},
                   ]}>
                   <MaterialCommunityIcons name="play" size={20} color="#111627" />
-                  <AppText role="labelLargeEmphasized" style={{color: '#111627'}}>
-                    Watch now
+                  <AppText numberOfLines={1} role="labelLargeEmphasized" style={{color: '#111627'}}>
+                    Watch options
                   </AppText>
                 </Pressable>
               ) : (
@@ -886,7 +889,20 @@ const Hero = memo(
                   Watch now
                 </Button>
               )}
-              {showHeroLibraryButton && hero?.link && (
+              {showHeroLibraryButton && hero?.link && (!isTV ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={inLibrary ? 'Saved to Library' : 'Add to Library'}
+                  accessibilityState={{selected: inLibrary}}
+                  onPress={toggleLibrary}
+                  style={({pressed}) => [styles.saveButton, pressed && {opacity: 0.75}]}>
+                  <CinemaGlass dark />
+                  <MaterialCommunityIcons name={inLibrary ? 'check' : 'plus'} size={19} color="#FFFFFF" />
+                  <AppText numberOfLines={1} role="labelLargeEmphasized" style={{color: '#FFFFFF'}}>
+                    {inLibrary ? 'Saved' : 'My List'}
+                  </AppText>
+                </Pressable>
+              ) : (
                 <HeroTopButton
                   filled
                   icon={inLibrary ? 'check' : 'plus'}
@@ -896,7 +912,7 @@ const Hero = memo(
                   nextFocusLeft={watchNowNode}
                   nextFocusUp={topFocusNode}
                 />
-              )}
+              ))}
             </View>
           </Animated.View>
           {/* The dots sit below the title block so they never take space from
@@ -906,7 +922,8 @@ const Hero = memo(
               accessibilityElementsHidden
               importantForAccessibility="no-hide-descendants"
               style={{
-                alignSelf: 'center',
+                alignSelf: isTV || posterLike ? 'center' : 'flex-start',
+                left: isTV || posterLike ? undefined : 20,
                 bottom: 9,
                 flexDirection: 'row',
                 gap: 6,
@@ -953,16 +970,30 @@ const Hero = memo(
 
 const styles = StyleSheet.create({
   artFrame: {overflow: 'hidden', position: 'absolute'},
-  artEdge: {borderColor: 'rgba(255,255,255,0.2)', borderWidth: StyleSheet.hairlineWidth},
-  eyebrow: {color: '#C1D1EE', letterSpacing: 3, marginBottom: 5},
+  featureTag: {alignItems: 'center', flexDirection: 'row', gap: 6, marginBottom: 5},
+  featureDot: {width: 6, height: 6, borderRadius: 3, backgroundColor: '#E9AA64'},
+  eyebrow: {color: '#F0D1AF', letterSpacing: 2.6},
+  saveButton: {
+    alignItems: 'center',
+    borderRadius: 11,
+    borderColor: 'rgba(255,255,255,0.24)',
+    borderWidth: StyleSheet.hairlineWidth,
+    flexDirection: 'row',
+    flexShrink: 1,
+    gap: 5,
+    minHeight: 48,
+    overflow: 'hidden',
+    paddingHorizontal: 14,
+  },
   playButton: {
     alignItems: 'center',
-    borderRadius: 24,
+    borderRadius: 11,
     flexDirection: 'row',
-    gap: 8,
-    height: 48,
+    gap: 7,
+    minHeight: 48,
     justifyContent: 'center',
-    paddingHorizontal: 22,
+    paddingHorizontal: 16,
+    flexShrink: 1,
   },
 });
 
