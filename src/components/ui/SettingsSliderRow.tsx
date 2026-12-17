@@ -21,6 +21,7 @@ interface SettingsSliderRowProps {
   max: number;
   step?: number;
   valueDisplay?: string | number;
+  accessibilityValueText?: string;
   /**
    * Widest text the value can show. The chip keeps this width, so the title
    * and description do not reflow as the value changes. Defaults to `max`.
@@ -40,6 +41,7 @@ const SettingsSliderRow = ({
   max,
   step,
   valueDisplay,
+  accessibilityValueText,
   widestValue,
   onValueChange,
   onValueChangeFinished,
@@ -147,6 +149,9 @@ const SettingsSliderRow = ({
             </View>
           </View>
           <View
+            accessibilityLiveRegion={accessibilityValueText ? 'polite' : undefined}
+            accessibilityLabel={accessibilityValueText ? `${title}: ${accessibilityValueText}` : undefined}
+            accessible={accessibilityValueText ? true : undefined}
             className="items-center rounded-full px-2.5 py-1"
             style={{backgroundColor: colors.surfaceContainerHighest}}>
             <AppText
@@ -188,7 +193,7 @@ const SettingsSliderRow = ({
                 borderRadius={20}
                 focusScale={1.1}
                 accessibilityRole="button"
-                accessibilityLabel={`Decrease ${title}`}
+                accessibilityLabel={`Decrease ${title}${accessibilityValueText ? `, current: ${accessibilityValueText}` : ''}`}
                 style={{
                   width: 44,
                   height: 44,
@@ -238,7 +243,7 @@ const SettingsSliderRow = ({
                 borderRadius={20}
                 focusScale={1.1}
                 accessibilityRole="button"
-                accessibilityLabel={`Increase ${title}`}
+                accessibilityLabel={`Increase ${title}${accessibilityValueText ? `, current: ${accessibilityValueText}` : ''}`}
                 style={{
                   width: 44,
                   height: 44,
@@ -262,6 +267,7 @@ const SettingsSliderRow = ({
               {...hostTheme}>
               <Slider
                 value={value}
+                valueText={accessibilityValueText}
                 min={min}
                 max={max}
                 steps={steps}

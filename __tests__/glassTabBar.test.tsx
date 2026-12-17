@@ -1,5 +1,5 @@
 jest.mock('../src/lib/zustand/themeStore', () => {
-  const state = {blurEnabled: true, blurStrength: 75};
+  const state = {blurEnabled: true, glassIntensity: 3};
   const store = (selector: (s: typeof state) => unknown) => selector(state);
   store.getState = () => state;
   return {__esModule: true, default: store};
@@ -10,6 +10,7 @@ import renderer, {act} from 'react-test-renderer';
 import {
   Dimensions,
   Keyboard,
+  Platform,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -285,6 +286,7 @@ function getTranslateX(style: any): number {
 }
 
 beforeEach(() => {
+  jest.spyOn(Platform, 'Version', 'get').mockReturnValue(33);
   useTabVisibilityStore.setState({subpages: {}});
   jest.clearAllMocks();
   Dimensions.set({
@@ -305,6 +307,8 @@ beforeEach(() => {
     showTabBarLabels: true,
   });
 });
+
+afterEach(() => jest.restoreAllMocks());
 
 function findGlassTabBar(tree: renderer.ReactTestRenderer) {
   const innerType = (GlassTabBar as any).type;
@@ -364,7 +368,7 @@ it('renders a floating transparent overlay in Glass mode and a docked bar in Mat
   const blurView = tree.root.findByType(BlurView);
   expect(blurView.props.blurTarget.current).toBe(blurTarget);
   expect(blurView.props.tint).toBe('systemChromeMaterialDark');
-  expect(blurView.props.intensity).toBe(75);
+  expect(blurView.props.intensity).toBe(55);
   expect(blurView.props.blurReductionFactor).toBe(3.5);
 
   act(() => {

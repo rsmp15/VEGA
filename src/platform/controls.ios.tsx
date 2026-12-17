@@ -19,7 +19,7 @@ export const LoadingIndicator = ({color, modifiers}: {color?: string; modifiers?
 const THUMB_SIZE = 24;
 const THUMB_RADIUS = THUMB_SIZE / 2;
 
-type SliderProps = {value: number; min?: number; max?: number; steps?: number; enabled?: boolean; colors?: Record<string, string>; modifiers?: StyleProp<ViewStyle>[]; accessibilityLabel?: string; onValueChange: (value: number) => void; onValueChangeFinished?: (value: number) => void};
+type SliderProps = {value: number; min?: number; max?: number; steps?: number; enabled?: boolean; colors?: Record<string, string>; modifiers?: StyleProp<ViewStyle>[]; accessibilityLabel?: string; valueText?: string; onValueChange: (value: number) => void; onValueChangeFinished?: (value: number) => void};
 /** Same value/commit contract as the Android sliders, including VoiceOver adjustment. */
 export function Slider(props: SliderProps) {
   const hostLabel = useContext(HostAccessibilityContext);
@@ -105,7 +105,7 @@ export function Slider(props: SliderProps) {
         accessible
         accessibilityRole="adjustable"
         accessibilityLabel={props.accessibilityLabel ?? hostLabel ?? 'Adjust value'}
-        accessibilityValue={{min, max, now: value}}
+        accessibilityValue={{min, max, now: value, ...(props.valueText ? {text: props.valueText} : {})}}
         accessibilityState={{disabled: !enabled}}
         accessibilityActions={[{name: 'increment'}, {name: 'decrement'}]}
         onAccessibilityAction={e => {

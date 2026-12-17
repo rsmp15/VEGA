@@ -1,4 +1,5 @@
 import React from 'react';
+import {Platform} from 'react-native';
 import renderer, {act} from 'react-test-renderer';
 import ProviderDrawer from '../src/components/ProviderDrawer';
 import {
@@ -12,7 +13,7 @@ jest.mock('expo-blur', () => ({BlurView: 'BlurView'}));
 jest.mock('../src/lib/zustand/themeStore', () => ({
   __esModule: true,
   default: (select: (state: object) => unknown) =>
-    select({blurEnabled: true, blurStrength: 60}),
+    select({blurEnabled: true, glassIntensity: 2}),
 }));
 jest.mock('../src/lib/zustand/navigationPreferencesStore', () => ({
   __esModule: true,
@@ -77,7 +78,9 @@ it.each([true, false])(
   },
 );
 
-it('mounts BlurView in ProviderDrawer only when open', () => {
+it('mounts BlurView in ProviderDrawer only when open on iOS', () => {
+  const initial = Platform.OS;
+  Platform.OS = 'ios';
   let tree!: renderer.ReactTestRenderer;
   act(() => {
     tree = renderer.create(<ProviderDrawer isOpen={false} onClose={jest.fn()} />);
@@ -89,4 +92,18 @@ it('mounts BlurView in ProviderDrawer only when open', () => {
   });
   expect(tree.root.findAllByType('BlurView' as any)).toHaveLength(1);
   act(() => tree.unmount());
+  Platform.OS = initial;
+});
+
+it('uses a lightweight glass finish rather than an unbound Android blur', () => {
+  const initial = Platform.OS;
+  Platform.OS = 'android';
+  let tree!: renderer.ReactTestRenderer;
+  act(() => {
+    tree = renderer.create(<ProviderDrawer isOpen onClose={jest.fn()} />);
+  });
+  expect(tree.root.findAllByType('BlurView' as any)).toHaveLength(0);
+  expect(JSON.stringify(tree.toJSON())).toContain('rgba(27,34,49,0.89)');
+  act(() => tree.unmount());
+  Platform.OS = initial;
 });

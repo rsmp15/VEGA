@@ -3,6 +3,12 @@ import {persist, createJSONStorage} from 'zustand/middleware';
 import {MMKVLoader} from 'react-native-mmkv-storage';
 import {settingsStorage, type ThemeMode} from '../storage';
 import {
+  DEFAULT_GLASS_INTENSITY,
+  normalizeGlassIntensity,
+  restoreGlassIntensity,
+  type GlassIntensity,
+} from '../../theme/glassMaterial';
+import {
   type AmbientFluidMode,
   type BackgroundPresetId,
   type BaseBackgroundPresetId,
@@ -33,10 +39,9 @@ export interface Theme {
   setAmbientFluidMode: (mode: AmbientFluidMode) => void;
   /** Real blur behind the glass tab bar and provider drawer. Dark mode only; off by default for performance. */
   blurEnabled: boolean;
-  /** 0 = plain translucent glass, 100 = strongest blur. */
-  blurStrength: number;
+  glassIntensity: GlassIntensity;
   setBlurEnabled: (enabled: boolean) => void;
-  setBlurStrength: (strength: number) => void;
+  setGlassIntensity: (intensity: number) => void;
 }
 
 const useThemeStore = create<Theme>()(
@@ -49,10 +54,10 @@ const useThemeStore = create<Theme>()(
       backgroundStyle: settingsStorage.getBackgroundStyle(),
       ambientFluidMode: settingsStorage.getAmbientFluidMode(),
       blurEnabled: false,
-      blurStrength: 60,
+      glassIntensity: DEFAULT_GLASS_INTENSITY,
       setBlurEnabled: (blurEnabled: boolean) => set({blurEnabled}),
-      setBlurStrength: (blurStrength: number) =>
-        set({blurStrength: Math.min(100, Math.max(0, Math.round(blurStrength)))}),
+      setGlassIntensity: (intensity: number) =>
+        set({glassIntensity: normalizeGlassIntensity(intensity)}),
 
       setPrimary: (primary: Theme['primary']) => {
         set({primary});
@@ -92,9 +97,13 @@ const useThemeStore = create<Theme>()(
         const persisted = (persistedState ?? {}) as Partial<Theme> & {
           backgroundStyle?: BackgroundPresetId;
           ambientFluidInfoOnly?: boolean;
+          blurStrength?: number;
         };
-        const {ambientFluidInfoOnly: legacyInfoOnly, ...restPersisted} =
-          persisted;
+        const {
+          ambientFluidInfoOnly: legacyInfoOnly,
+          blurStrength: legacyBlur,
+          ...restPersisted
+        } = persisted;
         const ambientFluidMode = isValidAmbientFluidMode(
           persisted.ambientFluidMode,
         )
@@ -114,6 +123,7 @@ const useThemeStore = create<Theme>()(
         return {
           ...currentState,
           ...restPersisted,
+          glassIntensity: restoreGlassIntensity(persisted.glassIntensity, legacyBlur),
           backgroundStyle,
           ambientFluidMode,
         };

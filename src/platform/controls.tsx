@@ -2,7 +2,7 @@ import React from 'react';
 import {
   Host as ComposeHost,
   type HostProps as ComposeHostProps,
-  Slider,
+  Slider as ComposeSlider,
   Switch,
   LoadingIndicator,
 } from '@expo/ui/jetpack-compose';
@@ -16,4 +16,9 @@ export function Host({
   return <ComposeHost {...props} />;
 }
 
-export {Slider, Switch, LoadingIndicator};
+type SliderProps = React.ComponentProps<typeof ComposeSlider> & {valueText?: string};
+export function Slider({valueText: _valueText, ...props}: SliderProps) {
+  return <ComposeSlider {...props} />;
+}
+
+export {Switch, LoadingIndicator};

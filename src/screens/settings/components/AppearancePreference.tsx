@@ -6,13 +6,11 @@ import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
 import {TVFocusable} from '../../../components/tv';
 import SettingsSection from '../../../components/ui/SettingsSection';
 import SettingsSwitchRow from '../../../components/ui/SettingsSwitchRow';
-import SettingsSliderRow from '../../../components/ui/SettingsSliderRow';
 import AppText from '../../../components/ui/Text';
 import {rippleColor} from '../../../components/ui/rippleColor';
 import {settingsStorage} from '../../../lib/storage';
 import {isTV} from '../../../lib/tv';
 import useThemeStore from '../../../lib/zustand/themeStore';
-import useNavigationPreferencesStore from '../../../lib/zustand/navigationPreferencesStore';
 import {isDynamicColorAvailable} from '../../../platform/materialColors';
 import {useM3Colors} from '../../../theme/M3PaletteContext';
 import {
@@ -23,6 +21,7 @@ import {
 import {isLightHex, M3_SEEDS, readableOnColor} from '../../../theme/seeds';
 import BackgroundStylePicker from './BackgroundStylePicker';
 import LauncherIconPicker from './LauncherIconPicker';
+import GlassAppearanceSettings from './GlassAppearanceSettings';
 import ThemeModeSelector from './ThemeModeSelector';
 
 const HEX6_REGEX = /^#[0-9a-f]{6}$/i;
@@ -346,51 +345,8 @@ const AppearancePreference = () => {
         }}
         divider
       />
-      <BlurSettings />
+      <GlassAppearanceSettings />
     </SettingsSection>
-  );
-};
-
-const BlurSettings = () => {
-  const colors = useM3Colors();
-  const blurEnabled = useThemeStore(state => state.blurEnabled);
-  const blurStrength = useThemeStore(state => state.blurStrength);
-  const setBlurEnabled = useThemeStore(state => state.setBlurEnabled);
-  const setBlurStrength = useThemeStore(state => state.setBlurStrength);
-  const [draft, setDraft] = useState(blurStrength);
-  const lightMode = isLightHex(colors.background);
-  // Blur only applies to the glass tab bar; the Material bar has nothing behind it to blur.
-  const glassTabBar = useNavigationPreferencesStore(state => state.glassTabBar);
-  if (!glassTabBar) return null;
-  return (
-    <>
-      <SettingsSwitchRow
-        title="Blur effects"
-        description={
-          lightMode
-            ? 'Blurs the glass tab bar and provider drawer. Not used in light mode. May reduce performance on slower devices.'
-            : 'Blurs the glass tab bar and provider drawer. May reduce performance on slower devices.'
-        }
-        value={blurEnabled}
-        onValueChange={setBlurEnabled}
-        divider={blurEnabled}
-      />
-      {blurEnabled ? (
-        <SettingsSliderRow
-          title="Transparency vs blur"
-          description="Left keeps plain see-through glass, right blurs more"
-          value={draft}
-          min={0}
-          max={100}
-          step={5}
-          valueDisplay={`${draft}%`}
-          widestValue="100%"
-          onValueChange={setDraft}
-          onValueChangeFinished={value => setBlurStrength(value)}
-          divider={false}
-        />
-      ) : null}
-    </>
   );
 };
 

@@ -1,5 +1,7 @@
 import AppIcon from '../src/components/ui/AppIcon';
-jest.mock('../src/components/ui/SettingsSliderRow', () => () => null);
+jest.mock('../src/screens/settings/components/GlassAppearanceSettings', () => () => null);
+jest.mock('../src/lib/hooks/useAppReducedMotion', () => ({useAppReducedMotion: () => false}));
+jest.mock('expo-blur', () => ({BlurView: 'BlurView'}));
 jest.mock('../src/lib/zustand/navigationPreferencesStore', () => {
   const state = {glassTabBar: true};
   const store = (selector: (s: typeof state) => unknown) => selector(state);

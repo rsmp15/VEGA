@@ -76,6 +76,7 @@ const entries: SearchEntry[] = [
   ...['Hide downloads tab', 'Hamburger menu', 'Continue watching'].map(
     (label): SearchEntry => ({label, page: 'Appearance', route: 'Appearance'}),
   ),
+  {label: 'Glass intensity', page: 'Appearance', route: 'Appearance', keywords: 'glass blur effects tint opacity translucency transparent transparency intensity balance strength'},
   {label: 'Bottom bar style', page: 'Appearance', route: 'Appearance', keywords: 'ios glass material navigation style', phoneOnly: true},
   {label: 'Hide glass bar on subpages', page: 'Appearance', route: 'Appearance', keywords: 'glass bottom bar navigation hide subpages detail pages', phoneOnly: true},
   ...['Preferences', 'Auto update providers', 'Hide NSFW providers', 'Hide NSFW from Continue Watching', 'Provider verification windows', 'Haptic feedback',

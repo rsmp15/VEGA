@@ -33,6 +33,7 @@ import {useM3Colors} from '../../theme/M3PaletteContext';
 import {isLightHex} from '../../theme/seeds';
 import {useAmbientBackdrop} from '../../theme/ThemeBackdropContext';
 import useThemeStore from '../../lib/zustand/themeStore';
+import {canUseGlassBackdrop, glassMaterial, withGlassAlpha} from '../../theme/glassMaterial';
 
 export type {GlassTabItem};
 
@@ -47,27 +48,20 @@ interface GlassTabBarProps {
 }
 
 const SUBPAGE_TRANSITION_MS = 200;
-const DARK_GLASS_GRADIENT_COLORS = [
-  'rgba(44, 44, 48, 0.46)',
-  'rgba(22, 22, 26, 0.46)',
-];
-const LIGHT_GLASS_GRADIENT_COLORS = [
-  'rgba(255, 255, 255, 0.78)',
-  'rgba(242, 242, 247, 0.74)',
-];
-
 const GlassTabBarBackdrop = React.memo(function BarBackdrop({
   blurActive,
   blurTarget,
   isLight,
   blurStrength,
   gradientColors,
+  materialEnabled,
 }: {
   blurActive: boolean;
   blurTarget?: View;
   isLight: boolean;
   blurStrength: number;
-  gradientColors?: readonly [string, string];
+  gradientColors: readonly [string, string];
+  materialEnabled: boolean;
 }) {
   const blurTargetRef = useMemo(
     () => (blurTarget ? {current: blurTarget} : undefined),
@@ -82,20 +76,13 @@ const GlassTabBarBackdrop = React.memo(function BarBackdrop({
           tint={isLight ? 'systemChromeMaterialLight' : 'systemChromeMaterialDark'}
           intensity={Math.max(1, blurStrength)}
           blurReductionFactor={3.5}
-          blurMethod={blurTarget ? 'dimezisBlurView' : undefined}
+          blurMethod={blurTarget ? 'dimezisBlurViewSdk31Plus' : undefined}
           blurTarget={blurTargetRef}
         />
       )}
-      <LinearGradient
-        colors={
-          gradientColors
-            ? [...gradientColors]
-            : isLight
-              ? LIGHT_GLASS_GRADIENT_COLORS
-              : DARK_GLASS_GRADIENT_COLORS
-        }
-        style={StyleSheet.absoluteFill}
-      />
+      {materialEnabled ? (
+        <LinearGradient colors={[...gradientColors]} style={StyleSheet.absoluteFill} />
+      ) : null}
     </View>
   );
 });
@@ -112,17 +99,23 @@ export const GlassTabBar = React.memo(function GlassBar({
   const colors = useM3Colors();
   const isLight = isLightHex(colors.background);
   const blurSetting = useThemeStore(state => state.blurEnabled);
-  const blurStrength = useThemeStore(state => state.blurStrength);
+  const glassIntensity = useThemeStore(state => state.glassIntensity);
   const ambientBackdrop = useAmbientBackdrop();
-  const backdropGradientColors = useMemo<readonly [string, string] | undefined>(
+  // Dark phones may opt into real blur. Android 9–11 and light/TV layouts
+  // keep the contrast veil without the cost of an older blur pipeline.
+  const blurSupported = canUseGlassBackdrop(Platform.OS, Platform.Version, false);
+  const material = glassMaterial(glassIntensity, !isLight, blurSetting && !isLight && blurSupported);
+  const backdropGradientColors = useMemo<readonly [string, string]>(
     () =>
       ambientBackdrop
-        ? [ambientBackdrop.glassSurface, ambientBackdrop.glassSurfaceBottom]
-        : undefined,
-    [ambientBackdrop],
+        ? [
+            withGlassAlpha(ambientBackdrop.glassSurface, material.tint),
+            withGlassAlpha(ambientBackdrop.glassSurfaceBottom, Math.min(1, material.tint + 0.07)),
+          ]
+        : [material.top, material.bottom],
+    [ambientBackdrop, material.bottom, material.tint, material.top],
   );
-  // Blur is opt-in and never used in light mode; otherwise the bar is plain translucent glass.
-  const useBlur = blurSetting && !isLight && blurStrength > 0;
+  const useBlur = material.blur > 0;
   const insets = useSafeAreaInsets();
   const {width: windowWidth} = useWindowDimensions();
   const reducedMotion = Boolean(useAppReducedMotion());
@@ -270,38 +263,37 @@ export const GlassTabBar = React.memo(function GlassBar({
             style={[
               styles.glassBar,
               isLight && styles.lightGlassBar,
-              ambientBackdrop && {borderColor: ambientBackdrop.glassBorder},
               {
                 height: pillHeight,
                 borderRadius: pillRadius,
                 paddingHorizontal: GLASS_BAR_PADDING,
-                backgroundColor:
-                  useBlur && (Platform.OS === 'ios' || blurTarget)
-                    ? 'transparent'
-                    : ambientBackdrop
-                      ? ambientBackdrop.glassSurface
-                      : isLight
-                        ? 'rgba(248, 248, 250, 0.92)'
-                        : 'rgba(22, 22, 26, 0.88)',
+                borderColor: material.enabled ? material.rim : colors.outlineVariant,
+                backgroundColor: material.enabled ? 'transparent' : colors.surfaceContainer,
               },
             ]}>
             <GlassTabBarBackdrop
-              blurStrength={blurStrength}
+              blurStrength={material.blur}
               blurActive={useBlur && blurActive}
               blurTarget={blurTarget}
               isLight={isLight}
               gradientColors={backdropGradientColors}
+              materialEnabled={material.enabled}
             />
             <Animated.View
               pointerEvents="none"
               style={[
                 styles.glassSelection,
                 isLight && styles.lightGlassSelection,
-                ambientBackdrop && {
-                  backgroundColor: ambientBackdrop.glassSelection,
-                  borderColor: ambientBackdrop.glassSelectionBorder,
+                {
+                  width: tabWidth,
+                  borderRadius: selectionRadius,
+                  backgroundColor: material.enabled
+                    ? ambientBackdrop
+                      ? withGlassAlpha(ambientBackdrop.glassSelection, material.intensity === 3 ? 0.23 : 0.16)
+                      : material.selection
+                    : colors.surfaceContainerHighest,
+                  borderColor: material.enabled ? material.rim : colors.outlineVariant,
                 },
-                {width: tabWidth, borderRadius: selectionRadius},
                 lens,
               ]}>
               <Animated.View
@@ -310,7 +302,11 @@ export const GlassTabBar = React.memo(function GlassBar({
                   StyleSheet.absoluteFill,
                   styles.glassSelectionHighlight,
                   isLight && styles.lightGlassSelectionHighlight,
-                  {borderRadius: selectionRadius},
+                  {
+                    borderRadius: selectionRadius,
+                    backgroundColor: material.selectionHighlight,
+                    borderColor: material.rim,
+                  },
                   pressHighlight,
                 ]}
               />

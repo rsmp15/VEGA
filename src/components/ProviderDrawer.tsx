@@ -1,5 +1,5 @@
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {View, BackHandler, findNodeHandle} from 'react-native';
+import {Platform, View, BackHandler, findNodeHandle} from 'react-native';
 import Text from './ui/Text';
 // The gesture handler ScrollView lets a held row take over from scrolling.
 import {ScrollView} from 'react-native-gesture-handler';
@@ -20,6 +20,7 @@ import {StyleSheet as DrawerStyleSheet} from 'react-native';
 import useThemeStore from '../lib/zustand/themeStore';
 import useNavigationPreferencesStore from '../lib/zustand/navigationPreferencesStore';
 import {isLightHex} from '../theme/seeds';
+import {glassMaterial} from '../theme/glassMaterial';
 
 interface ProviderDrawerProps {
   onClose: () => void;
@@ -43,7 +44,7 @@ const ProviderDrawer = ({
   );
   const colors = useM3Colors();
   const blurSetting = useThemeStore(state => state.blurEnabled);
-  const blurStrength = useThemeStore(state => state.blurStrength);
+  const glassIntensity = useThemeStore(state => state.glassIntensity);
   const glassTabBar = useNavigationPreferencesStore(state => state.glassTabBar);
   const primary = colors.primary;
   const insets = useSafeAreaInsets();
@@ -82,13 +83,15 @@ const ProviderDrawer = ({
     return () => sub.remove();
   }, [handleClose, isOpen]);
 
-  const drawerBlur =
-    isOpen &&
-    glassTabBar &&
-    blurSetting &&
-    blurStrength > 0 &&
-    !isTV &&
-    !isLightHex(colors.background);
+  // This drawer is inside the Android screen capture tree and has no safe
+  // independent target there. Use the lightweight material instead.
+  const material = glassMaterial(
+    glassIntensity,
+    !isLightHex(colors.background),
+    isOpen && Platform.OS === 'ios' && !isTV && glassTabBar &&
+      blurSetting && !isLightHex(colors.background),
+  );
+  const drawerBlur = material.blur > 0;
   return (
     <TVFocusGuide
       trapFocusLeft={true}
@@ -98,17 +101,21 @@ const ProviderDrawer = ({
       style={{
         flex: 1,
         backgroundColor: drawerBlur
-          ? `${colors.surfaceContainerLow}${Math.round(255 * (0.9 - blurStrength / 250)).toString(16).padStart(2, '0')}`
-          : colors.surfaceContainerLow,
+          ? 'transparent'
+          : glassTabBar && material.enabled && !isTV
+            ? material.top
+            : colors.surfaceContainerLow,
       }}>
       {drawerBlur ? (
         <BlurView
           pointerEvents="none"
           style={DrawerStyleSheet.absoluteFill}
           tint="systemChromeMaterialDark"
-          intensity={blurStrength}
-          blurMethod="dimezisBlurViewSdk31Plus"
+          intensity={material.blur}
         />
+      ) : null}
+      {drawerBlur ? (
+        <View pointerEvents="none" style={[DrawerStyleSheet.absoluteFill, {backgroundColor: material.top}]} />
       ) : null}
       <View
         style={{
