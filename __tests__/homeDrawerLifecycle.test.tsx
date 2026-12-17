@@ -2,10 +2,12 @@ import React from 'react';
 import renderer, {act} from 'react-test-renderer';
 import Home from '../src/screens/home/Home';
 
+let mockShowContinueWatching = false;
+
 jest.mock('@react-navigation/native', () => ({useIsFocused: () => true, useFocusEffect: jest.fn()}));
 jest.mock('../src/lib/zustand/contentStore', () => ({__esModule: true, default: (select: any) => select({provider: {value: 'test'}, installedProviders: [{}]})}));
 jest.mock('../src/lib/zustand/herostore', () => ({__esModule: true, default: (select: any) => select({setHeroes: jest.fn()})}));
-jest.mock('../src/lib/zustand/navigationPreferencesStore', () => ({__esModule: true, default: (select: any) => select({showContinueWatching: false})}));
+jest.mock('../src/lib/zustand/navigationPreferencesStore', () => ({__esModule: true, default: (select: any) => select({showContinueWatching: mockShowContinueWatching})}));
 jest.mock('../src/lib/hooks/useHomePageData', () => ({useHomePageData: () => ({data: [], catalog: [], isLoading: false}), getRandomHeroPosts: () => [], clearHeroCache: jest.fn()}));
 jest.mock('../src/lib/hooks/useStagedHomeRows', () => ({useStagedHomeRows: (rows: any) => ({rows})}));
 jest.mock('../src/lib/storage', () => ({mainStorage: {getBool: () => false}}));
@@ -56,4 +58,19 @@ it('keeps hero controls paused through closing and enables reopening after compl
   act(() => hero().props.onOpenDrawer());
   expect(drawer().props.open).toBe(true);
   act(() => tree.unmount());
+});
+
+it('opts both Home shelves into full artwork and titles without changing their routes', () => {
+  mockShowContinueWatching = true;
+  let tree!: renderer.ReactTestRenderer;
+  act(() => {tree = renderer.create(<Home {...({} as any)} />);});
+  expect(tree.root.findByType('ContinueWatching').props.fullArtworkAndTitles).toBe(true);
+  const item = {key: 'movies', title: 'Movies', filter: 'movies', posts: [], isLoading: false};
+  const shelf = tree.root.findByType('List').props.renderItem({item});
+  expect(shelf.props.fullArtworkAndTitles).toBe(true);
+  expect(shelf.props.enableHoldPreview).toBe(true);
+  expect(shelf.props.filter).toBe('movies');
+  expect(shelf.props.providerValue).toBe('test');
+  act(() => tree.unmount());
+  mockShowContinueWatching = false;
 });

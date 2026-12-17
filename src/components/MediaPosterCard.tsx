@@ -65,6 +65,8 @@ interface MediaPosterCardProps {
   borderRadius?: number;
   tag?: string;
   cornerTag?: string;
+  /** Home: keep all art and let the captions wrap beneath it. */
+  fullArtworkAndTitles?: boolean;
   selected?: boolean;
   selectionMode?: boolean;
   hasTVPreferredFocus?: boolean;
@@ -116,6 +118,7 @@ const MediaPosterCardBase = React.forwardRef<View, MediaPosterCardProps>(
       borderRadius,
       tag,
       cornerTag,
+      fullArtworkAndTitles = false,
       selected = false,
       selectionMode = false,
       hasTVPreferredFocus = false,
@@ -148,7 +151,13 @@ const MediaPosterCardBase = React.forwardRef<View, MediaPosterCardProps>(
       hasTVPreferredFocus,
     });
     const [isFocused, setIsFocused] = React.useState(false);
-    const activeAspectRatio = parseAspectRatio(aspectRatio, 2 / 3);
+    const posterAspectRatio = parseAspectRatio(aspectRatio, 2 / 3);
+    // Keep Home shelves bounded even when a provider supplies a banner or
+    // unusual aspect ratio. Contain shows the entire image inside the frame.
+    const activeAspectRatio = fullArtworkAndTitles
+      ? Math.min(16 / 9, Math.max(2 / 3, posterAspectRatio))
+      : posterAspectRatio;
+    const showSelectionBehindCaption = selected && !fullArtworkAndTitles;
     const activeBorderRadius =
       typeof borderRadius === 'number' && borderRadius >= 0 ? borderRadius : 18;
     const activeTag = cornerTag || tag;
@@ -246,7 +255,7 @@ const MediaPosterCardBase = React.forwardRef<View, MediaPosterCardProps>(
                 },
               ],
               borderRadius: activeBorderRadius + 4,
-              backgroundColor: selected
+              backgroundColor: showSelectionBehindCaption
                 ? colors.primaryContainer
                 : 'transparent',
               padding: selected ? 4 : 0,
@@ -261,7 +270,9 @@ const MediaPosterCardBase = React.forwardRef<View, MediaPosterCardProps>(
               <>
                 <View
                   style={{
-                    backgroundColor: colors.surfaceContainerHigh,
+                    backgroundColor: fullArtworkAndTitles && poster
+                      ? 'transparent'
+                      : colors.surfaceContainerHigh,
                     borderRadius: activeBorderRadius,
                     overflow: 'hidden',
                     width: selected ? width - 8 : width,
@@ -334,7 +345,7 @@ const MediaPosterCardBase = React.forwardRef<View, MediaPosterCardProps>(
                   {poster ? (
                     <Image
                       source={{uri: poster}}
-                      resizeMode="cover"
+                      resizeMode={fullArtworkAndTitles ? 'contain' : 'cover'}
                       // Decode at card size. Android otherwise decodes remote
                       // images at full resolution, which wastes memory and
                       // causes jank while scrolling on low-end phones and TVs.
@@ -380,10 +391,10 @@ const MediaPosterCardBase = React.forwardRef<View, MediaPosterCardProps>(
                 </View>
                 <AppText
                   role={isTV ? "labelMediumEmphasized" : "labelMedium"}
-                  ellipsizeMode="tail"
-                  numberOfLines={1}
+                  ellipsizeMode={fullArtworkAndTitles ? undefined : 'tail'}
+                  numberOfLines={fullArtworkAndTitles ? undefined : 1}
                   style={{
-                    color: selected
+                    color: showSelectionBehindCaption
                       ? colors.onPrimaryContainer
                       : colors.onSurface,
                     marginTop: selected ? 4 : 6,
@@ -394,10 +405,10 @@ const MediaPosterCardBase = React.forwardRef<View, MediaPosterCardProps>(
                 {subtitle ? (
                   <AppText
                     role="labelSmall"
-                    ellipsizeMode="tail"
-                    numberOfLines={1}
+                    ellipsizeMode={fullArtworkAndTitles ? undefined : 'tail'}
+                    numberOfLines={fullArtworkAndTitles ? undefined : 1}
                     style={{
-                      color: selected
+                      color: showSelectionBehindCaption
                         ? colors.onPrimaryContainer
                         : colors.onSurfaceVariant,
                       marginTop: 1,

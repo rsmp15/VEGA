@@ -54,12 +54,14 @@ const SliderPosterItem = memo(
     onPressItem,
     onPreviewStart,
     onPreviewRelease,
+    fullArtworkAndTitles,
   }: {
     item: Post;
     enableHoldPreview: boolean;
     onPressItem: (item: Post) => void;
     onPreviewStart: (item: Post, preview: ResolvedPostPreview) => number;
     onPreviewRelease: (sessionId: number) => void;
+    fullArtworkAndTitles: boolean;
   }) => {
     const ratio = parseAspectRatio(item.aspectRatio, 2 / 3);
     const cardWidth = ratio > 1.2 ? 220 : ratio > 0.85 ? 150 : 124;
@@ -106,6 +108,7 @@ const SliderPosterItem = memo(
         aspectRatio={item.aspectRatio}
         borderRadius={item.borderRadius ?? (isTV ? undefined : CINEMA_POSTER_RADIUS)}
         cornerTag={item.cornerTag || item.tag}
+        fullArtworkAndTitles={fullArtworkAndTitles}
         onPress={handlePress}
         onLongPress={preview ? handleLongPress : undefined}
         onTouchRelease={preview ? handleTouchRelease : undefined}
@@ -125,6 +128,7 @@ const Slider = ({
   error,
   deferPosts = false,
   enableHoldPreview = false,
+  fullArtworkAndTitles = false,
 }: {
   isLoading: boolean;
   title: string;
@@ -136,6 +140,7 @@ const Slider = ({
   error?: string;
   deferPosts?: boolean;
   enableHoldPreview?: boolean;
+  fullArtworkAndTitles?: boolean;
 }): React.ReactElement => {
   // Explicit row providers must not subscribe recycled/offscreen rows to the
   // global selection change before Home supplies their new data.
@@ -250,6 +255,7 @@ const Slider = ({
         onPressItem={handleItemPress}
         onPreviewStart={handlePreviewStart}
         onPreviewRelease={handlePreviewRelease}
+        fullArtworkAndTitles={fullArtworkAndTitles}
       />
     ),
     [
@@ -257,6 +263,7 @@ const Slider = ({
       handlePreviewRelease,
       handlePreviewStart,
       holdPreviewEnabled,
+      fullArtworkAndTitles,
     ],
   );
 
@@ -381,6 +388,7 @@ const Slider = ({
           contentContainerStyle={{
             paddingVertical: 12,
             paddingHorizontal: CINEMA_GUTTER,
+            alignItems: fullArtworkAndTitles ? 'flex-start' : undefined,
             overflow: 'visible',
           }}
           ItemSeparatorComponent={SliderSeparator}

@@ -311,6 +311,7 @@ const Home = ({}: Props) => {
         error={item.error}
         deferPosts={item.deferPosts}
         enableHoldPreview
+        fullArtworkAndTitles
       />
     ),
     [providerValue],
@@ -397,7 +398,7 @@ const Home = ({}: Props) => {
           isVisible={heroVisible && !searchOpen}
           onOpenDrawer={openDrawer}
         />
-        {showContinueWatching && <ContinueWatching />}
+        {showContinueWatching && <ContinueWatching fullArtworkAndTitles />}
       </>
     ),
     [
@@ -434,7 +435,7 @@ const Home = ({}: Props) => {
         <ThemeBackdrop />
         <FocusedStatusBar style={lightSurface ? 'dark' : 'light'} />
         <ScrollView contentContainerStyle={{flexGrow: 1, paddingTop: isTV ? 12 : 32, paddingBottom: isTV ? 0 : floatingTabBarInset}}>
-          {showContinueWatching && <ContinueWatching localOnly />}
+          {showContinueWatching && <ContinueWatching localOnly fullArtworkAndTitles />}
           <View style={{flex: 1, minHeight: 400}}>
             {hasInstalledProviders && installedProviders.length === 0 ? (
               <AppText role="bodyLarge" style={{padding: 20, color: colors.onSurfaceVariant}}>

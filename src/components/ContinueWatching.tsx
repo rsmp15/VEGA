@@ -36,6 +36,7 @@ interface ContinueWatchingCardProps {
   width?: number;
   selected?: boolean;
   selectionMode?: boolean;
+  fullArtworkAndTitles?: boolean;
   onOpen: (item: ContinueWatchingItem) => void;
   onLongPress: (item: ContinueWatchingItem) => void;
 }
@@ -45,6 +46,7 @@ const ContinueWatchingCard = ({
   width: preferredWidth,
   selected = false,
   selectionMode = false,
+  fullArtworkAndTitles = false,
   onOpen,
   onLongPress,
 }: ContinueWatchingCardProps) => {
@@ -74,6 +76,7 @@ const ContinueWatchingCard = ({
         borderRadius={isTV ? undefined : CINEMA_POSTER_RADIUS}
         selected={selected}
         selectionMode={selectionMode}
+        fullArtworkAndTitles={fullArtworkAndTitles}
         onPress={() => onOpen(item)}
         onLongPress={() => onLongPress(item)}
       />
@@ -98,7 +101,10 @@ const ContinueWatchingCard = ({
   );
 };
 
-const ContinueWatching = ({localOnly = false}: {localOnly?: boolean}) => {
+const ContinueWatching = ({
+  localOnly = false,
+  fullArtworkAndTitles = false,
+}: {localOnly?: boolean; fullArtworkAndTitles?: boolean}) => {
   const colors = useM3Colors();
   const navigation = useNavigation<
     CompositeNavigationProp<
@@ -441,6 +447,7 @@ const ContinueWatching = ({localOnly = false}: {localOnly?: boolean}) => {
         contentContainerStyle={{
           paddingVertical: 12,
           paddingHorizontal: CINEMA_GUTTER,
+          alignItems: fullArtworkAndTitles ? 'flex-start' : undefined,
           overflow: 'visible',
         }}
         ItemSeparatorComponent={() => <View style={{width: 14}} />}
@@ -449,6 +456,7 @@ const ContinueWatching = ({localOnly = false}: {localOnly?: boolean}) => {
             item={item}
             selected={selectedIds.has(item.id)}
             selectionMode={isSelectionMode}
+            fullArtworkAndTitles={fullArtworkAndTitles}
             onOpen={handleCardPress}
             onLongPress={handleCardLongPress}
           />

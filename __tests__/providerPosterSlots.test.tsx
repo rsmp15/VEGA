@@ -39,7 +39,7 @@ jest.mock('react-native-gesture-handler', () => {
   })};
 });
 
-const row = (provider: string) => <Slider isLoading={false} title="Movies" filter="movies" providerValue={provider} scrollKey={provider + ':movies'} posts={[0, 1].map(index => ({title: provider + index, image: provider + index + '.jpg', link: provider + index, provider}))} />;
+const row = (provider: string, fullArtworkAndTitles?: boolean) => <Slider fullArtworkAndTitles={fullArtworkAndTitles} isLoading={false} title="Movies" filter="movies" providerValue={provider} scrollKey={provider + ':movies'} posts={[0, 1].map(index => ({title: provider + index, image: provider + index + '.jpg', link: provider + index, provider}))} />;
 beforeEach(() => {mockListMounts = mockCardMounts = 0; mockNavigate.mockClear(); mockScroll.mockClear();});
 
 it('bounds the phone poster window and routes presses to the newly bound provider/item', () => {
@@ -74,5 +74,16 @@ it('restores each provider row offset after changing its list identity', () => {
   act(() => tree.update(row('offset-A')));
   expect(mockScroll).toHaveBeenLastCalledWith({offset: 350, animated: false});
   expect(mockListMounts).toBe(3);
+  act(() => tree.unmount());
+});
+
+it('only opts cards and row alignment into full artwork and title wrapping when requested', () => {
+  let tree!: renderer.ReactTestRenderer;
+  act(() => {tree = renderer.create(row('provider-A'));});
+  expect(tree.root.findAllByType('PosterCard').every(card => card.props.fullArtworkAndTitles === false)).toBe(true);
+  act(() => tree.update(row('provider-A', true)));
+  expect(tree.root.findAllByType('PosterCard').every(card => card.props.fullArtworkAndTitles === true)).toBe(true);
+  expect(tree.root.findByType('PosterList').props.contentContainerStyle.alignItems).toBe('flex-start');
+  expect(tree.root.findByType('PosterList').props.contentContainerStyle.paddingVertical).toBe(12);
   act(() => tree.unmount());
 });
