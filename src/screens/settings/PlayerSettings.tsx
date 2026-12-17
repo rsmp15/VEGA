@@ -16,6 +16,7 @@ import {TVFocusable, TVFocusGuide} from '../../components/tv';
 import {isPlayerPhone} from '../../lib/player/statusBar';
 import {isTV} from '../../lib/tv';
 import AppText from '../../components/ui/Text';
+import {settingsType} from '../../components/ui/settingsTypography';
 import SettingsSection from '../../components/ui/SettingsSection';
 import SettingsPage from '../../components/ui/SettingsPage';
 import SettingsSwitchRow from '../../components/ui/SettingsSwitchRow';
@@ -150,7 +151,7 @@ export default function PlayerSettings({navigation}: Props) {
               />
             </TVFocusable>
             <AppText
-              accessibilityRole="header" role={isTV ? 'headlineLargeEmphasized' : 'headlineMediumEmphasized'} style={{flexShrink: 1}}
+              accessibilityRole="header" role={isTV ? 'headlineLargeEmphasized' : 'headlineMediumEmphasized'} style={[!isTV && settingsType.subpageTitle, {flexShrink: 1}]}
               className="text-m3-on-background">
               Player settings
             </AppText>

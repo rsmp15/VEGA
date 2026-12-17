@@ -18,6 +18,7 @@ import DownloadConcurrencyPreference from './components/DownloadConcurrencyPrefe
 import VerificationWindowPreference from './components/VerificationWindowPreference';
 import TmdbApiKeyPreference from './components/TmdbApiKeyPreference';
 import AppText from '../../components/ui/Text';
+import {settingsType} from '../../components/ui/settingsTypography';
 import SettingsSection from '../../components/ui/SettingsSection';
 import SettingsPage from '../../components/ui/SettingsPage';
 import SettingsSwitchRow from '../../components/ui/SettingsSwitchRow';
@@ -164,7 +165,7 @@ const Preferences = ({navigation}: any) => {
               />
             </TVFocusable>
             <AppText
-              accessibilityRole="header" role={isTV ? 'headlineLargeEmphasized' : 'headlineMediumEmphasized'} style={{flexShrink: 1}}
+              accessibilityRole="header" role={isTV ? 'headlineLargeEmphasized' : 'headlineMediumEmphasized'} style={[!isTV && settingsType.subpageTitle, {flexShrink: 1}]}
               className="text-m3-on-background">
               Preferences
             </AppText>

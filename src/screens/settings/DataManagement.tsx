@@ -10,6 +10,7 @@ import type {SettingsStackParamList} from '../../App';
 import BackupExportDialog from '../../components/BackupExportDialog';
 import {TVFocusable, TVFocusGuide} from '../../components/tv';
 import AppText from '../../components/ui/Text';
+import {settingsType} from '../../components/ui/settingsTypography';
 import SettingsPage from '../../components/ui/SettingsPage';
 import SettingsRow from '../../components/ui/SettingsRow';
 import SettingsSection from '../../components/ui/SettingsSection';
@@ -258,7 +259,7 @@ export default function DataManagement({navigation}: Props) {
             />
           </TVFocusable>
           <AppText
-            accessibilityRole="header" role={isTV ? 'headlineLargeEmphasized' : 'headlineMediumEmphasized'} style={{flexShrink: 1}}
+            accessibilityRole="header" role={isTV ? 'headlineLargeEmphasized' : 'headlineMediumEmphasized'} style={[!isTV && settingsType.subpageTitle, {flexShrink: 1}]}
             className="text-m3-on-background">
             Data management
           </AppText>

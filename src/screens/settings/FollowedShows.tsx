@@ -15,6 +15,7 @@ import SettingsSection from '../../components/ui/SettingsSection';
 import SettingsSwitchRow from '../../components/ui/SettingsSwitchRow';
 import {useSettingsTopBlur} from '../../components/ui/SettingsTopBlur';
 import AppText from '../../components/ui/Text';
+import {settingsType} from '../../components/ui/settingsTypography';
 import {TVFocusable, TVFocusGuide} from '../../components/tv';
 import {useM3Colors} from '../../theme/M3PaletteContext';
 import {isTV} from '../../lib/tv';
@@ -444,7 +445,7 @@ export default function FollowedShows({navigation}: Props) {
           </TVFocusable>
           <AppText
             accessibilityRole="header" role={isTV ? 'headlineLargeEmphasized' : 'headlineMediumEmphasized'}
-            style={{flexShrink: 1, color: colors.onBackground}}>
+            style={[!isTV && settingsType.subpageTitle, {flexShrink: 1, color: colors.onBackground}]}>
             Followed shows
           </AppText>
         </View>

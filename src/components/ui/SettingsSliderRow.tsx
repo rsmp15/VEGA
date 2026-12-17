@@ -11,6 +11,7 @@ import {useM3Colors, useM3HostTheme} from '../../theme/M3PaletteContext';
 import {isTV} from '../../lib/tv';
 import {TVFocusable} from '../tv/TVFocusable';
 import AppText from './Text';
+import {settingsType} from './settingsTypography';
 
 interface SettingsSliderRowProps {
   title: string;
@@ -136,13 +137,13 @@ const SettingsSliderRow = ({
               </View>
             ) : null}
             <View className="flex-1">
-              <AppText role="titleMedium" className="text-m3-on-surface">
+              <AppText role="titleMedium" className="text-m3-on-surface" style={!isTV ? settingsType.rowTitle : undefined}>
                 {title}
               </AppText>
               {description ? (
                 <AppText
                   role="bodySmall"
-                  className="mt-0.5 text-m3-on-surface-variant">
+                  className="mt-0.5 text-m3-on-surface-variant" style={!isTV ? settingsType.rowSubtitle : undefined}>
                   {description}
                 </AppText>
               ) : null}
@@ -156,7 +157,7 @@ const SettingsSliderRow = ({
             style={{backgroundColor: colors.surfaceContainerHighest}}>
             <AppText
               role="titleSmall"
-              style={{color: colors.primary, fontWeight: '700'}}>
+              style={[!isTV && settingsType.rowTitle, {color: colors.primary, fontWeight: isTV ? '700' : '400'}]}>
               {display}
             </AppText>
             {/* Zero-height copy of the widest value: keeps the chip at least that
@@ -164,7 +165,7 @@ const SettingsSliderRow = ({
             <AppText
               role="titleSmall"
               aria-hidden
-              style={{fontWeight: '700', height: 0, opacity: 0}}>
+              style={[!isTV && settingsType.rowTitle, {fontWeight: isTV ? '700' : '400', height: 0, opacity: 0}]}>
               {widestValue ?? String(max)}
             </AppText>
           </View>

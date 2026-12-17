@@ -1,16 +1,17 @@
 import React from 'react';
+import {isTV} from '../../lib/tv/constants';
 import {StyleSheet} from 'react-native';
-import {isTV} from '../../lib/tv';
 import {useM3Colors} from '../../theme/M3PaletteContext';
 import AppText from './Text';
+import {settingsType} from './settingsTypography';
 
 export default function SettingsPageHeading({title}: {title: string}) {
   const colors = useM3Colors();
   return (
     <AppText
       accessibilityRole="header"
-      role={isTV ? 'headlineLargeEmphasized' : 'displayMediumEmphasized'}
-      style={[styles.heading, {color: colors.onBackground}]}>
+      role="headlineLargeEmphasized"
+      style={[styles.heading, !isTV && settingsType.title, {color: colors.onBackground}]}>
       {title}
     </AppText>
   );

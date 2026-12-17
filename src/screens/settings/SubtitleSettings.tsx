@@ -16,6 +16,7 @@ import SettingsSliderRow from '../../components/ui/SettingsSliderRow';
 import SettingsSection from '../../components/ui/SettingsSection';
 import {useSettingsTopBlur} from '../../components/ui/SettingsTopBlur';
 import AppText from '../../components/ui/Text';
+import {settingsType} from '../../components/ui/settingsTypography';
 import {useM3Colors} from '../../theme/M3PaletteContext';
 import {TVFocusable, TVFocusGuide} from '../../components/tv';
 import {isTV} from '../../lib/tv';
@@ -291,7 +292,7 @@ const SubtitlePreference = ({navigation}: any) => {
               />
             </TVFocusable>
             <AppText
-              accessibilityRole="header" role={isTV ? 'headlineLargeEmphasized' : 'headlineMediumEmphasized'} style={{flexShrink: 1}}
+              accessibilityRole="header" role={isTV ? 'headlineLargeEmphasized' : 'headlineMediumEmphasized'} style={[!isTV && settingsType.subpageTitle, {flexShrink: 1}]}
               className="text-m3-on-background">
               Subtitle Preferences
             </AppText>

@@ -4,6 +4,7 @@ import AppIcon from './AppIcon';
 import {useM3Colors} from '../../theme/M3PaletteContext';
 import MaterialDialogSurface from './MaterialDialogSurface';
 import AppText from './Text';
+import {settingsType} from './settingsTypography';
 import SettingsPressMotion from './SettingsPressMotion';
 
 type Props<T extends string> = {
@@ -54,16 +55,13 @@ export default function SettingsChoiceDialog<T extends string>({
                   <View style={{flex: 1}}>
                     <AppText
                       role="bodyLarge"
-                      style={{
-                        color: checked ? colors.primary : colors.onSurface,
-                        fontWeight: checked ? '600' : '400',
-                      }}>
+                      style={[settingsType.rowTitle, {color: checked ? colors.primary : colors.onSurface}]}>
                       {choice.label}
                     </AppText>
                     {choice.description ? (
                       <AppText
                         role="bodySmall"
-                        style={{color: colors.onSurfaceVariant, marginTop: 2}}>
+                        style={[settingsType.rowSubtitle, {color: colors.onSurfaceVariant, marginTop: 2}]}>
                         {choice.description}
                       </AppText>
                     ) : null}
@@ -98,7 +96,7 @@ export default function SettingsChoiceDialog<T extends string>({
           justifyContent: 'space-between',
           marginBottom: 14,
         }}>
-        <AppText role="titleLarge" style={{color: colors.onSurface}}>
+        <AppText role="titleLarge" style={[settingsType.dialogTitle, {color: colors.onSurface}]}>
           {title}
         </AppText>
         <Pressable accessibilityRole="button" onPress={onDismiss} hitSlop={8}>

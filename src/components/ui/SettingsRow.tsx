@@ -6,6 +6,7 @@ import {useM3Colors} from '../../theme/M3PaletteContext';
 import {isTV} from '../../lib/tv';
 import {TVFocusable} from '../tv';
 import AppText from './Text';
+import {settingsType} from './settingsTypography';
 import SettingsPressMotion from './SettingsPressMotion';
 import {rippleColor} from './rippleColor';
 
@@ -67,13 +68,13 @@ const SettingsRowContent = ({
         </View>
       ) : null}
       <View className="mr-3 flex-1">
-        <AppText role="titleMedium" className="text-m3-on-surface">
+        <AppText role="titleMedium" className="text-m3-on-surface" style={!isTV ? settingsType.rowTitle : undefined}>
           {title}
         </AppText>
         {description ? (
           <AppText
             role="bodySmall"
-            className="mt-1 text-m3-on-surface-variant">
+            className="mt-1 text-m3-on-surface-variant" style={!isTV ? settingsType.rowSubtitle : undefined}>
             {description}
           </AppText>
         ) : null}

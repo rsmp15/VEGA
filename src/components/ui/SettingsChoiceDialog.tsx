@@ -5,6 +5,7 @@ import {useM3Colors} from '../../theme/M3PaletteContext';
 import {TVFocusable} from '../tv';
 import MaterialDialogSurface from './MaterialDialogSurface';
 import AppText from './Text';
+import {settingsType} from './settingsTypography';
 import SettingsPressMotion from './SettingsPressMotion';
 import {isTV} from '../../lib/tv/constants';
 import {rippleColor} from './rippleColor';
@@ -48,11 +49,11 @@ export default function SettingsChoiceDialog<T extends string>({
           accessible={false}
         />
         <View style={{flex: 1}}>
-          <AppText role="bodyLarge" style={{color: colors.onSurface}}>
+          <AppText role="bodyLarge" style={[!isTV && settingsType.rowTitle, {color: colors.onSurface}]}>
             {choice.label}
           </AppText>
           {choice.description ? (
-            <AppText role="bodySmall" style={{color: colors.onSurfaceVariant, marginTop: 4}}>
+            <AppText role="bodySmall" style={[!isTV && settingsType.rowSubtitle, {color: colors.onSurfaceVariant, marginTop: 4}]}>
               {choice.description}
             </AppText>
           ) : null}
@@ -95,7 +96,7 @@ export default function SettingsChoiceDialog<T extends string>({
 
   return (
     <MaterialDialogSurface visible onDismiss={onDismiss}>
-      <AppText role="titleLarge" style={{color: colors.onSurface, marginBottom: 16}}>
+      <AppText role="titleLarge" style={[!isTV && settingsType.dialogTitle, {color: colors.onSurface, marginBottom: 16}]}>
         {title}
       </AppText>
       {scrollable ? (

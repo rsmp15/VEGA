@@ -13,6 +13,7 @@ import SettingsSection from '../../components/ui/SettingsSection';
 import SettingsSwitchRow from '../../components/ui/SettingsSwitchRow';
 import {useSettingsTopBlur} from '../../components/ui/SettingsTopBlur';
 import AppText from '../../components/ui/Text';
+import {settingsType} from '../../components/ui/settingsTypography';
 import {useM3Colors} from '../../theme/M3PaletteContext';
 import {useThemeBackdrop} from '../../theme/ThemeBackdropContext';
 import {TVFocusable, TVFocusGuide} from '../../components/tv';
@@ -114,7 +115,7 @@ const Appearance = ({navigation}: Props) => {
           </TVFocusable>
           <AppText
             accessibilityRole="header" role={isTV ? 'headlineLargeEmphasized' : 'headlineMediumEmphasized'}
-            style={{flexShrink: 1, color: colors.onBackground}}>
+            style={[!isTV && settingsType.subpageTitle, {flexShrink: 1, color: colors.onBackground}]}>
             Appearance
           </AppText>
         </View>

@@ -1,7 +1,9 @@
 import React from 'react';
+import {isTV} from '../../lib/tv/constants';
 import {StyleSheet, View} from 'react-native';
 import {useM3Colors} from '../../theme/M3PaletteContext';
 import AppText from './Text';
+import {settingsType} from './settingsTypography';
 
 export default function SettingsSectionHeading({
   title,
@@ -14,7 +16,7 @@ export default function SettingsSectionHeading({
   return (
     <View style={styles.row}>
       <AppText accessibilityRole="header" role="labelMediumEmphasized"
-        style={[styles.title, {color: colors.onSurfaceVariant}]}>
+        style={[styles.title, !isTV && settingsType.sectionLabel, {color: colors.onSurfaceVariant}]}>
         {title}
       </AppText>
       {action}

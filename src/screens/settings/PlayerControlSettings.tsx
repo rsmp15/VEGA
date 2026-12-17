@@ -5,6 +5,7 @@ import {BackHandler, View, findNodeHandle} from 'react-native';
 import type {SettingsStackParamList} from '../../App';
 import PlayerControlArrangement from '../../components/PlayerControlArrangement';
 import AppText from '../../components/ui/Text';
+import {settingsType} from '../../components/ui/settingsTypography';
 import {useSettingsTopBlur} from '../../components/ui/SettingsTopBlur';
 import AppIcon from '../../components/ui/AppIcon';
 import {TVFocusable, TVFocusGuide} from '../../components/tv';
@@ -64,7 +65,7 @@ export default function PlayerControlSettings({navigation}: Props) {
             style={{alignItems: 'center', height: 44, justifyContent: 'center', marginRight: 10, width: 44}}>
             <AppIcon name="arrow-left" size={28} color={colors.onBackground} />
           </TVFocusable>
-          <AppText accessibilityRole="header" role={isTV ? 'headlineLargeEmphasized' : 'headlineMediumEmphasized'} className="text-m3-on-background" style={{flex: 1}}>
+          <AppText accessibilityRole="header" role={isTV ? 'headlineLargeEmphasized' : 'headlineMediumEmphasized'} className="text-m3-on-background" style={[!isTV && settingsType.subpageTitle, {flex: 1}]}>
             Control layout
           </AppText>
         </View>

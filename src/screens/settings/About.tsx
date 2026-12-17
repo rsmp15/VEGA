@@ -16,6 +16,7 @@ import SettingsSection from '../../components/ui/SettingsSection';
 import SettingsSwitchRow from '../../components/ui/SettingsSwitchRow';
 import {useSettingsTopBlur} from '../../components/ui/SettingsTopBlur';
 import AppText from '../../components/ui/Text';
+import {settingsType} from '../../components/ui/settingsTypography';
 import LoadingIndicator from '../../components/ui/LoadingIndicator';
 import useAppDialogStore, {
   showAppDialog,
@@ -555,7 +556,7 @@ const About = ({navigation}: any) => {
               />
             </TVFocusable>
             <AppText
-              accessibilityRole="header" role={isTV ? 'headlineLargeEmphasized' : 'headlineMediumEmphasized'} style={{flexShrink: 1}}
+              accessibilityRole="header" role={isTV ? 'headlineLargeEmphasized' : 'headlineMediumEmphasized'} style={[!isTV && settingsType.subpageTitle, {flexShrink: 1}]}
               className="text-m3-on-background">
               {isPlayStore ? 'About Vega' : 'About & updates'}
             </AppText>

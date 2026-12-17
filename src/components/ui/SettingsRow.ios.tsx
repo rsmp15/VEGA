@@ -4,6 +4,7 @@ import React, {ReactNode} from 'react';
 import {Pressable, StyleSheet, View} from 'react-native';
 import {useM3Colors} from '../../theme/M3PaletteContext';
 import AppText from './Text';
+import {settingsType} from './settingsTypography';
 import SettingsPressMotion from './SettingsPressMotion';
 
 interface SettingsRowProps {
@@ -60,13 +61,13 @@ const SettingsRow = React.forwardRef<View, SettingsRowProps>(
               </View>
             ) : null}
             <View style={{flex: 1, marginRight: 10}}>
-              <AppText role="titleMedium" className="text-m3-on-surface">
+              <AppText role="titleMedium" className="text-m3-on-surface" style={settingsType.rowTitle}>
                 {title}
               </AppText>
               {description ? (
                 <AppText
                   role="bodySmall"
-                  className="mt-0.5 text-m3-on-surface-variant">
+                  className="mt-0.5 text-m3-on-surface-variant" style={settingsType.rowSubtitle}>
                   {description}
                 </AppText>
               ) : null}

@@ -7,6 +7,7 @@ import {isTV} from '../../lib/tv';
 import {settingsStorage} from '../../lib/storage/SettingsStorage';
 import {TVFocusable} from '../tv';
 import AppText from './Text';
+import {settingsType} from './settingsTypography';
 import {rippleColor} from './rippleColor';
 import {getSwitchColors} from './switchColors';
 import {useGlassControls} from '../../theme/GlassControlContext';
@@ -88,13 +89,13 @@ const SettingsSwitchRow = React.forwardRef<View, SettingsSwitchRowProps>(({
           width: '100%',
         }}>
         <View className="mr-4 flex-1">
-          <AppText role="titleMedium" style={{color: colors.onSurface}}>
+          <AppText role="titleMedium" style={[!isTV && settingsType.rowTitle, {color: colors.onSurface}]}>
             {title}
           </AppText>
           {description ? (
             <AppText
               role="bodySmall"
-              style={{color: colors.onSurfaceVariant, marginTop: 3}}>
+              style={[!isTV && settingsType.rowSubtitle, {color: colors.onSurfaceVariant, marginTop: 3}]}>
               {description}
             </AppText>
           ) : null}
