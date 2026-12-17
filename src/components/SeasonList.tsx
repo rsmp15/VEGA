@@ -1,3 +1,4 @@
+import {getSingleDirectMovieSource} from '../lib/player/moviePrimarySource';
 import {openExternalApp, usesExternalApp} from '../lib/externalApps';
 import {applyProviderEpisodeMetadata} from '../lib/providerEpisodeMetadata';
 import useMetadataOverrideStore, {metadataOverrideKey} from '../lib/zustand/metadataOverrideStore';
@@ -6,6 +7,7 @@ import React, {
   useMemo,
   useCallback,
   useEffect,
+  useImperativeHandle,
   useRef,
 } from 'react';
 import {View, TouchableOpacity, Pressable, FlatList, ScrollView, BackHandler, findNodeHandle, UIManager, AppState} from 'react-native';
@@ -117,6 +119,8 @@ interface SeasonListProps {
   downloadGridVisible?: boolean;
   onCloseDownloadGrid?: () => void;
   onOpenDownloadList?: () => void;
+  /** Mobile movie hero can play only an already-known, single direct choice. */
+  moviePrimaryActionRef?: React.Ref<() => boolean>;
   onActiveSeasonChange?: (
     season: Link,
     index: number,
@@ -502,6 +506,7 @@ const SeasonListContent: React.FC<SeasonListProps> = ({
   downloadGridVisible,
   onCloseDownloadGrid,
   onOpenDownloadList,
+  moviePrimaryActionRef,
   onActiveSeasonChange,
 }) => {
   const manualMetadata = useMetadataOverrideStore(state => state.overrides[metadataOverrideKey(providerValue, routeParams.link)]);
@@ -2023,6 +2028,16 @@ const SeasonListContent: React.FC<SeasonListProps> = ({
       activeSeason.title,
     ],
   );
+
+  useImperativeHandle(moviePrimaryActionRef, () => () => {
+    const direct = isMovie && !isTV ? getSingleDirectMovieSource(LinkList) : undefined;
+    if (!direct || episodeLoading || selection.active ||
+        validDirectLinks.length !== 1 || !seasonPlayable.some(item => item.link === direct.link)) {
+      return false;
+    }
+    playLink(direct.link);
+    return true;
+  }, [isMovie, LinkList, episodeLoading, selection.active, validDirectLinks, seasonPlayable, playLink]);
 
   const handleResume = useCallback(() => {
     if (!resumeTarget) return;

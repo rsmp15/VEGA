@@ -3,6 +3,7 @@ jest.mock('../src/lib/torrentOwnership', () => ({releaseTorrent: jest.fn().mockR
 jest.mock('../src/lib/storage/StorageService', () => ({createZustandStorage: () => ({getItem: () => null, setItem: jest.fn(), removeItem: jest.fn()})}));
 import React from 'react';
 import {View} from 'react-native';
+jest.mock('../src/lib/providers/adultProvider', () => ({isAdultProvider: () => false}));
 jest.mock('../src/lib/quickDownload', () => ({queueQuickDownload: jest.fn()}));
 jest.mock('../src/lib/downloadLocation', () => ({ensureDownloadLocationAccess: jest.fn()}));
 import renderer, {act} from 'react-test-renderer';
@@ -19,8 +20,9 @@ jest.mock('react-native-reanimated', () => {
     cancelAnimation: jest.fn(),
   };
 });
+const mockNavigate = jest.fn();
 jest.mock('@react-navigation/native', () => ({
-  useNavigation: () => ({navigate: jest.fn()}),
+  useNavigation: () => ({navigate: mockNavigate}),
   useFocusEffect: jest.fn(),
 }));
 let mockIsTV = false;
@@ -101,6 +103,7 @@ jest.mock('../src/lib/storage', () => ({
     isHapticFeedbackEnabled: () => false,
     getExcludedQualities: () => [],
     getDownloadLocationConfig: () => undefined,
+    isAlwaysCastMode: () => false,
     setDownloadLocation: jest.fn(),
   },
 }));
@@ -121,8 +124,8 @@ jest.mock('../src/lib/zustand/downloadsStore', () => {
 });
 const mockMarkContinueWatching = jest.fn();
 jest.mock('../src/lib/zustand/continueWatchingStore', () => {
-  const store = (selector: (state: object) => unknown) =>
-    selector({items: []});
+  const state = {items: []};
+  const store = (selector: (state: object) => unknown) => selector(state);
   store.getState = () => ({
     items: [],
     markEpisodesWatched: (...args: unknown[]) =>
@@ -688,4 +691,32 @@ it('preserves the original title/source identity for a movie with two flattened 
     if (tree) act(() => tree.unmount());
     jest.clearAllMocks();
   }
+});
+
+
+describe('movie hero primary playback', () => {
+  it('uses the existing direct movie handler with real group details and does not choose between alternatives', async () => {
+    mockIsTV = false;
+    mockNavigate.mockClear();
+    mockCacheMap.clear();
+    const primary = React.createRef<() => boolean>();
+    const single = {title: 'English', directLinks: [{title: 'Play', link: 'https://example.invalid/play'}]};
+    let tree!: renderer.ReactTestRenderer;
+    const view = (groups: any[]) => <SeasonList {...props} type="movie" moviePrimaryActionRef={primary} LinkList={groups}/>;
+    try {
+      await act(async () => {tree = renderer.create(view([single]));});
+      await act(async () => {expect(primary.current?.()).toBe(true);});
+      expect(mockNavigate).toHaveBeenCalledWith('Player', expect.objectContaining({
+        type: 'movie', linkIndex: 0, infoUrl: props.routeParams.link, secondaryTitle: 'English',
+        episodeList: [expect.objectContaining({link: 'https://example.invalid/play'})],
+      }));
+
+      mockNavigate.mockClear();
+      await act(async () => {tree.update(view([single, {title: 'Hindi', directLinks: [{title: 'Play', link: 'https://example.invalid/alternate'}]}]));});
+      await act(async () => {expect(primary.current?.()).toBe(false);});
+      expect(mockNavigate).not.toHaveBeenCalled();
+    } finally {
+      act(() => tree?.unmount()); mockCacheMap.clear();
+    }
+  });
 });

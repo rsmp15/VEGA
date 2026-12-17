@@ -1,6 +1,8 @@
 import Animated, {useAnimatedStyle, useSharedValue} from 'react-native-reanimated';
 import SoftTopBlur from '../../components/ui/SoftTopBlur';
 import {useSafeAreaInsets as useInfoInsets} from 'react-native-safe-area-context';
+import {getSingleDirectMovieSource} from '../../lib/player/moviePrimarySource';
+import {useAppReducedMotion} from '../../lib/hooks/AppMotionContext';
 import {isExcludedQuality} from '../../lib/streamQuality';
 import {useFocusEffect, useIsFocused, useNavigation} from '@react-navigation/native';
 import {
@@ -59,6 +61,7 @@ import ContentOverview, {
   shouldShowSearchInOverview,
 } from './components/ContentOverview';
 import InfoStoryModal from './components/InfoStoryModal';
+import MovieCinematicOverview from './components/MovieCinematicOverview';
 import LibraryCollectionDialog from '../../components/library/LibraryCollectionDialog';
 import FollowShowDialog from '../../components/FollowShowDialog';
 import ProviderMetadataDialog from '../../components/metadata/ProviderMetadataDialog';
@@ -76,6 +79,10 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
   const colors = useM3Colors();
   const {height: viewportHeight} = useWindowDimensions();
   const floatingTabBarInset = useFloatingTabBarInset();
+  const reduceMotion = useAppReducedMotion();
+  const infoScrollRef = useRef<FlatList<never>>(null);
+  const movieSourcesOffset = useRef(0);
+  const moviePrimaryActionRef = useRef<(() => boolean) | null>(null);
   const searchNavigation =
     useNavigation<NativeStackNavigationProp<TabStackParamList>>();
   const provider = useContentStore(state => state.provider);
@@ -182,6 +189,8 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
 
   const displayTitle = meta?.name || info?.title;
   const displayLogo = meta?.logo || info?.logo;
+  const useMovieCinema = !isTV && info?.type === 'movie';
+  const movieDisplayLogo = meta?.logo?.trim() || info?.logo?.trim();
   const synopsis =
     meta?.description || info?.synopsis || 'No synopsis available';
   const realPosterImage =
@@ -516,6 +525,15 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
   const canFollowShow = !localTitle && filteredLinkList.length > 0;
   const canOpenDownloadGrid = !isTV && canFollowShow;
   const hasStory = Boolean(info?.tmdbId || info?.imdbId);
+  const hasSingleMovieSource = useMovieCinema && !localTitle && Boolean(getSingleDirectMovieSource(filteredLinkList));
+  const hasMovieSources = localTitle ? localTitle.episodes.length > 0 : filteredLinkList.length > 0;
+  const handleMoviePrimary = () => {
+    if (hasSingleMovieSource && moviePrimaryActionRef.current?.()) return;
+    infoScrollRef.current?.scrollToOffset({
+      offset: Math.max(0, movieSourcesOffset.current - statusInset - 8),
+      animated: !reduceMotion,
+    });
+  };
   const trimmedTrailerUrl = info?.trailerUrl?.trim();
   const showSearchInline = shouldShowSearchInOverview({
     hasFollow: canFollowShow,
@@ -537,7 +555,7 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
           {infoAmbientBackdrop ? (
             <AmbientBackdrop backdrop={infoAmbientBackdrop} />
           ) : null}
-          <View
+          {!useMovieCinema ? <View
             pointerEvents="none"
             style={{
               height: 340,
@@ -559,11 +577,12 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
                 }}
               />
             ) : null}
-          </View>
+          </View> : null}
           {screenFocused && <StatusBar style={isLightHex(detailColors.background) && statusBarScrimVisible ? 'dark' : 'light'} />}
           <TVFocusGuide autoFocus={true} trapFocusDown={true} trapFocusRight={true} style={{flex: 1}}>
           <ScreenOverlayHost>
           <FlatList
+            ref={infoScrollRef}
             contentInsetAdjustmentBehavior="never"
             style={{backgroundColor: 'transparent'}}
             data={[]}
@@ -594,7 +613,38 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
                     />
                   </View>
                 ) : null}
-                <ContentOverview
+                {useMovieCinema ? (
+                  <MovieCinematicOverview
+                    title={displayTitle}
+                    logo={movieDisplayLogo}
+                    artwork={realBackgroundImage || realPosterImage}
+                    alternateArtwork={realPosterImage}
+                    providerName={contentProviderName}
+                    year={meta?.year}
+                    runtime={meta?.runtime}
+                    rating={meta?.imdbRating || info?.rating}
+                    genres={meta?.genres}
+                    tags={info?.tags}
+                    inLibrary={inLibrary}
+                    isFollowing={isFollowing}
+                    downloadOpen={downloadGridVisible}
+                    synopsis={synopsis}
+                    synopsisLoading={isSynopsisLoading}
+                    readMore={readMore}
+                    primaryLabel={hasSingleMovieSource ? 'Play' : localTitle ? 'Choose video' : 'Choose source'}
+                    trailerUrl={trimmedTrailerUrl}
+                    onBack={navigation.goBack}
+                    onOpenMenu={() => setMetadataMenuVisible(true)}
+                    onPrimary={hasMovieSources ? handleMoviePrimary : undefined}
+                    onToggleLibrary={toggleLibrary}
+                    onToggleSynopsis={() => setReadMore(value => !value)}
+                    onOpenStory={hasStory ? () => setStoryVisible(true) : undefined}
+                    onFollowShow={canFollowShow ? () => setFollowDialogVisible(true) : undefined}
+                    onDownload={canOpenDownloadGrid ? () => setDownloadGridVisible(true) : undefined}
+                    onOpenWeb={webUrl ? handleOpenWeb : undefined}
+                    onSearchTitle={searchTitle}
+                  />
+                ) : <ContentOverview
                   ambientBackdrop={infoAmbientBackdrop}
                   headerPoster={backdropPosterLike ? backgroundImage : undefined}
                   headerPosterAspectRatio={backdropAspectRatio}
@@ -634,8 +684,11 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
                   title={displayTitle}
                   trailerUrl={trimmedTrailerUrl}
                   year={meta?.year}
-                />
+                />}
                 <View
+                  onLayout={useMovieCinema ? event => {
+                    movieSourcesOffset.current = event.nativeEvent.layout.y;
+                  } : undefined}
                   style={{
                     backgroundColor: infoAmbientBackdrop
                       ? 'transparent'
@@ -671,6 +724,7 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
                       downloadGridVisible={downloadGridVisible}
                       onCloseDownloadGrid={() => setDownloadGridVisible(false)}
                       onOpenDownloadList={openDownloadList}
+                      moviePrimaryActionRef={useMovieCinema ? moviePrimaryActionRef : undefined}
                     />
                   )}
                 </View>
@@ -743,7 +797,7 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
             info={info}
             provider={providerValue}
             link={route.params.link}
-            onSearchTitle={showSearchInline ? undefined : searchTitle}
+            onSearchTitle={useMovieCinema || showSearchInline ? undefined : searchTitle}
           />}
           {!localTitle && filteredLinkList.length > 0 && (
             <FollowShowDialog
