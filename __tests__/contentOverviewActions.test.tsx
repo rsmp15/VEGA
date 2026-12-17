@@ -8,6 +8,7 @@ jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({top: 0}),
 }));
 jest.mock('@expo/vector-icons/MaterialCommunityIcons', () => 'Icon');
+jest.mock('../src/components/ui/CinemaGlass', () => 'CinemaGlass');
 jest.mock('react-native-linear-gradient', () => 'Gradient');
 jest.mock('../src/theme/M3PaletteContext', () => ({
   useM3Colors: () => ({
@@ -205,6 +206,59 @@ describe('ContentOverview action bar Search placement', () => {
     expect(tree.root.findAllByProps({accessibilityLabel: 'Search'})).toHaveLength(
       0,
     );
+    act(() => tree.unmount());
+  });
+});
+
+describe('cinematic title details', () => {
+  it('preserves the header and rail callbacks and saved/following status', () => {
+    const actions = {
+      onBack: jest.fn(),
+      onOpenMenu: jest.fn(),
+      onFollowShow: jest.fn(),
+      onOpenWeb: jest.fn(),
+      onOpenStory: jest.fn(),
+      onToggleLibrary: jest.fn(),
+    };
+    const tree = renderOverview({...actions, inLibrary: true, isFollowing: true});
+    for (const [label, callback] of [
+      ['Go back', actions.onBack],
+      ['More options', actions.onOpenMenu],
+      ['Following', actions.onFollowShow],
+      ['Web', actions.onOpenWeb],
+      ['Explore', actions.onOpenStory],
+      ['Saved', actions.onToggleLibrary],
+    ] as const) {
+      const action = tree.root.findByProps({accessibilityLabel: label});
+      expect(action.props.accessibilityRole).toBe('button');
+      act(() => action.props.onPress());
+      expect(callback).toHaveBeenCalledTimes(1);
+    }
+    expect(
+      tree.root.findByProps({accessibilityLabel: 'Saved'}).props.accessibilityState,
+    ).toEqual({selected: true});
+    expect(
+      tree.root.findByProps({accessibilityLabel: 'Following'}).props
+        .accessibilityState,
+    ).toEqual({selected: true});
+    act(() => tree.unmount());
+  });
+
+  it('keeps title metadata and the real provider label visible together', () => {
+    const tree = renderOverview({
+      rating: '8.2 / 10',
+      year: '2026',
+      runtime: '118 min',
+      genres: ['Drama'],
+      providerName: 'Local content',
+    });
+    expect(
+      tree.root.findAllByProps({accessibilityLabel: 'Rating 8.2 out of 10'}),
+    ).not.toHaveLength(0);
+    const serialized = JSON.stringify(tree.toJSON());
+    for (const text of ['2026', '118 min', 'Drama', 'Local content']) {
+      expect(serialized).toContain(text);
+    }
     act(() => tree.unmount());
   });
 });
