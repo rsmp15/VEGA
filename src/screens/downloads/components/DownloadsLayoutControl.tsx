@@ -1,5 +1,5 @@
 import React from 'react';
-import {StyleSheet, View} from 'react-native';
+import {Pressable, StyleSheet, View} from 'react-native';
 import AppIcon from '../../../components/ui/AppIcon';
 import AppText from '../../../components/ui/Text';
 import {TVFocusable} from '../../../components/tv';
@@ -15,12 +15,35 @@ export function DownloadsLayoutControl({
   layout,
   onChange,
   nextFocusDown,
+  compact,
 }: {
   layout: DownloadsLayout;
   onChange: (layout: DownloadsLayout) => void;
   nextFocusDown?: number | null;
+  compact?: {diameter: number; background: string};
 }) {
   const colors = useM3Colors();
+  if (compact) {
+    const current = options.find(option => option.value === layout)!;
+    const target = options.find(option => option.value !== layout)!;
+    return (
+      <Pressable
+        testID="downloads-layout-control"
+        accessibilityRole="button"
+        accessibilityLabel={`${target.label} view`}
+        accessibilityValue={{text: `${current.label} view`}}
+        style={({pressed}) => [styles.compactOption, pressed && {opacity: 0.68}]}
+        onPress={() => onChange(target.value)}>
+        <View pointerEvents="none" style={[
+          styles.disc,
+          {backgroundColor: compact.background, width: compact.diameter,
+            height: compact.diameter, borderRadius: compact.diameter / 2},
+        ]}>
+          <AppIcon name={target.icon} color={colors.onSurface} size={16} />
+        </View>
+      </Pressable>
+    );
+  }
   return (
     <View
       testID="downloads-layout-control"
@@ -50,6 +73,8 @@ export function DownloadsLayoutControl({
 }
 
 const styles = StyleSheet.create({
+  compactOption: {minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center'},
+  disc: {alignItems: 'center', justifyContent: 'center'},
   shell: {alignSelf: 'flex-start', flexDirection: 'row', borderRadius: 22, padding: 3, gap: 2},
   option: {
     flexDirection: 'row',

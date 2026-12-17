@@ -3,7 +3,9 @@ import React, {useCallback, useMemo, useRef, useState} from 'react';
 import {
   Keyboard,
   Pressable,
+  Platform,
   ScrollView,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -37,6 +39,11 @@ import {SettingsStackParamList, TabStackParamList} from '../../App';
 import DnsPreference from './components/DnsPreference';
 import GitHubStarButton from './components/GitHubStarButton';
 import {searchSettings} from './settingsSearch';
+import PhoneSettingsDestinations, {
+  PhoneSettingsHeader,
+  usePhoneSettingsChrome,
+} from './components/PhoneSettingsDestinations';
+import {phoneSettingsGeometry} from '../../components/ui/phoneReferenceMetrics';
 
 type Props = NativeStackScreenProps<SettingsStackParamList, 'Settings'>;
 
@@ -56,6 +63,10 @@ const Settings = ({navigation}: Props) => {
   const searchFieldRef = useRef<SearchFieldRef>(null);
 
   const colors = useM3Colors();
+  const {width, height} = useWindowDimensions();
+  const compactPhone = !Platform.isTV && Math.min(width, height) < 600;
+  const chrome = usePhoneSettingsChrome();
+  const phoneInset = phoneSettingsGeometry(width).inset;
   const {top} = useSafeAreaInsets();
   const {onScroll: handleTopBlurScroll, blurElement} = useSettingsTopBlur();
   const floatingTabBarInset = useFloatingTabBarInset();
@@ -112,8 +123,26 @@ const Settings = ({navigation}: Props) => {
     [setProvider, tabNavigation],
   );
 
+  const searchInput = (
+    <SearchField
+      ref={searchFieldRef}
+      value={searchQuery}
+      onChangeText={setSearchQuery}
+      onSubmit={saveSearch}
+      onClear={() => {
+        setSearchQuery('');
+        searchFieldRef.current?.blur();
+        setSearchFocused(false);
+        Keyboard.dismiss();
+      }}
+      onFocusChange={setSearchFocused}
+      placeholder="Search settings"
+    />
+  );
+
   return (
-    <ScreenSafeArea className="bg-m3-background" edges={['left', 'right']}>
+    <ScreenSafeArea className="bg-m3-background" edges={['left', 'right']}
+      style={compactPhone ? {backgroundColor: chrome.background} : undefined}>
       <ScrollView
         className="h-full w-full"
         showsVerticalScrollIndicator={false}
@@ -123,29 +152,24 @@ const Settings = ({navigation}: Props) => {
         onScroll={handleTopBlurScroll}
         scrollEventThrottle={16}
         contentContainerStyle={{
-          paddingTop: 12 + top,
+          paddingTop: (compactPhone ? 7 : 12) + top,
           paddingBottom: 24 + floatingTabBarInset,
           flexGrow: 1,
         }}>
-        <View style={{paddingHorizontal: 16, paddingTop: 4}}>
-          <SettingsPageHeading title="Settings" />
-
-          <View style={{marginBottom: 14}}>
-            <SearchField
-              ref={searchFieldRef}
-              value={searchQuery}
-              onChangeText={setSearchQuery}
-              onSubmit={saveSearch}
-              onClear={() => {
-                setSearchQuery('');
-                searchFieldRef.current?.blur();
-                setSearchFocused(false);
+        <View style={{paddingHorizontal: compactPhone ? phoneInset : 16, paddingTop: compactPhone ? 0 : 4}}>
+          {compactPhone ? (
+            <PhoneSettingsHeader onHome={() => {
                 Keyboard.dismiss();
-              }}
-              onFocusChange={setSearchFocused}
-              placeholder="Search settings"
-            />
-          </View>
+                tabNavigation.navigate('HomeStack');
+              }}>
+              {searchInput}
+            </PhoneSettingsHeader>
+          ) : (
+            <>
+              <SettingsPageHeading title="Settings" />
+              <View style={{marginBottom: 14}}>{searchInput}</View>
+            </>
+          )}
 
           {searching ? (
             results.length > 0 ? (
@@ -218,7 +242,8 @@ const Settings = ({navigation}: Props) => {
             </>
           ) : (
             <>
-              {/* Content Provider at the top only, with Manage action in header */}
+              {compactPhone ? <PhoneSettingsDestinations navigation={navigation} showAboutUpdates={false} followedShowsHint={followedShowsDescription} /> : null}
+              {/* Existing provider selection and Manage action */}
               <View style={{marginBottom: 22}}>
                 <View
                   style={{
@@ -339,6 +364,7 @@ const Settings = ({navigation}: Props) => {
                 </ScrollView>
               </View>
 
+              {!compactPhone ? <>
               <SettingsSection title="Appearance & playback">
                 <SettingsRow
                   title="Followed shows"
@@ -397,17 +423,18 @@ const Settings = ({navigation}: Props) => {
                 />
               </SettingsSection>
 
+              </> : null}
               <SettingsSection title="Network">
                 <DnsPreference />
               </SettingsSection>
 
               <SettingsSection title="Vega">
-                <SettingsRow
+                {!compactPhone ? <SettingsRow
                   title="About Vega"
                   description="Version and app details"
                   icon="information-outline"
                   onPress={() => navigation.navigate('About')}
-                />
+                /> : null}
                 <GitHubStarButton primary={colors.primary} />
               </SettingsSection>
             </>

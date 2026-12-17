@@ -6,6 +6,7 @@ import {useBrowsingProvider, useVisibleInstalledProviders} from '../../lib/hooks
 import {
   View,
   ScrollView,
+  useWindowDimensions,
   findNodeHandle,
   Keyboard,
   Platform,
@@ -193,6 +194,11 @@ import {isTV} from '../../lib/tv';
 import {scheduleDeferredRender} from '../../lib/performance/idleWork';
 import {isPlayStoreBuild} from '../../lib/appBuildConfig';
 import {searchSettings} from './settingsSearch';
+import PhoneSettingsDestinations, {
+  PhoneSettingsHeader,
+  usePhoneSettingsChrome,
+} from './components/PhoneSettingsDestinations';
+import {phoneSettingsGeometry} from '../../components/ui/phoneReferenceMetrics';
 import {useFloatingTabBarInset} from '../../components/navigation/FloatingTabBarInsetContext';
 type Props = NativeStackScreenProps<SettingsStackParamList, 'Settings'>;
 
@@ -238,6 +244,10 @@ const Settings = ({navigation}: Props) => {
   const tabNavigation =
     useNavigation<NativeStackNavigationProp<TabStackParamList>>();
   const colors = useM3Colors();
+  const {width, height} = useWindowDimensions();
+  const compactPhone = !isTV && Math.min(width, height) < 600;
+  const chrome = usePhoneSettingsChrome();
+  const phoneInset = phoneSettingsGeometry(width).inset;
   const {top} = useSafeAreaInsets();
   const {onScroll: handleTopBlurScroll, blurElement} = useSettingsTopBlur();
   const floatingTabBarInset = useFloatingTabBarInset();
@@ -329,8 +339,26 @@ const Settings = ({navigation}: Props) => {
     [installedProviders, provider.value, colors, handleProviderSelect],
   );
 
+  const searchInput = (
+    <SearchField
+      ref={searchFieldRef}
+      value={searchQuery}
+      onChangeText={setSearchQuery}
+      onSubmit={saveSearch}
+      onClear={() => {
+        setSearchQuery('');
+        searchFieldRef.current?.blur();
+        setSearchFocused(false);
+        Keyboard.dismiss();
+      }}
+      onFocusChange={setSearchFocused}
+      placeholder="Search settings"
+    />
+  );
+
   return (
-    <ScreenSafeArea className="bg-m3-background" {...(Platform.OS === 'ios' && !isTV ? {edges: ['left', 'right'] as const} : {})}>
+    <ScreenSafeArea className="bg-m3-background" style={compactPhone ? {backgroundColor: chrome.background} : undefined}
+      {...(Platform.OS === 'ios' && !isTV ? {edges: ['left', 'right'] as const} : {})}>
       <TVFocusGuide
         autoFocus={true}
         trapFocusRight={true}
@@ -348,12 +376,12 @@ const Settings = ({navigation}: Props) => {
           onScroll={handleTopBlurScroll}
           scrollEventThrottle={16}
           contentContainerStyle={{
-            paddingTop: 15 + (Platform.OS === 'ios' && !isTV ? top : 0),
+            paddingTop: (compactPhone ? 7 : 15) + (Platform.OS === 'ios' && !isTV ? top : 0),
             paddingBottom: 24 + floatingTabBarInset,
             flexGrow: 1,
           }}>
-          <View className="px-4 py-5">
-            <SettingsPageHeading title="Settings" />
+          <View style={compactPhone ? {paddingHorizontal: phoneInset} : {paddingHorizontal: 16, paddingVertical: 20}}>
+            {!compactPhone ? <SettingsPageHeading title="Settings" /> : null}
 
             {isTV ? (
               <View style={{flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 14}}>
@@ -389,23 +417,15 @@ const Settings = ({navigation}: Props) => {
                   </TVFocusable>
                 )}
               </View>
+            ) : compactPhone ? (
+              <PhoneSettingsHeader onHome={() => {
+                Keyboard.dismiss();
+                tabNavigation.navigate('HomeStack');
+              }}>
+                {searchInput}
+              </PhoneSettingsHeader>
             ) : (
-              <View style={{marginBottom: 14}}>
-                <SearchField
-                  ref={searchFieldRef}
-                  value={searchQuery}
-                  onChangeText={setSearchQuery}
-                  onSubmit={saveSearch}
-                  onClear={() => {
-                    setSearchQuery('');
-                    searchFieldRef.current?.blur();
-                    setSearchFocused(false);
-                    Keyboard.dismiss();
-                  }}
-                  onFocusChange={setSearchFocused}
-                  placeholder="Search settings"
-                />
-              </View>
+              <View style={{marginBottom: 14}}>{searchInput}</View>
             )}
             {searching ? (
               results.length > 0 ? (
@@ -470,6 +490,7 @@ const Settings = ({navigation}: Props) => {
               </>
             ) : (
               <>
+                {compactPhone ? <PhoneSettingsDestinations navigation={navigation} showAboutUpdates={!isPlayStore} followedShowsHint={followedShowsDescription} /> : null}
                 <View className="mb-6">
                   <AppText
                     role="labelLarge"
@@ -508,6 +529,7 @@ const Settings = ({navigation}: Props) => {
                     </ScrollView>
                   </View>
                 </View>
+                {!compactPhone ? <>
                 <SettingsSection title="Provider tools">
                   <SettingsRow
                     ref={providerManagerRowRef}
@@ -570,6 +592,7 @@ const Settings = ({navigation}: Props) => {
                   />
                 </SettingsSection>
 
+                </> : null}
                 <SettingsSection title="Network">
                   {networkReady ? (
                     <DnsPreference />
@@ -579,12 +602,12 @@ const Settings = ({navigation}: Props) => {
                 </SettingsSection>
 
                 <SettingsSection title="Vega">
-                  <SettingsRow
+                  {!compactPhone ? <SettingsRow
                     title={isPlayStore ? 'About Vega' : 'About & updates'}
                     description={isPlayStore ? 'Version and app details' : 'Version, updates, and diagnostics'}
                     icon="information-outline"
                     onPress={() => navigation.navigate('About')}
-                  />
+                  /> : null}
                   <GitHubStarButton primary={colors.primary} />
                 </SettingsSection>
               </>

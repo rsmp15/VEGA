@@ -117,6 +117,12 @@ const localTitle = (id: string, name: string, extra = {}) => ({
 });
 
 let tree: renderer.ReactTestRenderer;
+const originalWindow = Dimensions.get('window');
+const originalScreen = Dimensions.get('screen');
+const setViewport = (width: number, height: number) => (Dimensions as any).set({
+  window: {...originalWindow, width, height},
+  screen: {...originalScreen, width, height},
+});
 const render = async () => {
   await act(async () => {
     tree = renderer.create(<Downloads />);
@@ -129,6 +135,7 @@ const cardTitles = () =>
 const emptyStates = () => tree.root.findAllByType('DownloadsEmptyState' as any);
 
 beforeEach(() => {
+  setViewport(390, 844);
   jest.clearAllMocks();
   mockDownloads = [];
   mockMissingDownloads = [];
@@ -138,6 +145,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   act(() => tree.unmount());
+  (Dimensions as any).set({window: originalWindow, screen: originalScreen});
 });
 
 it('lists imported local content when nothing has been downloaded', async () => {
@@ -204,7 +212,8 @@ it('centers the animated state only when there are no missing jobs', async () =>
 });
 
 const tvButton = (label: string) =>
-  tree.root.findAllByType('TVFocusable' as any).find(node => node.props.accessibilityLabel === label)!;
+  tree.root.findAll(node => node.props.accessibilityRole === 'button'
+    && node.props.accessibilityLabel === label && typeof node.props.onPress === 'function').at(-1)!;
 const listRows = () =>
   tree.root.findAllByType('TVFocusable' as any).filter(node => node.props.testID === 'download-list-row');
 
@@ -218,7 +227,14 @@ it('defaults to List on mobile and presents the real grouped download with a pos
   useLocalContentStore.setState({titles: [localTitle('content://sample', 'Sample import')]});
   await render();
 
-  expect(tvButton('List view').props.accessibilityState.selected).toBe(true);
+  expect(tvButton('Grid view').props.accessibilityValue).toEqual({text: 'List view'});
+  expect(StyleSheet.flatten(listRows()[0].props.style)).toMatchObject({
+    minHeight: 83, paddingStart: 0, gap: 10,
+  });
+  const firstArt = listRows()[0].findAllByProps({testID: 'download-list-artwork'})[0];
+  expect(StyleSheet.flatten(firstArt.props.style)).toMatchObject({
+    width: 45, height: 67, borderRadius: 7,
+  });
   expect(cardTitles()).toHaveLength(0);
   expect(listRows().map(row => row.props.accessibilityLabel)).toEqual([
     'North Line, 2 episodes', 'Sample import, Local video',
@@ -241,7 +257,7 @@ it('switches both completed and imported items to Grid, persists across route re
   expect(tree.root.findAllByType('MissingDownloadsSection' as any)).toHaveLength(1);
   act(() => tvButton('Grid view').props.onPress());
   expect(mockSaveLayout).toHaveBeenCalledWith('downloadsLibraryLayout', 'grid');
-  expect(tvButton('Grid view').props.accessibilityState.selected).toBe(true);
+  expect(tvButton('List view').props.accessibilityValue).toEqual({text: 'Grid view'});
   expect(listRows()).toHaveLength(0);
   expect(cardTitles()).toEqual(['Night Circuit', 'Sample import']);
   expect(tree.root.findAllByType('CurrentDownloadsSection' as any)).toHaveLength(1);
@@ -249,7 +265,7 @@ it('switches both completed and imported items to Grid, persists across route re
   act(() => tree.unmount());
   await render();
   expect(cardTitles()).toEqual(['Night Circuit', 'Sample import']);
-  expect(tvButton('Grid view').props.accessibilityState.selected).toBe(true);
+  expect(tvButton('List view').props.accessibilityValue).toEqual({text: 'Grid view'});
   act(() => tvButton('List view').props.onPress());
   expect(listRows().map(row => row.props.accessibilityLabel)).toEqual([
     'Night Circuit, Movie · 720p', 'Sample import, Local video',
@@ -305,4 +321,16 @@ it('renders three edge-to-edge, caption-free artwork cards per phone row with ac
   } finally {
     (Dimensions as any).set({window, screen});
   }
+});
+
+
+it('retains the labeled two-option control and old row layout on tablet', async () => {
+  setViewport(744, 1133);
+  mockStoredLayout = 'list';
+  mockDownloads = [{id: 'movie', title: 'Example title', type: 'movie'}];
+  await render();
+
+  expect(tvButton('List view').props.accessibilityState).toEqual({selected: true});
+  expect(tvButton('Grid view').props.accessibilityState).toEqual({selected: false});
+  expect(StyleSheet.flatten(listRows()[0].props.style)).toMatchObject({minHeight: 92, gap: 14});
 });

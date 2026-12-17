@@ -4,7 +4,7 @@ import {useFocusEffect, useIsFocused, useNavigation} from '@react-navigation/nat
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import FocusedStatusBar from '../../components/ui/FocusedStatusBar';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import React, {useCallback, useContext, useEffect, useMemo, useRef, useState} from 'react';
 import {
   BackHandler,
   Platform,
@@ -40,13 +40,14 @@ import useDownloadsStore, {
 import useLocalContentStore from '../../lib/zustand/localContentStore';
 import {useShallow} from 'zustand/react/shallow';
 import {useM3Colors} from '../../theme/M3PaletteContext';
-import {useThemeBackdrop} from '../../theme/ThemeBackdropContext';
+import {ThemeBackdropDataContext, useThemeBackdrop} from '../../theme/ThemeBackdropContext';
 import {isLightHex} from '../../theme/seeds';
 import CurrentDownloadsSection from '../settings/components/CurrentDownloadsSection';
 import MissingDownloadsSection from '../settings/components/MissingDownloadsSection';
 import DownloadsEmptyState from './components/DownloadsEmptyState';
 import DownloadsSelectionBottomBar from './components/DownloadsSelectionBottomBar';
 import DownloadsSelectionHeader from './components/DownloadsSelectionHeader';
+import {isBlackReferenceCanvas, phoneDownloadsGeometry} from '../../components/ui/phoneReferenceMetrics';
 import DownloadsListRow from './components/DownloadsListRow';
 import DownloadsGridPoster from './components/DownloadsGridPoster';
 import {DownloadsLayoutControl} from './components/DownloadsLayoutControl';
@@ -66,6 +67,7 @@ const Downloads = () => {
   const insets = useSafeAreaInsets();
   const colors = useM3Colors();
   const ThemeBackdrop = useThemeBackdrop();
+  const backdrop = useContext(ThemeBackdropDataContext);
   const statusBarStyle = isLightHex(colors?.background) ? 'dark' : 'light';
   const floatingTabBarInset = useFloatingTabBarInset();
   const focusBorderColor = useTVFocusBorderColor();
@@ -111,8 +113,17 @@ const Downloads = () => {
   const centerEmptyState =
     !isTV && !isSelectionMode && showEmptyState && missingDownloads.length === 0;
 
-  const {width: screenWidth} = useWindowDimensions();
-  const containerPadding = isTV ? 12 : 16;
+  const {width: screenWidth, height: screenHeight} = useWindowDimensions();
+  const compactPhone = !isTV && Math.min(screenWidth, screenHeight) < 600;
+  const phoneGeometry = phoneDownloadsGeometry(screenWidth);
+  const phoneList = compactPhone && !isGrid;
+  const flatDark = compactPhone && isBlackReferenceCanvas(colors.background) && !backdrop.ambientBackdrop && !backdrop.gradientColors;
+  const actionBackground = flatDark ? '#28282A' : colors.surfaceContainerHigh;
+  const containerPadding = isTV ? 12 : phoneList ? phoneGeometry.inset : 16;
+  const headerInset = compactPhone ? Math.max(0, phoneGeometry.inset - containerPadding) : undefined;
+  const headerActionInset = compactPhone ? phoneGeometry.actionInset - containerPadding - (headerInset ?? 0) : undefined;
+  const showDownloadedHeading = groups.length > 0
+    && (!phoneList || currentDownloads.length > 0 || missingDownloads.length > 0 || localItems.length > 0);
   const itemSpacing = 10;
   const railWidth = isTV ? 96 : 0;
   const availableWidth = Math.max(1, screenWidth - railWidth - containerPadding * 2);
@@ -406,51 +417,68 @@ const Downloads = () => {
                   alignItems: 'center',
                   flexDirection: 'row',
                   justifyContent: 'space-between',
-                  marginBottom: 12,
-                  marginTop: isTV ? 16 : 8,
-                  gap: 14,
-                  paddingLeft: isTV ? 12 : 6,
-                  paddingRight: isTV ? 48 : 4,
+                  minHeight: compactPhone ? 44 : undefined,
+                  marginBottom: compactPhone ? (phoneList ? phoneGeometry.headingToRows : 10) : 12,
+                  marginTop: isTV ? 16 : compactPhone ? Math.max(8, phoneGeometry.headerTop - insets.top) : 8,
+                  gap: compactPhone ? 8 : 14,
+                  paddingStart: headerInset ?? (isTV ? 12 : 6),
+                  paddingEnd: headerInset ?? (isTV ? 48 : 4),
                 }}>
                 <AppText
                   accessibilityRole="header"
                   role="headlineLargeEmphasized"
-                  style={{flexShrink: 1}}
+                  style={compactPhone ? {flexShrink: 1, fontSize: 28, lineHeight: 35, fontWeight: '700', letterSpacing: -0.55, marginStart: 2} : {flexShrink: 1}}
                   className="text-m3-on-background">
                   Downloads
                 </AppText>
                 {hasCards ? (
-                  <TVFocusable
-                    ref={selectButtonRef}
-                    onLayout={updateSelectButtonNode}
-                    accessibilityRole="button"
-                    accessibilityLabel="Select items"
-                    nextFocusRight={selectButtonNode ?? undefined}
-                    nextFocusUp={selectButtonNode ?? undefined}
-                    nextFocusDown={firstCardNode ?? undefined}
-                    nextFocusLeft={firstCardNode ?? undefined}
-                    onPress={() => {
-                      triggerHaptic(HapticFeedbackTypes.effectClick);
-                      setIsSelectionModeActive(true);
-                    }}
-                    borderRadius={22}
-                    focusScale={1.08}
-                    focusBorderColor={focusBorderColor}
-                    style={{
-                      alignItems: 'center',
-                      backgroundColor: colors.surfaceContainerHigh,
-                      borderRadius: 22,
-                      justifyContent: 'center',
-                      minHeight: 44,
-                      minWidth: 44,
-                    }}>
-                    {!isTV ? <CinemaGlass dark={!isLightHex(colors.background)} cornerRadius={22} /> : null}
-                    <AppIcon
-                      name="pencil-outline"
-                      size={20}
-                      color={colors.onSurface}
-                    />
-                  </TVFocusable>
+                  <View style={{flexDirection: 'row', alignItems: 'center',
+                    marginEnd: compactPhone ? headerActionInset : undefined}}>
+                    <TVFocusable
+                      ref={selectButtonRef}
+                      onLayout={updateSelectButtonNode}
+                      accessibilityRole="button"
+                      accessibilityLabel="Select items"
+                      nextFocusRight={selectButtonNode ?? undefined}
+                      nextFocusUp={selectButtonNode ?? undefined}
+                      nextFocusDown={firstCardNode ?? undefined}
+                      nextFocusLeft={firstCardNode ?? undefined}
+                      onPress={() => {
+                        triggerHaptic(HapticFeedbackTypes.effectClick);
+                        setIsSelectionModeActive(true);
+                      }}
+                      borderRadius={22}
+                      focusScale={1.08}
+                      focusBorderColor={focusBorderColor}
+                      style={{
+                        alignItems: 'center',
+                        backgroundColor: compactPhone ? undefined : colors.surfaceContainerHigh,
+                        borderRadius: 22,
+                        justifyContent: 'center',
+                        minHeight: 44,
+                        minWidth: 44,
+                      }}>
+                      {!isTV && !compactPhone ? <CinemaGlass dark={!isLightHex(colors.background)} cornerRadius={22} /> : null}
+                      {compactPhone ? (
+                        <View pointerEvents="none" style={{
+                          alignItems: 'center', justifyContent: 'center', backgroundColor: actionBackground,
+                          width: phoneGeometry.actionDiameter, height: phoneGeometry.actionDiameter,
+                          borderRadius: phoneGeometry.actionDiameter / 2,
+                        }}>
+                          <AppIcon name="pencil-outline" size={16} color={colors.onSurface} />
+                        </View>
+                      ) : (
+                        <AppIcon name="pencil-outline" size={20} color={colors.onSurface} />
+                      )}
+                    </TVFocusable>
+                    {compactPhone ? (
+                      <DownloadsLayoutControl
+                        layout={layout}
+                        onChange={handleLayoutChange}
+                        compact={{diameter: phoneGeometry.actionDiameter, background: actionBackground}}
+                      />
+                    ) : null}
+                  </View>
                 ) : null}
               </View>
               <CurrentDownloadsSection
@@ -459,7 +487,7 @@ const Downloads = () => {
                 onFirstActionLayout={updateCurrentDownloadActionNode}
               />
               <MissingDownloadsSection primary={colors.primary} />
-              {hasCards ? (
+              {hasCards && !compactPhone ? (
                 <View style={{paddingStart: isTV ? 12 : 6, marginBottom: 12}}>
                   <DownloadsLayoutControl
                     layout={layout}
@@ -468,12 +496,12 @@ const Downloads = () => {
                   />
                 </View>
               ) : null}
-              {groups.length > 0 ? (
+              {showDownloadedHeading ? (
                 <AppText
                   accessibilityRole="header"
                   role={isTV ? 'titleLargeEmphasized' : 'titleMediumEmphasized'}
                   className="mb-2 text-m3-on-background"
-                  style={{paddingLeft: isTV ? 12 : 6}}>
+                  style={{paddingStart: phoneList ? 0 : isTV ? 12 : 6}}>
                   Downloaded
                 </AppText>
               ) : null}
@@ -508,7 +536,8 @@ const Downloads = () => {
           return isGrid ? (
             <MediaPosterCard {...common} ref={ref} onLayout={onLayout} width={cardWidth} />
           ) : (
-            <DownloadsListRow {...common} ref={ref} onLayout={onLayout} last={isLastItem} />
+            <DownloadsListRow {...common} ref={ref} onLayout={onLayout} last={isLastItem}
+              phoneGeometry={phoneList ? phoneGeometry : undefined} neutralDark={flatDark} />
           );
         }}
         // A flexible footer can fill the usable space below the title. A
@@ -530,7 +559,7 @@ const Downloads = () => {
                   className="mb-2 text-m3-on-background"
                   style={{
                     marginTop: groups.length > 0 ? 16 : 0,
-                    paddingLeft: isTV ? 12 : 6,
+                    paddingStart: phoneList ? 0 : isTV ? 12 : 6,
                   }}>
                   Local content
                 </AppText>
@@ -562,7 +591,7 @@ const Downloads = () => {
                   <MediaPosterCard {...common} ref={ref} onLayout={onLayout} width={cardWidth} />
                 ) : (
                   <DownloadsListRow {...common} ref={ref} onLayout={onLayout}
-                    last={index === localItems.length - 1} />
+                    last={index === localItems.length - 1} phoneGeometry={phoneList ? phoneGeometry : undefined} neutralDark={flatDark} />
                 );
               }}
             />
