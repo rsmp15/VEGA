@@ -7,6 +7,7 @@ import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {SearchStackParamList, TabStackParamList} from '../App';
 import AppIcon from '../components/ui/AppIcon';
 import StateAccentMotion from '../components/motion/StateAccentMotion';
+import CenteredStateViewport from '../components/motion/CenteredStateViewport';
 import {MMKV} from '../lib/Mmkv';
 import ScreenSafeArea from '../components/ui/ScreenSafeArea';
 import Animated, {FadeInDown} from 'react-native-reanimated';
@@ -121,7 +122,6 @@ const SearchResultItem = memo(
 
 
 const HeaderContainer = isTV ? View : Animated.View;
-const AnimatedContainer = Animated.View;
 
 const Search = () => {
   const colors = useM3Colors();
@@ -131,6 +131,8 @@ const Search = () => {
   const navigation =
     useNavigation<NativeStackNavigationProp<SearchStackParamList>>();
   const [searchText, setSearchText] = useState('');
+  const [searchFieldFocused, setSearchFieldFocused] = useState(false);
+  const showFreshSearchAccent = !searchFieldFocused && !searchText.trim();
   const [searchFieldNode, setSearchFieldNode] = useState<number | null>(null);
   const [clearBtnNode, setClearBtnNode] = useState<number | null>(null);
   const [firstItemNode, setFirstItemNode] = useState<number | null>(null);
@@ -416,6 +418,7 @@ const Search = () => {
             <GlassSearchField
               ref={searchFieldRef}
               value={searchText}
+              onFocusChange={isTV ? undefined : setSearchFieldFocused}
               onChangeText={handleTextChange}
               onSubmit={handleSearch}
               onClear={handleClear}
@@ -490,27 +493,37 @@ const Search = () => {
               />
             </View>
           ) : (
-            // Empty State - Only show when no history and no results
-            <AnimatedContainer
-              entering={reduceMotion ? undefined : FadeInDown.duration(300)}
-              className="items-center justify-center flex-1 px-8">
-              <View style={[styles.emptyIcon, {borderColor: colors.outlineVariant, backgroundColor: colors.surfaceContainerHigh}]}>
-                <CinemaGlass dark={darkGlass} />
-                <StateAccentMotion accent="search" size={48} color={colors.primary}>
-                  <AppIcon name="magnify" size={32} color={colors.onSurface} />
-                </StateAccentMotion>
+            <CenteredStateViewport
+              centered={!isTV}
+              bottomClearance={searchFieldFocused ? 0 : floatingTabBarInset}>
+              <View style={isTV ? styles.tvEmpty : styles.phoneEmpty}>
+                {isTV ? (
+                  <View style={[styles.tvEmptyIcon, {borderColor: colors.outlineVariant, backgroundColor: colors.surfaceContainerHigh}]}>
+                    <CinemaGlass dark={darkGlass} />
+                    <AppIcon name="magnify" size={32} color={colors.onSurface} />
+                  </View>
+                ) : (
+                  <StateAccentMotion
+                    accent="search"
+                    size={42}
+                    color={colors.primary}
+                    enabled={showFreshSearchAccent}
+                    compact={!showFreshSearchAccent}>
+                    <AppIcon name="magnify" size={42} color={colors.onSurface} />
+                  </StateAccentMotion>
+                )}
+                <AppText
+                  role="bodyLarge"
+                  className="text-center text-m3-on-surface">
+                  Search by title
+                </AppText>
+                <AppText
+                  role="bodyMedium"
+                  className="mt-1 text-center text-m3-on-surface-variant">
+                  Find movies, series and anime across your installed providers.
+                </AppText>
               </View>
-              <AppText
-                role="bodyLarge"
-                className="text-center text-m3-on-surface">
-                Search by title
-              </AppText>
-              <AppText
-                role="bodyMedium"
-                className="mt-1 text-center text-m3-on-surface-variant">
-                Find movies, series and anime across your installed providers.
-              </AppText>
-            </AnimatedContainer>
+            </CenteredStateViewport>
           )}
         </View>
       </View>
@@ -528,7 +541,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 19,
     paddingVertical: 10,
   },
-  emptyIcon: {
+  phoneEmpty: {alignItems: 'center', justifyContent: 'center'},
+  tvEmpty: {flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32},
+  tvEmptyIcon: {
     alignItems: 'center',
     borderRadius: 26,
     borderWidth: StyleSheet.hairlineWidth,

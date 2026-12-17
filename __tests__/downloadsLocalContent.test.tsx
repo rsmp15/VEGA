@@ -5,6 +5,7 @@ import renderer, {act} from 'react-test-renderer';
 
 const mockNavigation = {navigate: jest.fn(), getParent: jest.fn()};
 let mockDownloads: any[] = [];
+let mockMissingDownloads: any[] = [];
 
 jest.mock('@react-navigation/native', () => ({
   useNavigation: () => mockNavigation,
@@ -87,6 +88,7 @@ jest.mock('../src/lib/zustand/downloadsStore', () => ({
   default: (selector: any) => selector(mockDownloads),
   selectCompletedDownloads: (items: any[]) => items,
   selectCurrentDownloads: () => [],
+  selectMissingDownloads: () => mockMissingDownloads,
 }));
 
 import Downloads from '../src/screens/downloads/Downloads';
@@ -118,6 +120,7 @@ const emptyStates = () => tree.root.findAllByType('DownloadsEmptyState' as any);
 beforeEach(() => {
   jest.clearAllMocks();
   mockDownloads = [];
+  mockMissingDownloads = [];
   useLocalContentStore.setState({titles: []});
 });
 afterEach(() => {
@@ -177,4 +180,12 @@ it('shows the empty state only without downloads or local content', async () => 
 
   expect(cardTitles()).toEqual([]);
   expect(emptyStates()).toHaveLength(1);
+});
+
+it('centers the animated state only when there are no missing jobs', async () => {
+  await render();
+  expect(emptyStates()[0].props.centered).toBe(true);
+  mockMissingDownloads = [{id: 'missing-1'}];
+  act(() => tree.update(<Downloads />));
+  expect(emptyStates()[0].props.centered).toBe(false);
 });

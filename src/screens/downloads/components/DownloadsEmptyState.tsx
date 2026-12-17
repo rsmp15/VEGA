@@ -15,6 +15,7 @@ interface DownloadsEmptyStateProps {
   exploreButtonRef?: React.RefObject<any>;
   onExploreLayout?: () => void;
   preferredFocus?: boolean;
+  centered?: boolean;
 }
 
 export const DownloadsEmptyState: React.FC<DownloadsEmptyStateProps> = ({
@@ -22,13 +23,22 @@ export const DownloadsEmptyState: React.FC<DownloadsEmptyStateProps> = ({
   exploreButtonRef,
   onExploreLayout,
   preferredFocus = true,
+  centered = false,
 }) => {
   const colors = useM3Colors();
   const focusBorderColor = useTVFocusBorderColor();
 
   return (
-    <View className="items-center justify-center py-12 px-5">
-      <StateAccentMotion accent="downloads" size={48} color={colors.primary}>
+    <View
+      testID="downloads-empty-state"
+      className={centered ? 'items-center justify-center py-5 px-5' : 'items-center justify-center py-12 px-5'}
+      style={centered ? {flexGrow: 1} : undefined}>
+      <StateAccentMotion
+        accent="downloads"
+        size={48}
+        color={colors.primary}
+        compact={!centered}
+        enabled={centered}>
         <AppIcon
           name="download-off-outline"
           size={48}

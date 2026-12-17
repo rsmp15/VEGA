@@ -195,7 +195,6 @@ const Tutorial = () => {
       style={{
         flex: 1,
         width: '100%',
-        height: '100%',
         backgroundColor: colors.background || '#121212',
         justifyContent: 'center',
         alignItems: 'center',
@@ -203,12 +202,12 @@ const Tutorial = () => {
       className="z-50">
       <Animated.View
         entering={reducedMotion ? undefined : FadeInRight.duration(240)}
-        className="p-5 w-full max-w-sm items-center">
+        className="w-full max-w-sm items-center px-5 py-4">
         <StateAccentMotion
           accent="onboarding"
           size={48}
           color={colors.primary}
-          style={{marginBottom: 16}}>
+          style={{marginBottom: 8}}>
           <AppIcon
             name="package-variant-closed"
             size={48}

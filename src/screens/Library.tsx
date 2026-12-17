@@ -2,6 +2,7 @@ import {scheduleWhenIdle} from '../lib/performance/idleWork';
 import CinemaGlass from '../components/ui/CinemaGlass';
 import AppIcon from '../components/ui/AppIcon';
 import StateAccentMotion from '../components/motion/StateAccentMotion';
+import CenteredStateViewport from '../components/motion/CenteredStateViewport';
 
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
@@ -205,6 +206,8 @@ const Library = () => {
   ]);
 
   const isSelectionMode = isSelectionModeActive || selectedLinks.size > 0;
+  const centerEmptyLibrary =
+    !isTV && !isSelectionMode && !searchOpen && searchTokens.length === 0 && !activeCollection;
 
   useFocusEffect(
     useCallback(() => {
@@ -873,8 +876,12 @@ const Library = () => {
             showsVerticalScrollIndicator={false}
           />
         )) : (
-          <View className="flex-1">
-            <View className="items-center justify-center mt-12 mb-12 px-6">
+          <CenteredStateViewport
+            centered={centerEmptyLibrary}
+            bottomClearance={floatingTabBarInset}>
+            <View className={centerEmptyLibrary
+              ? 'items-center justify-center'
+              : 'items-center justify-center mt-12 mb-12 px-6'}>
               {searchTokens.length > 0 ? (
                 <AppIcon
                   name="magnify-close"
@@ -889,7 +896,12 @@ const Library = () => {
                   tile
                 />
               ) : (
-                <StateAccentMotion accent="library" size={48} color={colors.primary}>
+                <StateAccentMotion
+                  accent="library"
+                  size={48}
+                  color={colors.primary}
+                  compact={!centerEmptyLibrary}
+                  enabled={centerEmptyLibrary}>
                   <AppIcon
                     name="bookmark-off-outline"
                     size={48}
@@ -916,7 +928,7 @@ const Library = () => {
                   : 'Use Save on a title to add it here.'}
               </AppText>
             </View>
-          </View>
+          </CenteredStateViewport>
         )}
       </View>
 

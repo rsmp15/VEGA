@@ -448,9 +448,9 @@ const Home = ({navigation}: Props) => {
       <View className="flex-1 bg-m3-background">
         <ThemeBackdrop />
         <FocusedStatusBar style={lightSurface ? 'dark' : 'light'} />
-        <ScrollView contentContainerStyle={{flexGrow: 1, paddingTop: isTV ? 12 : 32, paddingBottom: isTV ? 0 : floatingTabBarInset}}>
+        <ScrollView contentContainerStyle={{flexGrow: 1, paddingTop: isTV ? 12 : Math.max(20, top), paddingBottom: isTV ? 0 : floatingTabBarInset}}>
           {showContinueWatching && <ContinueWatching localOnly fullArtworkAndTitles />}
-          <View style={{flex: 1, minHeight: 400}}>
+          <View style={{flexGrow: 1, minHeight: isTV ? 400 : undefined}}>
             {hasInstalledProviders && installedProviders.length === 0 ? (
               <AppText role="bodyLarge" style={{padding: 20, color: colors.onSurfaceVariant}}>
                 Your installed providers are hidden. Change the NSFW provider setting in Preferences.

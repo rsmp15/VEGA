@@ -12,6 +12,7 @@ import {
   Platform,
   StyleSheet,
   UIManager,
+  useWindowDimensions,
   View,
   type StyleProp,
   type ViewStyle,
@@ -24,6 +25,8 @@ type Props = {
   accent: StateAccent;
   color: string;
   size: number;
+  enabled?: boolean;
+  compact?: boolean;
   children: React.ReactNode;
   style?: StyleProp<ViewStyle>;
 };
@@ -62,10 +65,9 @@ function readComposition(accent: StateAccent): LottieViewProps['source'] {
 function AccentLayer({
   accent,
   color,
-  size,
   onStart,
   onFinish,
-}: Omit<Props, 'children' | 'style'> & {
+}: Pick<Props, 'accent' | 'color'> & {
   onStart: () => void;
   onFinish: () => void;
 }) {
@@ -74,8 +76,6 @@ function AccentLayer({
     .default as React.ComponentType<LottieViewProps>;
   const composition = useMemo(() => readComposition(accent), [accent]);
   const filters = useMemo(() => [{keypath: '**.Ink', color}], [color]);
-  const stage = size * 1.55;
-  const inset = (size - stage) / 2;
   useEffect(onStart, [onStart]);
 
   return (
@@ -84,16 +84,14 @@ function AccentLayer({
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
       pointerEvents="none"
-      style={[
-        styles.layer,
-        {width: stage, height: stage, left: inset, top: inset},
-      ]}>
+      style={StyleSheet.absoluteFill}>
       <LottieView
         testID="state-accent-motion"
         source={composition}
         colorFilters={filters}
         style={StyleSheet.absoluteFill}
         resizeMode="contain"
+        speed={1}
         autoPlay
         loop={false}
         onAnimationFinish={onFinish}
@@ -104,19 +102,26 @@ function AccentLayer({
 }
 
 /**
- * A one-second, decorative arrival accent, not a loading indicator. The static
- * icon remains mounted and aligned even when native motion is unavailable.
+ * A short decorative arrival, not a loading indicator. Its centered stage is
+ * reserved in the layout so animation never draws over copy or actions.
  */
 export default function StateAccentMotion({
   accent,
   color,
   size,
+  enabled = true,
+  compact = false,
   children,
   style,
 }: Props) {
+  const {height, fontScale} = useWindowDimensions();
+  const frame = Platform.isTV
+    ? size
+    : Math.max(size, compact || height < 580 || fontScale > 1.3 ? 68 : 116);
   const reduceMotion = useAppReducedMotion();
   const navigation = useContext(NavigationContext ?? OutsideNavigation);
-  const supported = !reduceMotion && hasNativeMotionView() && !!navigation;
+  const supported =
+    enabled && !reduceMotion && hasNativeMotionView() && !!navigation;
   const [visible, setVisible] = useState(false);
   const [finished, setFinished] = useState(false);
   const started = useRef(false);
@@ -162,12 +167,13 @@ export default function StateAccentMotion({
   }, [supported]);
 
   return (
-    <View style={[styles.frame, {width: size, height: size}, style]}>
+    <View
+      testID="state-accent-stage"
+      style={[styles.frame, {width: frame, height: frame}, style]}>
       {supported && visible && !finished ? (
         <AccentLayer
           accent={accent}
           color={color}
-          size={size}
           onStart={onStart}
           onFinish={onFinish}
         />
@@ -178,6 +184,11 @@ export default function StateAccentMotion({
 }
 
 const styles = StyleSheet.create({
-  frame: {alignItems: 'center', justifyContent: 'center'},
-  layer: {position: 'absolute'},
+  frame: {
+    alignItems: 'center',
+    alignSelf: 'center',
+    flexShrink: 0,
+    justifyContent: 'center',
+    overflow: 'hidden',
+  },
 });

@@ -2,19 +2,24 @@
 
 The assets in `assets/motion` are original, self-contained Lottie compositions.
 They use only vector paths, strokes, and transforms. They do not load fonts,
-raster assets, external URLs, or remote Lottie files. Each plays once in one
-second, has at most three shape layers, and is under 4 KB.
+raster assets, external URLs, or remote Lottie files. Each runs once for up to 1.4 seconds,
+has at most four shape layers and is under 6 KB.
 
 | State | Accent | Static fallback |
 | --- | --- | --- |
 | Home setup without a provider | Orbit arrives around the setup icon | Existing package icon |
-| Fresh Search with no results or history | A narrow scanner sweeps around the search icon | Existing search icon |
-| Default empty Library | Corner marks open around its saved-title icon | Existing bookmark icon |
-| Empty Downloads with no active jobs | One ripple expands behind the download icon | Existing download icon |
+| Fresh Search with no results or history | A two-part scanner sweeps around the search icon | Existing search icon |
+| Default empty Library | Corner marks open and settle around the saved-title icon | Existing bookmark icon |
+| Empty Downloads with no active or missing jobs | A pair of ripples and a landing mark frame the download icon | Existing download icon |
 
 The static marks remain visible and keep the theme's foreground color. Native
 motion loads only in the focused, foreground phone screen and never controls
-text, focus, or actions. Going offscreen or backstage ends an in-flight accent.
+text, focus, or actions. Leaving the screen or backgrounding the app ends an in-flight accent.
+A centered 116-point stage is part of the layout, not an overlay over controls.
+Short screens and larger type compact it to 68 points. Content scrolls rather
+than clipping, with room reserved for the floating navigation bar. Search
+stays static while the field has focus. Downloads with active or missing
+items keep their lists and do not play the empty-screen motion.
 TV, Reduce Motion, web, and builds lacking the registered native view keep the
 static marks. Search results, playback controls, lists of cards, and the native
 splash screen are intentionally unchanged.

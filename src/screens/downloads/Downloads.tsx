@@ -35,6 +35,7 @@ import {showAppDialog} from '../../lib/zustand/appDialogStore';
 import useDownloadsStore, {
   selectCompletedDownloads,
   selectCurrentDownloads,
+  selectMissingDownloads,
 } from '../../lib/zustand/downloadsStore';
 import useLocalContentStore from '../../lib/zustand/localContentStore';
 import {useShallow} from 'zustand/react/shallow';
@@ -64,6 +65,7 @@ const Downloads = () => {
   useDownloadsMaintenance();
   const completed = useDownloadsStore(useShallow(selectCompletedDownloads));
   const currentDownloads = useDownloadsStore(useShallow(selectCurrentDownloads));
+  const missingDownloads = useDownloadsStore(useShallow(selectMissingDownloads));
   const groups = useMemo(() => groupCompletedDownloads(completed), [completed]);
   const localTitles = useLocalContentStore(state => state.titles);
   // Imported local content, as listed in Library. It opens the same Info page.
@@ -77,6 +79,7 @@ const Downloads = () => {
   const allCardIds = [...groups.map(group => group.id), ...localItems.map(item => item.link)];
   // Without downloads, the first local card takes the first card's focus role.
   const hasCards = groups.length > 0 || localItems.length > 0;
+  const showEmptyState = !hasCards && currentDownloads.length === 0;
   const [selectedGroupIds, setSelectedGroupIds] = useState<Set<string>>(
     new Set(),
   );
@@ -93,6 +96,8 @@ const Downloads = () => {
   const [exploreButtonNode, setExploreButtonNode] = useState<number | null>(null);
 
   const isSelectionMode = isSelectionModeActive || selectedGroupIds.size > 0;
+  const centerEmptyState =
+    !isTV && !isSelectionMode && showEmptyState && missingDownloads.length === 0;
 
   const screenWidth = Dimensions.get('window').width;
   const containerPadding = 12;
@@ -323,6 +328,18 @@ const Downloads = () => {
   const isAllSelected =
     hasCards && selectedGroupIds.size === allCardIds.length;
 
+  const emptyState = showEmptyState ? (
+    <DownloadsEmptyState
+      centered={centerEmptyState}
+      exploreButtonRef={exploreButtonRef}
+      onExploreLayout={updateExploreButtonNode}
+      preferredFocus={currentDownloads.length === 0}
+      onExplore={() => {
+        navigation.getParent<any>()?.navigate('HomeStack');
+      }}
+    />
+  ) : null;
+
   return (
     <TVFocusGuide
       key={isTV ? (screenFocused ? 'downloads-active' : 'downloads-inactive') : undefined}
@@ -354,7 +371,8 @@ const Downloads = () => {
         contentContainerStyle={{
           paddingHorizontal: containerPadding,
           paddingTop: isSelectionMode ? 14 : Platform.OS === 'ios' && !isTV ? insets.top : 0,
-          paddingBottom: (isSelectionMode ? 120 : 80) + floatingTabBarInset,
+          flexGrow: centerEmptyState ? 1 : undefined,
+          paddingBottom: (centerEmptyState ? 20 : isSelectionMode ? 120 : 80) + floatingTabBarInset,
         }}
         ListHeaderComponent={
           !isSelectionMode ? (
@@ -472,6 +490,9 @@ const Downloads = () => {
             />
           );
         }}
+        // A flexible footer can fill the usable space below the title. A
+        // virtualized empty cell otherwise takes only its intrinsic height.
+        ListFooterComponentStyle={centerEmptyState ? {flexGrow: 1} : undefined}
         ListFooterComponent={
           localItems.length > 0 ? (
             <FlatList
@@ -519,20 +540,9 @@ const Downloads = () => {
                 );
               }}
             />
-          ) : null
+          ) : centerEmptyState ? emptyState : null
         }
-        ListEmptyComponent={
-          localItems.length === 0 && currentDownloads.length === 0 ? (
-            <DownloadsEmptyState
-              exploreButtonRef={exploreButtonRef}
-              onExploreLayout={updateExploreButtonNode}
-              preferredFocus={currentDownloads.length === 0}
-              onExplore={() => {
-                navigation.getParent<any>()?.navigate('HomeStack');
-              }}
-            />
-          ) : null
-        }
+        ListEmptyComponent={centerEmptyState ? null : emptyState}
         showsVerticalScrollIndicator={false}
       />
 

@@ -2,6 +2,7 @@ import React from 'react';
 import {
   AppState,
   Platform,
+  StyleSheet,
   UIManager,
   View,
   type AppStateStatus,
@@ -29,11 +30,16 @@ function view(
   accent: Props['accent'] = 'onboarding',
   reduce = false,
   nav?: Nav,
+  options: Pick<Props, 'compact' | 'enabled'> = {},
 ) {
   return (
     <NavigationContext.Provider value={nav}>
       <AppMotionContext.Provider value={reduce}>
-        <StateAccentMotion accent={accent} size={48} color="#A7B7E0">
+        <StateAccentMotion
+          accent={accent}
+          size={48}
+          color="#A7B7E0"
+          {...options}>
           <View testID="static-state-icon" />
         </StateAccentMotion>
       </AppMotionContext.Provider>
@@ -63,6 +69,14 @@ describe('StateAccentMotion', () => {
   const removeBlur = jest.fn();
 
   beforeEach(() => {
+    jest
+      .spyOn(require('react-native'), 'useWindowDimensions', 'get')
+      .mockReturnValue(() => ({
+        width: 390,
+        height: 844,
+        fontScale: 1,
+        scale: 3,
+      }));
     focused = true;
     originalAppState = AppState.currentState;
     AppState.currentState = 'active';
@@ -110,10 +124,13 @@ describe('StateAccentMotion', () => {
       expect(animation.props.source).toMatchObject({
         fr: 30,
         ip: 0,
-        op: 30,
+        op: 42,
+        w: 120,
+        h: 120,
         assets: [],
       });
-      expect(JSON.stringify(animation.props.source).length).toBeLessThan(4096);
+      expect(animation.props.source.layers).toHaveLength(4);
+      expect(JSON.stringify(animation.props.source).length).toBeLessThan(6000);
       expect(animation.props.loop).toBe(false);
       expect(animation.props.autoPlay).toBe(true);
       expect(animation.props.colorFilters).toEqual([
@@ -185,6 +202,46 @@ describe('StateAccentMotion', () => {
     });
     expect(lotties(tree!)).toHaveLength(0);
     expect(staticIcons(tree!)).toHaveLength(1);
+  });
+
+  it('reserves a centered, clipped stage to keep effects away from actions', () => {
+    act(() => {
+      tree = renderer.create(view('onboarding', false, nav));
+    });
+    const stage = () =>
+      tree!.root.findAllByProps({testID: 'state-accent-stage'})[0];
+    expect(StyleSheet.flatten(stage().props.style)).toMatchObject({
+      width: 116,
+      height: 116,
+      alignItems: 'center',
+      alignSelf: 'center',
+      justifyContent: 'center',
+      overflow: 'hidden',
+    });
+    act(() => tree!.update(view('onboarding', false, nav, {compact: true})));
+    expect(StyleSheet.flatten(stage().props.style)).toMatchObject({
+      width: 68,
+      height: 68,
+    });
+  });
+
+  it('retires an in-flight Search accent while the input is being edited', () => {
+    act(() => {
+      tree = renderer.create(view('search', false, nav));
+    });
+    expect(lotties(tree!)).toHaveLength(1);
+    act(() =>
+      tree!.update(
+        view('search', false, nav, {
+          enabled: false,
+          compact: true,
+        }),
+      ),
+    );
+    expect(lotties(tree!)).toHaveLength(0);
+    expect(staticIcons(tree!)).toHaveLength(1);
+    act(() => tree!.update(view('search', false, nav)));
+    expect(lotties(tree!)).toHaveLength(0);
   });
 
   it('keeps TV static without requesting the Lottie view', () => {

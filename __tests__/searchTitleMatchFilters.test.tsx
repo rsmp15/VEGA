@@ -15,6 +15,7 @@ jest.mock('@react-navigation/native', () => ({
 jest.mock('react-native', () => ({
   View: 'View',
   Image: 'Image',
+  ScrollView: 'ScrollView',
   FlatList: 'TitleMatches',
   Keyboard: {dismiss: jest.fn()},
   Pressable: 'Pressable',
@@ -185,4 +186,17 @@ it('links the first category to the TV input and keeps the selected state access
   act(() => chip(tree, 'Movies').props.onPress());
   expect(chip(tree, 'Movies').props.accessibilityState.selected).toBe(true);
   expect(titles(tree)).toEqual(['Glass']);
+});
+
+it('centers fresh Search and keeps its accent static when the field is focused', () => {
+  jest.mocked(MMKV.getArray).mockReturnValueOnce([]);
+  act(() => {tree = renderer.create(<Search />);});
+  const accent = () => tree.root.findByType('AccentMotion' as any).props;
+  const viewport = () => tree.root.findByProps({testID: 'centered-state-viewport'}).props;
+  expect(accent()).toMatchObject({accent: 'search', enabled: true, compact: false});
+  expect(viewport().contentContainerStyle[0]).toMatchObject({
+    flexGrow: 1, alignItems: 'center', justifyContent: 'center',
+  });
+  act(() => field(tree).onFocusChange(true));
+  expect(accent()).toMatchObject({enabled: false, compact: true});
 });
