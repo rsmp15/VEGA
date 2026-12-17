@@ -79,14 +79,14 @@ export const EpisodeResumeCard = React.forwardRef<
         />
         <View style={{flex: 1}}>
           <Text
-            role="titleMedium"
+            role="titleMediumEmphasized"
             style={{color: colors.onPrimary, fontWeight: '700'}}>
             {HEADINGS[target.mode]}
           </Text>
           <Text
             role="bodyMedium"
             numberOfLines={1}
-            style={{color: colors.onPrimary, opacity: 0.85}}>
+            style={{color: colors.onPrimary, opacity: 0.94}}>
             {details}
           </Text>
         </View>

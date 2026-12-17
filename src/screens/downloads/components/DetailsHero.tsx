@@ -1,5 +1,6 @@
 import React, {useState} from 'react';
-import {Image, Text, View} from 'react-native';
+import {Image, View} from 'react-native';
+import Text from '../../../components/ui/Text';
 import LinearGradient from 'react-native-linear-gradient';
 import AppIcon from '../../../components/ui/AppIcon';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -127,7 +128,8 @@ export default function DetailsHero({
             onTitleLayout?.(height);
           }}>
           <Text
-            className="text-3xl font-bold capitalize"
+            accessibilityRole="header"
+            role="headlineLargeEmphasized"
             style={{color: colors.onBackground}}>
             {title}
           </Text>
@@ -137,14 +139,16 @@ export default function DetailsHero({
 
       {synopsis ? (
         <View className="px-5 pt-3" style={{backgroundColor: colors.background}}>
-          <View className="mb-7">
+          <View className="mb-4">
             <Text
-              className="mb-2 text-xl font-bold"
+              accessibilityRole="header"
+              role="titleLargeEmphasized"
+              className="mb-2"
               style={{color: colors.onBackground}}>
               Synopsis
             </Text>
             <Text
-              className="text-base leading-6"
+              role="bodyLarge"
               style={{color: colors.onSurfaceVariant}}>
               {synopsis.length > 240 && !readMore
                 ? `${synopsis.slice(0, 240)}...`
@@ -161,7 +165,8 @@ export default function DetailsHero({
                 focusScale={1.05}
                 focusBorderColor={focusBorderColor}
                 style={{
-                  paddingVertical: 6,
+                  minHeight: 44,
+                  justifyContent: 'center',
                   paddingHorizontal: 4,
                   alignSelf: 'flex-start',
                 }}>

@@ -283,7 +283,7 @@ const LibraryCollectionDialog = ({
         </TVFocusable>
       ) : null}
       <View style={{flex: 1}}>
-        <AppText role="titleLargeEmphasized" style={{color: colors.onSurface}}>
+        <AppText accessibilityRole="header" role="titleLargeEmphasized" style={{color: colors.onSurface}}>
           {title}
         </AppText>
         {subtitle ? (
@@ -339,7 +339,7 @@ const LibraryCollectionDialog = ({
                   tile
                 />
                 <AppText
-                  role="bodyLarge"
+                  role="titleMedium"
                   numberOfLines={1}
                   style={{
                     color: checked
@@ -396,7 +396,7 @@ const LibraryCollectionDialog = ({
                 color={colors.primary}
               />
             </View>
-            <AppText role="bodyLarge" style={{color: colors.primary}}>
+            <AppText role="titleMedium" style={{color: colors.primary}}>
               New category
             </AppText>
           </TVFocusable>

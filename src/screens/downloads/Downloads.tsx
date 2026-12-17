@@ -369,7 +369,9 @@ const Downloads = () => {
                   paddingRight: isTV ? 48 : 6,
                 }}>
                 <AppText
-                  role="headlineLargeEmphasized"
+                  accessibilityRole="header"
+                  role={isTV ? 'headlineLargeEmphasized' : 'headlineMediumEmphasized'}
+                  style={{flexShrink: 1}}
                   className="text-m3-on-background">
                   Downloads
                 </AppText>
@@ -421,8 +423,9 @@ const Downloads = () => {
               <MissingDownloadsSection primary={colors.primary} />
               {groups.length > 0 ? (
                 <AppText
-                  role="titleLargeEmphasized"
-                  className="mb-4 text-m3-on-background"
+                  accessibilityRole="header"
+                  role={isTV ? 'titleLargeEmphasized' : 'titleMediumEmphasized'}
+                  className="mb-2 text-m3-on-background"
                   style={{paddingLeft: isTV ? 12 : 6}}>
                   Downloaded
                 </AppText>
@@ -441,6 +444,7 @@ const Downloads = () => {
               onLayout={index === 0 ? updateFirstCardNode : undefined}
               title={item.title}
               poster={item.poster}
+              borderRadius={isTV ? undefined : 10}
               width={cardWidth}
               selected={selectedGroupIds.has(item.id)}
               selectionMode={isSelectionMode}
@@ -480,8 +484,9 @@ const Downloads = () => {
               }}
               ListHeaderComponent={
                 <AppText
-                  role="titleLargeEmphasized"
-                  className="mb-4 text-m3-on-background"
+                  accessibilityRole="header"
+                  role={isTV ? 'titleLargeEmphasized' : 'titleMediumEmphasized'}
+                  className="mb-2 text-m3-on-background"
                   style={{
                     marginTop: groups.length > 0 ? 16 : 0,
                     paddingLeft: isTV ? 12 : 6,
@@ -497,6 +502,7 @@ const Downloads = () => {
                     onLayout={isFirstCard ? updateFirstCardNode : undefined}
                     title={item.title}
                     poster={item.poster}
+                    borderRadius={isTV ? undefined : 10}
                     width={cardWidth}
                     hasTVPreferredFocus={isTV && screenFocused && !isSelectionMode && isFirstCard}
                     selected={selectedGroupIds.has(item.link)}

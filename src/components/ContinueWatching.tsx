@@ -82,7 +82,7 @@ const ContinueWatchingCard = ({
           backgroundColor: colors.surfaceContainerHighest,
           borderRadius: 2,
           height: 3,
-          marginTop: selected ? 4 : 7,
+          marginTop: selected ? 4 : 5,
           overflow: 'hidden',
           width: '100%',
         }}>
@@ -270,7 +270,7 @@ const ContinueWatching = ({localOnly = false}: {localOnly?: boolean}) => {
   const isAllSelected = items.length > 0 && selectedIds.size === items.length;
 
   return (
-    <View style={{gap: 8, marginTop: 26}}>
+    <View style={{gap: isTV ? 8 : 4, marginTop: isTV ? 26 : 14}}>
       <View
         style={{
           alignItems: 'center',
@@ -315,13 +315,13 @@ const ContinueWatching = ({localOnly = false}: {localOnly?: boolean}) => {
             <AppText
               role="titleLargeEmphasized"
               numberOfLines={1}
-              style={{color: colors.onBackground, flex: 1}}>
+              style={{color: colors.onBackground, flex: 1, ...(!isTV && {fontSize: 19, lineHeight: 25})}}>
               Continue watching
             </AppText>
           </View>
         ) : (
           <>
-            <AppText accessibilityRole="header" role="titleLargeEmphasized" numberOfLines={1} style={{color: colors.onBackground, flex: 1}}>
+            <AppText accessibilityRole="header" role="titleLargeEmphasized" numberOfLines={1} style={{color: colors.onBackground, flex: 1, ...(!isTV && {fontSize: 19, lineHeight: 25})}}>
               Continue watching
             </AppText>
           </>

@@ -17,9 +17,18 @@ const DownloadProgressBar = ({
 }) => {
   const colors = useM3Colors();
 
+  const progressProps = {
+    accessibilityRole: 'progressbar' as const,
+    accessible: true,
+    accessibilityLabel: 'Download progress',
+    accessibilityValue: Number.isFinite(progress)
+      ? {min: 0, max: 100, now: Math.round(Math.max(0, Math.min(progress, 1)) * 100)}
+      : undefined,
+  };
+
   if (parts && parts.length > 1 && parts.every(part => part.total > 0)) {
     return (
-      <View className="h-1.5 w-full flex-row overflow-hidden rounded-full" style={{gap: StyleSheet.hairlineWidth}}>
+      <View {...progressProps} className="h-2 w-full flex-row overflow-hidden rounded-full" style={{gap: StyleSheet.hairlineWidth}}>
         {parts.map((part, index) => (
           <View
             key={index}
@@ -38,7 +47,8 @@ const DownloadProgressBar = ({
 
   return (
     <View
-      className="h-1.5 w-full overflow-hidden rounded-full"
+      {...progressProps}
+      className="h-2 w-full overflow-hidden rounded-full"
       style={{backgroundColor: colors.surfaceContainerHighest}}>
       <View className="h-full rounded-full" style={{width: fillWidth(progress), backgroundColor: color}} />
     </View>

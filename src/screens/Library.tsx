@@ -381,8 +381,8 @@ const Library = () => {
     alignItems: 'center' as const,
     borderRadius: 20,
     justifyContent: 'center' as const,
-    minHeight: 40,
-    minWidth: 40,
+    minHeight: 44,
+    minWidth: 44,
     padding: 4,
   };
 
@@ -412,7 +412,7 @@ const Library = () => {
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
-      style={{flexGrow: 0, marginBottom: 14}}
+      style={{flexGrow: 0, marginBottom: 8}}
       contentContainerStyle={{
         gap: 8,
         paddingLeft: isTV ? 12 : 6,
@@ -456,7 +456,8 @@ const Library = () => {
               borderWidth: 1,
               flexDirection: 'row',
               gap: 7,
-              height: isTV ? 44 : 38,
+              minHeight: 44,
+              paddingVertical: 6,
               paddingLeft: 10,
               paddingRight: 12,
             }}>
@@ -481,12 +482,12 @@ const Library = () => {
               {chip.name}
             </AppText>
             <AppText
-              role="labelMedium"
+              role="labelMediumEmphasized"
               style={{
                 color: selected
                   ? colors.onSecondaryContainer
                   : colors.onSurfaceVariant,
-                opacity: 0.8,
+                fontVariant: ['tabular-nums'],
               }}>
               {chip.count}
             </AppText>
@@ -509,7 +510,8 @@ const Library = () => {
           borderWidth: 1.5,
           flexDirection: 'row',
           gap: 6,
-          height: isTV ? 44 : 38,
+          minHeight: 44,
+          paddingVertical: 6,
           paddingHorizontal: 12,
         }}>
         <AppIcon name="plus" size={18} color={colors.primary} />
@@ -528,6 +530,7 @@ const Library = () => {
         onLayout={isTV && index === 0 ? updateFirstCardNode : undefined}
         title={item.title}
         poster={item.poster}
+        borderRadius={isTV ? undefined : 10}
         width={itemWidth}
         selected={selectedLinks.has(item.link)}
         selectionMode={isSelectionMode}
@@ -665,7 +668,8 @@ const Library = () => {
                 paddingRight: isTV ? 48 : 6,
               }}>
               <AppText
-                role="headlineLargeEmphasized"
+                accessibilityRole="header"
+                role={isTV ? 'headlineLargeEmphasized' : 'headlineMediumEmphasized'}
                 numberOfLines={1}
                 style={{flexShrink: 1}}
                 className="text-m3-on-background">
@@ -865,11 +869,11 @@ const Library = () => {
           />
         )) : (
           <View className="flex-1">
-            <View className="items-center justify-center mt-16 mb-12 px-6">
+            <View className="items-center justify-center mt-12 mb-12 px-6">
               {searchTokens.length > 0 ? (
                 <AppIcon
                   name="magnify-close"
-                  size={72}
+                  size={48}
                   color={colors.onSurfaceVariant}
                 />
               ) : activeCollection ? (
@@ -882,12 +886,13 @@ const Library = () => {
               ) : (
                 <AppIcon
                   name="bookmark-off-outline"
-                  size={72}
+                  size={48}
                   color={colors.onSurfaceVariant}
                 />
               )}
               <AppText
-                role="titleMedium"
+                accessibilityRole="header"
+                role="titleMediumEmphasized"
                 className="mt-4 text-center"
                 style={{color: colors.onSurface}}>
                 {searchTokens.length > 0

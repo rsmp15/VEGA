@@ -11,10 +11,10 @@ The route registry is in `src/App.tsx`. Paths below are relative to `src/` and o
 | ScrollList in Home and Search | screens/ScrollList | 07 · Grid/list header, retry target, empty and error panels. cinemaCatalogGrid verifies sizing only |
 | Info from all five stacks | screens/home/Info, home/components/ContentOverview, InfoSkeleton, story, components/EpisodeRowContent | 07 · Rating contrast, story headings, overview spacing, back target on skeleton and episode hierarchy. contentOverviewActions, episodeRowContent, synopsisExpansion |
 | Webview from Home and Search | screens/WebView | 07 · Bounded toolbar, readable fallback, external content untouched. Source review only for UI |
-| WatchList, history, collections | screens/Library, components/library | Pending |
-| LocalContent and import | screens/LocalContent, components/local-content | Pending |
-| Downloads from tabs and Settings | screens/downloads/Downloads | Pending |
-| DownloadedDetails | screens/downloads/DownloadedDetails, downloads/components | Pending |
+| WatchList, history, collections | screens/Library, components/library | 08 · Collection tabs, selection and history shelf. libraryCollections and librarySearch |
+| LocalContent and import | screens/LocalContent, components/local-content | 08 · Import choices, metadata picker, resume card. localContentImport, localEpisodeList |
+| Downloads from tabs and Settings | screens/downloads/Downloads | 08 · Grouped cards, queue status and accessible progress. downloadsLocalContent, downloadsMaintenance, downloadProgressBar |
+| DownloadedDetails | screens/downloads/DownloadedDetails, downloads/components | 08 · Shared hero, synopsis, episode contrast and unavailable state. downloadedEpisodeSelection, downloadedTitleValidation |
 | Settings | screens/settings/Settings and Settings.ios | Pending |
 | Appearance | screens/settings/Appearance | Pending |
 | Preferences | screens/settings/Preference | Pending |

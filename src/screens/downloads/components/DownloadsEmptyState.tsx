@@ -26,16 +26,20 @@ export const DownloadsEmptyState: React.FC<DownloadsEmptyStateProps> = ({
   const focusBorderColor = useTVFocusBorderColor();
 
   return (
-    <View className="items-center justify-center py-20">
+    <View className="items-center justify-center py-12 px-5">
       <AppIcon
         name="download-off-outline"
-        size={72}
+        size={48}
         color={colors.onSurfaceVariant}
       />
       <AppText
-        role="bodyLarge"
-        className="mt-4 text-center text-m3-on-surface-variant">
+        accessibilityRole="header"
+        role="titleMediumEmphasized"
+        className="mt-4 text-center text-m3-on-surface">
         Your downloaded library is empty
+      </AppText>
+      <AppText className="mt-2 text-center text-m3-on-surface-variant">
+        Download a title to watch it offline.
       </AppText>
       <View className="mt-6">
         <TVFocusable

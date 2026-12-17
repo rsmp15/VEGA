@@ -67,7 +67,7 @@ export default function ManagedEpisodeRow({
       style={{
         flexDirection: 'row',
         alignItems: 'center',
-        marginVertical: 6,
+        marginVertical: 4,
         gap: 4,
         minHeight: 76,
         borderRadius: 14,
@@ -75,7 +75,7 @@ export default function ManagedEpisodeRow({
         borderWidth: 1,
         borderColor:
           selected && selecting ? colors.primary : colors.outlineVariant,
-        opacity: isCompleted ? 0.6 : 1,
+        opacity: isCompleted && !focused && !selected ? 0.86 : 1,
       }}>
       <TVFocusable
         ref={controlRef}

@@ -1,3 +1,4 @@
+import Text from '../../components/ui/Text';
 import ImportedFileDetails from './components/ImportedFileDetails';
 import DetailsHero from './components/DetailsHero';
 import AppIcon from '../../components/ui/AppIcon';
@@ -8,7 +9,6 @@ import {useFocusEffect} from '@react-navigation/native';
 import {
   BackHandler,
   ScrollView,
-  Text,
   View,
   findNodeHandle,
   UIManager,
@@ -203,9 +203,12 @@ const DownloadedFileDetails = ({navigation, route}: DownloadedDetailsProps) => {
       <View
         className="flex-1 items-center justify-center px-6"
         style={{backgroundColor: colors.background}}>
+        <AppIcon name="download-off-outline" size={48} color={colors.onSurfaceVariant} />
         <Text
-          className="text-center"
-          style={{color: colors.onSurfaceVariant}}>
+          role="titleMediumEmphasized"
+          accessibilityRole="header"
+          className="mt-4 text-center"
+          style={{color: colors.onSurface}}>
           This downloaded title is no longer available.
         </Text>
         <TVFocusable

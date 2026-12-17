@@ -1,6 +1,7 @@
 import React, {useMemo, useState} from 'react';
 import AppIcon from '../../../components/ui/AppIcon';
-import {Text, View} from 'react-native';
+import {View} from 'react-native';
+import Text from '../../../components/ui/Text';
 import {
   cancelDownload,
   pauseDownload,
@@ -101,11 +102,12 @@ const CurrentDownloadsSection = ({
   };
 
   return (
-    <View className="mb-5">
+    <View className="mb-4">
       <View className="mb-3">
         <View className="flex-row items-center justify-between">
           <Text
-            className="text-xl font-bold"
+            role="titleMediumEmphasized"
+            accessibilityRole="header"
             style={{color: colors.onBackground}}>
             Current Downloads
           </Text>
