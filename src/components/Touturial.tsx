@@ -11,6 +11,7 @@ import {
   useNavigation,
 } from '@react-navigation/native';
 import AppIcon from './ui/AppIcon';
+import StateAccentMotion from './motion/StateAccentMotion';
 import {settingsStorage} from '../lib/storage';
 import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
 import {RootStackParamList} from '../App';
@@ -203,12 +204,17 @@ const Tutorial = () => {
       <Animated.View
         entering={reducedMotion ? undefined : FadeInRight.duration(240)}
         className="p-5 w-full max-w-sm items-center">
-        <AppIcon
-          name="package-variant-closed"
+        <StateAccentMotion
+          accent="onboarding"
           size={48}
-          color={colors.onSurfaceVariant}
-          style={{marginBottom: 16}}
-        />
+          color={colors.primary}
+          style={{marginBottom: 16}}>
+          <AppIcon
+            name="package-variant-closed"
+            size={48}
+            color={colors.onSurfaceVariant}
+          />
+        </StateAccentMotion>
         <Text
           role="headlineMediumEmphasized"
           accessibilityRole="header"

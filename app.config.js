@@ -193,7 +193,8 @@ module.exports = () => {
       version: process.env.VEGA_NIGHTLY_DATE
         ? `${appVersion}-nightly.${process.env.VEGA_NIGHTLY_DATE}`
         : appVersion,
-      runtimeVersion: '5.8.0-native.3',
+      // This runtime adds the native Lottie view. Earlier binaries cannot mount it.
+      runtimeVersion: '5.8.0-native.4',
       updates: {
         enabled: true,
         url: process.env.EXPO_PUBLIC_OTA_URL || 'https://ota.vega-app.in/api/ota/manifest',

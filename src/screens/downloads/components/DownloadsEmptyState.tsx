@@ -1,4 +1,5 @@
 import AppIcon from '../../../components/ui/AppIcon';
+import StateAccentMotion from '../../../components/motion/StateAccentMotion';
 
 import React from 'react';
 import {View, findNodeHandle} from 'react-native';
@@ -27,11 +28,13 @@ export const DownloadsEmptyState: React.FC<DownloadsEmptyStateProps> = ({
 
   return (
     <View className="items-center justify-center py-12 px-5">
-      <AppIcon
-        name="download-off-outline"
-        size={48}
-        color={colors.onSurfaceVariant}
-      />
+      <StateAccentMotion accent="downloads" size={48} color={colors.primary}>
+        <AppIcon
+          name="download-off-outline"
+          size={48}
+          color={colors.onSurfaceVariant}
+        />
+      </StateAccentMotion>
       <AppText
         accessibilityRole="header"
         role="titleMediumEmphasized"

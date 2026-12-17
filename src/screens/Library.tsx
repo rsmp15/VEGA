@@ -1,6 +1,7 @@
 import {scheduleWhenIdle} from '../lib/performance/idleWork';
 import CinemaGlass from '../components/ui/CinemaGlass';
 import AppIcon from '../components/ui/AppIcon';
+import StateAccentMotion from '../components/motion/StateAccentMotion';
 
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
@@ -888,11 +889,13 @@ const Library = () => {
                   tile
                 />
               ) : (
-                <AppIcon
-                  name="bookmark-off-outline"
-                  size={48}
-                  color={colors.onSurfaceVariant}
-                />
+                <StateAccentMotion accent="library" size={48} color={colors.primary}>
+                  <AppIcon
+                    name="bookmark-off-outline"
+                    size={48}
+                    color={colors.onSurfaceVariant}
+                  />
+                </StateAccentMotion>
               )}
               <AppText
                 accessibilityRole="header"

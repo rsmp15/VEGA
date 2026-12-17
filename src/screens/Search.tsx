@@ -6,6 +6,7 @@ import type {BottomTabNavigationProp} from '@react-navigation/bottom-tabs';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {SearchStackParamList, TabStackParamList} from '../App';
 import AppIcon from '../components/ui/AppIcon';
+import StateAccentMotion from '../components/motion/StateAccentMotion';
 import {MMKV} from '../lib/Mmkv';
 import ScreenSafeArea from '../components/ui/ScreenSafeArea';
 import Animated, {FadeInDown} from 'react-native-reanimated';
@@ -442,11 +443,9 @@ const Search = () => {
               className="items-center justify-center flex-1 px-8">
               <View style={[styles.emptyIcon, {borderColor: colors.outlineVariant, backgroundColor: colors.surfaceContainerHigh}]}>
                 <CinemaGlass dark={darkGlass} />
-                <AppIcon
-                  name="magnify"
-                  size={32}
-                  color={colors.onSurface}
-                />
+                <StateAccentMotion accent="search" size={48} color={colors.primary}>
+                  <AppIcon name="magnify" size={32} color={colors.onSurface} />
+                </StateAccentMotion>
               </View>
               <AppText
                 role="bodyLarge"
