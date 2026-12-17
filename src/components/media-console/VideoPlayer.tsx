@@ -1,3 +1,4 @@
+import {surfaceScrubTime} from '../../lib/player/surfaceScrub';
 import {useSeekThumbnail} from '../../lib/hooks/useSeekThumbnail';
 import {playbackTimeline, clampTimelineSeek, type LiveTimelineEvent} from '../../lib/player/liveTimeline';
 import AmbientBackground from './components/AmbientBackground';
@@ -113,6 +114,7 @@ const AnimatedVideoPlayer = (
     pan: {horizontal: horizontalPan, inverted: invertedPan} = {},
     testID,
     disableGesture = false,
+    disableSurfaceScrub = false,
     hideAllControlls = false,
     onSeekSnap,
     skips,
@@ -203,6 +205,15 @@ const AnimatedVideoPlayer = (
   const [volumeOffset, setVolumeOffset] = useState(0);
   const [seekerWidth, setSeekerWidth] = useState(0);
   const [seeking, setSeeking] = useState(false);
+  const [surfaceSeeking, setSurfaceSeeking] = useState(false);
+  const surfaceScrubId = useSharedValue(0);
+  const playbackGeneration = useRef(0);
+  const surfaceTransaction = useRef<{
+    id: number;
+    source: unknown;
+    generation: number;
+    startTime: number;
+  } | null>(null);
   const seekingRef = useRef(false);
   const seekWasActive = useRef(false);
   const wasPausedBeforeSeek = useRef(false);
@@ -387,8 +398,11 @@ const AnimatedVideoPlayer = (
       const next = playbackTimeline({});
       timelineRef.current = next;
       setTimeline(next);
+      playbackGeneration.current += 1;
+      surfaceTransaction.current = null;
+      setSurfaceSeeking(false);
       setDuration(0);
-      setSeeking(false);
+      setSeekingState(false);
       clearPendingRatePause();
       loadingRef.current = true;
       bufferingRef.current = false;
@@ -398,7 +412,7 @@ const AnimatedVideoPlayer = (
         onLoadStart(e);
       }
     },
-    [onLoadStart, clearPendingRatePause],
+    [onLoadStart, clearPendingRatePause, setSeekingState],
   );
 
   const showControlsRef = useRef(showControls);
@@ -407,6 +421,9 @@ const AnimatedVideoPlayer = (
   const _onLoad = useCallback(
     (data: OnLoadData) => {
       setDuration(Number.isFinite(data.duration) && data.duration > 0 ? data.duration : 0);
+      if (Number.isFinite(data.currentTime) && data.currentTime >= 0) {
+        setCurrentTime(data.currentTime);
+      }
       const next = playbackTimeline(data as LiveTimelineEvent, data.duration);
       timelineRef.current = next;
       setTimeline(next);
@@ -663,6 +680,7 @@ const AnimatedVideoPlayer = (
     isLive: timeline.isLive,
     volumeOffset,
     loading,
+    canStartSeek: () => surfaceTransaction.current === null,
     seekerWidth,
     seekerPosition,
     seek: seekVideo,
@@ -757,6 +775,10 @@ const AnimatedVideoPlayer = (
       }
 
       updateSeekerPositionRef.current = requestAnimationFrame(() => {
+        if (seekingRef.current) {
+          updateSeekerPositionRef.current = null;
+          return;
+        }
         const percent = currentTime / duration;
         const position = seekerWidth * percent;
         const cachedPercent = cachedDuration / duration;
@@ -783,16 +805,6 @@ const AnimatedVideoPlayer = (
     setSeekerPosition,
     constrainToSeekerMinMax,
   ]);
-
-  // set current time when seeking
-  useEffect(() => {
-    if (seeking && seekerPosition && seekerWidth && duration) {
-      const percent = seekerPosition / seekerWidth;
-      const newTime = duration * percent;
-      setCurrentTime(newTime);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [seeking, seekerPosition]);
 
   const animationsRef = useRef(animations);
   animationsRef.current = animations;
@@ -980,6 +992,67 @@ const AnimatedVideoPlayer = (
     return {};
   }, [source]);
 
+  const surfaceScrubEnabled = !Platform.isTV && !disableGesture && !hideAllControlls &&
+    !disableSurfaceScrub && !disableSeekbar && !playbackSuspended && !ambientPip &&
+    !loading && !error && Boolean(sourceUri) && timeline.canSeek && seekerWidth > 0;
+  const surfaceInput = useRef({surfaceScrubEnabled, sourceUri, seekerWidth, setSeekerPosition, seekVideo});
+  surfaceInput.current = {surfaceScrubEnabled, sourceUri, seekerWidth, setSeekerPosition, seekVideo};
+
+  const startSurfaceScrub = useCallback((id: number) => {
+    const input = surfaceInput.current;
+    if (!input.surfaceScrubEnabled || seekingRef.current || loadingRef.current ||
+        !timelineRef.current.canSeek || !Number.isFinite(currentTimeRef.current)) return;
+    surfaceTransaction.current = {
+      id, source: input.sourceUri, generation: playbackGeneration.current, startTime: currentTimeRef.current,
+    };
+    clearControlTimeout();
+    setSurfaceSeeking(true);
+    setSeekingState(true);
+  }, [clearControlTimeout, setSeekingState]);
+
+  const surfaceTarget = useCallback((id: number, fraction: number) => {
+    const session = surfaceTransaction.current;
+    const input = surfaceInput.current;
+    if (!session || session.id !== id || !input.surfaceScrubEnabled || loadingRef.current ||
+        session.source !== input.sourceUri || session.generation !== playbackGeneration.current) return undefined;
+    return surfaceScrubTime(session.startTime, fraction, timelineRef.current);
+  }, []);
+
+  const previewSurfaceScrub = useCallback((id: number, fraction: number) => {
+    const target = surfaceTarget(id, fraction);
+    const durationNow = timelineRef.current.duration;
+    if (target === undefined || durationNow <= 0) return;
+    const input = surfaceInput.current;
+    input.setSeekerPosition(target / durationNow * input.seekerWidth);
+  }, [surfaceTarget]);
+
+  const finishSurfaceScrub = useCallback((id: number, fraction: number | null) => {
+    const session = surfaceTransaction.current;
+    if (!session || session.id !== id) return;
+    const input = surfaceInput.current;
+    const durationNow = timelineRef.current.duration;
+    const target = fraction === null ? undefined : surfaceTarget(id, fraction);
+    surfaceTransaction.current = null;
+    setSurfaceSeeking(false);
+    setSeekingState(false);
+    if (target !== undefined) {
+      input.setSeekerPosition(target / durationNow * input.seekerWidth);
+      setCurrentTime(target);
+      input.seekVideo(target);
+    } else if (session.source === input.sourceUri && session.generation === playbackGeneration.current && durationNow > 0) {
+      input.setSeekerPosition(currentTimeRef.current / durationNow * input.seekerWidth);
+    }
+    setControlTimeout();
+  }, [setControlTimeout, setSeekingState, surfaceTarget]);
+
+  useEffect(() => {
+    const session = surfaceTransaction.current;
+    if (session && (!surfaceScrubEnabled || session.source !== sourceUri ||
+        session.generation !== playbackGeneration.current)) {
+      finishSurfaceScrub(session.id, null);
+    }
+  }, [finishSurfaceScrub, sourceUri, surfaceScrubEnabled, surfaceSeeking]);
+
   const seekPreviewTime = useMemo(() => {
     if (!seeking || seekerWidth <= 0 || duration <= 0) return currentTime;
     return duration * Math.max(0, Math.min(1, seekerPosition / seekerWidth));
@@ -1043,6 +1116,15 @@ const AnimatedVideoPlayer = (
       hasInitialized.current = true;
     }
   }, [sourceUri, setSeekerPosition, clearPendingRatePause]);
+
+  const stepSeekbar = (direction: -1 | 1) => {
+    if (loadingRef.current || seekingRef.current) return;
+    const target = clampTimelineSeek(currentTimeRef.current + direction * rewindTime, timelineRef.current);
+    if (target === undefined) return;
+    setCurrentTime(target);
+    seekVideo(target);
+    setControlTimeout();
+  };
 
   const controlOpacity = props.controlAppearance?.controlOpacity ?? 1;
   return (
@@ -1141,7 +1223,11 @@ const AnimatedVideoPlayer = (
                   rewind={rewind}
                   togglePlayPause={togglePlayPause}
                   doubleTapTime={doubleTapTime}
-                  seekerWidth={seekerWidth}
+                  surfaceScrubEnabled={surfaceScrubEnabled}
+                  surfaceScrubId={surfaceScrubId}
+                  onSurfaceScrubStart={startSurfaceScrub}
+                  onSurfaceScrubUpdate={previewSurfaceScrub}
+                  onSurfaceScrubFinish={finishSurfaceScrub}
                   rewindTime={rewindTime}
                   toggleControls={toggleControls}
                   tapActionTimeout={tapActionTimeout}
@@ -1172,7 +1258,7 @@ const AnimatedVideoPlayer = (
                   showDuration={showDuration}
                   paused={_paused}
                   showTimeRemaining={_showTimeRemaining}
-                  currentTime={currentTime}
+                  currentTime={seeking ? seekPreviewTime : currentTime}
                   duration={duration}
                   timeline={timeline}
                   seekColor={seekColor}
@@ -1183,6 +1269,8 @@ const AnimatedVideoPlayer = (
                   setSeekerWidth={setSeekerWidth}
                   cachedPosition={cachedPosition}
                   seeking={seeking}
+                  surfaceSeeking={surfaceSeeking}
+                  onAccessibilitySeek={stepSeekbar}
                   seekPreviewTime={seekPreviewTime}
                   seekThumbnailUri={seekThumbnailUri}
                   seekThumbnailLoading={seekThumbnailLoading}

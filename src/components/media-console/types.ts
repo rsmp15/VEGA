@@ -296,6 +296,8 @@ export interface VideoPlayerProps extends ReactVideoProps {
    * @default false
    */
   disableGesture?: boolean;
+  /** Suppress only video-surface scrubbing while a sibling overlay owns input. */
+  disableSurfaceScrub?: boolean;
 
   /**
    * is Player Locked

@@ -39,6 +39,8 @@ interface BottomControlsProps {
   toggleFullscreen: () => void;
   cachedPosition: number;
   seeking: boolean;
+  surfaceSeeking?: boolean;
+  onAccessibilitySeek?: (direction: -1 | 1) => void;
   seekPreviewTime: number;
   seekThumbnailUri: string | null;
   seekThumbnailLoading: boolean;
@@ -68,6 +70,8 @@ export const BottomControls = ({
   setSeekerWidth,
   cachedPosition,
   seeking,
+  surfaceSeeking = false,
+  onAccessibilitySeek,
   seekPreviewTime,
   seekThumbnailUri,
   seekThumbnailLoading,
@@ -96,6 +100,7 @@ export const BottomControls = ({
       toggleTimer={toggleTimer}
       resetControlTimeout={resetControlTimeout}
       seeking={seeking}
+      onAccessibilitySeek={onAccessibilitySeek}
       previewTime={seekPreviewTime}
       thumbnailUri={seekThumbnailUri}
       thumbnailLoading={seekThumbnailLoading}
@@ -107,10 +112,14 @@ export const BottomControls = ({
   return (
     <AnimatedView
       pointerEvents={showControls ? 'box-none' : 'none'}
+      accessibilityElementsHidden={!showControls}
+      importantForAccessibility={showControls ? 'auto' : 'no-hide-descendants'}
       style={[
         _styles.bottom,
-        animations.controlsOpacity,
-        animations.bottomControl,
+        // Reveal the existing track, not a second track or the whole HUD.
+        // The direct control remains non-interactive if the HUD is hidden.
+        !surfaceSeeking && animations.controlsOpacity,
+        !surfaceSeeking && animations.bottomControl,
       ]}>
       <SafeAreaView style={styles.seekBarContainer}>
         {seekbarControl}

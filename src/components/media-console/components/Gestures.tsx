@@ -17,6 +17,7 @@ import * as Brightness from 'expo-brightness';
 import { VolumeManager } from 'react-native-volume-manager';
 import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
 import { settingsStorage } from '../../../lib/storage';
+import {surfacePanAxis} from '../../../lib/player/surfaceScrub';
 import {getPlayerVolumeLevels} from '../../../lib/playerVolume';
 
 import {
@@ -31,7 +32,11 @@ type GesturesProps = {
   forward: (time?: number) => void;
   rewind: (time?: number) => void;
   togglePlayPause: () => void;
-  seekerWidth: number;
+  surfaceScrubEnabled: boolean;
+  surfaceScrubId: SharedValue<number>;
+  onSurfaceScrubStart: (id: number) => void;
+  onSurfaceScrubUpdate: (id: number, fraction: number) => void;
+  onSurfaceScrubFinish: (id: number, fraction: number | null) => void;
   doubleTapTime: number;
   toggleControls: () => void;
   tapActionTimeout: React.MutableRefObject<NodeJS.Timeout | null>;
@@ -52,6 +57,7 @@ type GesturesProps = {
 };
 
 const SWIPE_RANGE = 370;
+const SCRUB_PREVIEW_INTERVAL_MS = 33;
 
 
 const RIPPLE_FADE_DURATION = 400;
@@ -332,6 +338,11 @@ const Gestures = ({
   zoomScale,
   zoomStartScale,
   onSkipFeedback,
+  surfaceScrubEnabled,
+  surfaceScrubId,
+  onSurfaceScrubStart,
+  onSurfaceScrubUpdate,
+  onSurfaceScrubFinish,
 }: GesturesProps) => {
   const baseRateRef = useRef(baseRate);
   baseRateRef.current = baseRate;
@@ -377,6 +388,10 @@ const Gestures = ({
   const toastOpacity = useSharedValue(0);
   const is2xActiveShared = useSharedValue(false);
   const isPanActive = useSharedValue(false);
+  const panMode = useSharedValue<'pending' | 'horizontal' | 'brightness' | 'volume' | 'blocked'>('pending');
+  const surfaceScrubWidth = useSharedValue(0);
+  const lastScrubPreviewAt = useSharedValue(-Infinity);
+  const panConsumedTap = useSharedValue(false);
 
   // Toast styles (inline, no Tailwind)
   const toastAnimatedStyle = useAnimatedStyle(
@@ -679,30 +694,46 @@ const Gestures = ({
     setDisplayBrightness(clampedBrightness);
   }, []);
 
+  const beginSurfaceScrub = useCallback((id: number) => {
+    if (tapActionTimeout.current) {
+      clearTimeout(tapActionTimeout.current);
+      tapActionTimeout.current = null;
+    }
+    if (currentSideRef.current) onSkipFeedback?.(currentSideRef.current, 0);
+    resetState();
+    setRippleVisible(false);
+    onSurfaceScrubStart(id);
+  }, [onSkipFeedback, onSurfaceScrubStart, resetState, tapActionTimeout]);
+
   const panGesture = useMemo(
     () =>
       Gesture.Pan()
         .enabled(!disableGesture)
         .maxPointers(1)
-        .minDistance(10) // Minimum distance before gesture starts
+        .minDistance(10)
+        .shouldCancelWhenOutside(false)
         .onTouchesDown((event) => {
           'worklet';
+          if (event.numberOfTouches > 1) {
+            if (panMode.value === 'horizontal') {
+              runOnJS(onSurfaceScrubFinish)(surfaceScrubId.value, null);
+            }
+            panMode.value = 'blocked';
+            panConsumedTap.value = true;
+            runOnJS(handleTouchUp)();
+            return;
+          }
+          panMode.value = 'pending';
           isPanActive.value = false;
           is2xActiveShared.value = false;
-          if (event.allTouches && event.allTouches.length > 0) {
-            runOnJS(handleTouchDown)(
-              event.allTouches[0].x,
-              event.allTouches[0].y,
-            );
+          if (event.allTouches.length > 0) {
+            runOnJS(handleTouchDown)(event.allTouches[0].x, event.allTouches[0].y);
           }
         })
         .onTouchesMove((event) => {
           'worklet';
-          if (event.allTouches && event.allTouches.length > 0) {
-            runOnJS(handleTouchMove)(
-              event.allTouches[0].x,
-              event.allTouches[0].y,
-            );
+          if (panMode.value === 'pending' && event.allTouches.length > 0) {
+            runOnJS(handleTouchMove)(event.allTouches[0].x, event.allTouches[0].y);
           }
         })
         .onTouchesUp(() => {
@@ -711,53 +742,75 @@ const Gestures = ({
         })
         .onTouchesCancelled(() => {
           'worklet';
+          if (panMode.value === 'horizontal') {
+            runOnJS(onSurfaceScrubFinish)(surfaceScrubId.value, null);
+          }
+          panMode.value = 'blocked';
           runOnJS(handleTouchUp)();
-        })
-        .onStart((event) => {
-          'worklet';
-          if (is2xActiveShared.value) {
-            return;
-          }
-          isPanActive.value = true;
-          runOnJS(cancel2x)();
-          const isLeftSide = event.x < (gestureWidth.value || SCREEN_WIDTH) / 2;
-
-          if (isLeftSide) {
-            startBrightness.value = brightnessValue.value;
-            runOnJS(setIsBrightnessVisible)(true);
-          } else {
-            startVolume.value = volumeValue.value;
-            runOnJS(setIsVolumeVisible)(true);
-          }
         })
         .onUpdate((event) => {
           'worklet';
-          if (is2xActiveShared.value || !isPanActive.value) {
-            return;
+          if (is2xActiveShared.value || panMode.value === 'blocked') return;
+          if (panMode.value === 'pending') {
+            const axis = surfacePanAxis(event.translationX, event.translationY);
+            if (axis === 'pending') return;
+            isPanActive.value = true;
+            panConsumedTap.value = true;
+            runOnJS(cancel2x)();
+            if (axis === 'horizontal') {
+              if (!surfaceScrubEnabled || gestureWidth.value <= 0) {
+                panMode.value = 'blocked';
+                return;
+              }
+              panMode.value = 'horizontal';
+              surfaceScrubWidth.value = gestureWidth.value;
+              lastScrubPreviewAt.value = -Infinity;
+              surfaceScrubId.value += 1;
+              runOnJS(beginSurfaceScrub)(surfaceScrubId.value);
+            } else if (event.x - event.translationX < (gestureWidth.value || SCREEN_WIDTH) / 2) {
+              panMode.value = 'brightness';
+              startBrightness.value = brightnessValue.value;
+              runOnJS(setIsBrightnessVisible)(true);
+            } else {
+              panMode.value = 'volume';
+              startVolume.value = volumeValue.value;
+              runOnJS(setIsVolumeVisible)(true);
+            }
           }
-          const isLeftSide = event.x < (gestureWidth.value || SCREEN_WIDTH) / 2;
-          const change = -event.translationY / SWIPE_RANGE;
 
-          if (isLeftSide) {
-            // Brightness control
-            const newBrightness = Math.max(
-              0,
-              Math.min(1, startBrightness.value + change),
-            );
-            brightnessValue.value = newBrightness;
-            runOnJS(updateSystemBrightness)(newBrightness);
-          } else {
-            // Volume control
-            const newVolume = Math.max(
-              0,
-              Math.min(maxVolume, startVolume.value + change),
-            );
-            volumeValue.value = newVolume;
-            runOnJS(updateSystemVolume)(newVolume);
+          if (panMode.value === 'horizontal') {
+            if (gestureWidth.value !== surfaceScrubWidth.value) {
+              runOnJS(onSurfaceScrubFinish)(surfaceScrubId.value, null);
+              panMode.value = 'blocked';
+              return;
+            }
+            const now = Date.now();
+            if (now - lastScrubPreviewAt.value >= SCRUB_PREVIEW_INTERVAL_MS) {
+              lastScrubPreviewAt.value = now;
+              runOnJS(onSurfaceScrubUpdate)(surfaceScrubId.value, event.translationX / surfaceScrubWidth.value);
+            }
+          } else if (panMode.value === 'brightness') {
+            const change = -event.translationY / SWIPE_RANGE;
+            const next = Math.max(0, Math.min(1, startBrightness.value + change));
+            brightnessValue.value = next;
+            runOnJS(updateSystemBrightness)(next);
+          } else if (panMode.value === 'volume') {
+            const change = -event.translationY / SWIPE_RANGE;
+            const next = Math.max(0, Math.min(maxVolume, startVolume.value + change));
+            volumeValue.value = next;
+            runOnJS(updateSystemVolume)(next);
           }
         })
-        .onFinalize(() => {
+        .onFinalize((event, success) => {
           'worklet';
+          if (panMode.value === 'horizontal') {
+            const canCommit = success && surfaceScrubEnabled && gestureWidth.value === surfaceScrubWidth.value;
+            runOnJS(onSurfaceScrubFinish)(
+              surfaceScrubId.value,
+              canCommit ? event.translationX / surfaceScrubWidth.value : null,
+            );
+          }
+          panMode.value = 'pending';
           isPanActive.value = false;
           is2xActiveShared.value = false;
           runOnJS(handleTouchUp)();
@@ -765,18 +818,12 @@ const Gestures = ({
           runOnJS(setIsBrightnessVisible)(false);
         }),
     [
-      SCREEN_WIDTH,
-      gestureWidth,
-      disableGesture,
-      is2xActiveShared,
-      isPanActive,
-      handleTouchDown,
-      handleTouchMove,
-      handleTouchUp,
-      cancel2x,
-      updateSystemBrightness,
-      updateSystemVolume,
-      maxVolume,
+      SCREEN_WIDTH, gestureWidth, disableGesture, is2xActiveShared, isPanActive,
+      panMode, surfaceScrubId, surfaceScrubWidth, lastScrubPreviewAt, panConsumedTap, surfaceScrubEnabled,
+      beginSurfaceScrub, onSurfaceScrubUpdate, onSurfaceScrubFinish,
+      handleTouchDown, handleTouchMove, handleTouchUp, cancel2x,
+      startBrightness, brightnessValue, startVolume, volumeValue,
+      updateSystemBrightness, updateSystemVolume, maxVolume,
     ],
   );
 
@@ -900,9 +947,13 @@ const Gestures = ({
         .enabled(true)
         .maxDuration(250)
         .maxDistance(14)
+        .onBegin(() => {
+          'worklet';
+          panConsumedTap.value = false;
+        })
         .onEnd((event, success) => {
           'worklet';
-          if (success && !is2xActiveShared.value) {
+          if (success && !is2xActiveShared.value && !panConsumedTap.value) {
             const side =
               event.x < (gestureWidth.value || SCREEN_WIDTH) / 2
                 ? 'left'
@@ -910,7 +961,7 @@ const Gestures = ({
             runOnJS(handleTap)(event.x, event.y, side);
           }
         }),
-    [SCREEN_WIDTH, gestureWidth, handleTap, is2xActiveShared],
+    [SCREEN_WIDTH, gestureWidth, handleTap, is2xActiveShared, panConsumedTap],
   );
 
   const composedGesture = useMemo(
