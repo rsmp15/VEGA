@@ -116,6 +116,14 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
   const [metadataMenuVisible, setMetadataMenuVisible] = useState(false);
   const [readMore, setReadMore] = useState(false);
   const [storyVisible, setStoryVisible] = useState(false);
+  const [downloadGridVisible, setDownloadGridVisible] = useState(false);
+  useEffect(() => setDownloadGridVisible(false), [providerValue, route.params.link]);
+  const openDownloadList = useCallback(() => {
+    setDownloadGridVisible(false);
+    // Use the established tab navigator, including the hidden-Downloads setting.
+    const {openDownloadsScreen} = require('../../App') as typeof import('../../App');
+    openDownloadsScreen();
+  }, []);
   const screenFocused = useIsFocused();
   const backButtonRef = useRef<View>(null);
   const registerBackFocus = useCallback(() => {
@@ -506,12 +514,14 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
   }
 
   const canFollowShow = !localTitle && filteredLinkList.length > 0;
+  const canOpenDownloadGrid = !isTV && canFollowShow;
   const hasStory = Boolean(info?.tmdbId || info?.imdbId);
   const trimmedTrailerUrl = info?.trailerUrl?.trim();
   const showSearchInline = shouldShowSearchInOverview({
     hasFollow: canFollowShow,
     hasWeb: Boolean(webUrl),
     hasExploreOrTrailer: hasStory || Boolean(trimmedTrailerUrl),
+    hasDownload: canOpenDownloadGrid,
   });
 
   return (
@@ -600,6 +610,8 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
                       : undefined
                   }
                   onOpenMenu={() => setMetadataMenuVisible(true)}
+                  onDownload={canOpenDownloadGrid ? () => setDownloadGridVisible(true) : undefined}
+                  downloadOpen={downloadGridVisible}
                   backButtonRef={backButtonRef}
                   onBackButtonLayout={registerBackFocus}
                   onOpenStory={
@@ -656,6 +668,9 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
                       routeParams={route.params}
                       quickDownload={info?.quickDownload}
                       onActiveSeasonChange={handleActiveSeasonChange}
+                      downloadGridVisible={downloadGridVisible}
+                      onCloseDownloadGrid={() => setDownloadGridVisible(false)}
+                      onOpenDownloadList={openDownloadList}
                     />
                   )}
                 </View>

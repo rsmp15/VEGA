@@ -32,15 +32,18 @@ import {isTV} from '../lib/tv';
 import {useEpisodes, useStreamData} from '../lib/hooks/useEpisodes';
 import EpisodeListSkeleton from './EpisodeListSkeleton';
 import FullNamePickerModal from './season/FullNamePickerModal';
+import EpisodeDownloadGrid from './season/EpisodeDownloadGrid';
 import {
   createDesktopCompatibleFileName,
   createEpisodeDownloadId,
+  extractEpisodeNumberFromName,
 } from '../lib/downloadId';
 import {
   findEpisodeDownload,
   resolveEpisodeDownloadId,
 } from '../lib/downloadLibrary';
 import useDownloadsStore from '../lib/zustand/downloadsStore';
+import {useShallow} from 'zustand/react/shallow';
 import {useM3Colors} from '../theme/M3PaletteContext';
 import MaterialDialogSurface from './ui/MaterialDialogSurface';
 import LoadingIndicator from './ui/LoadingIndicator';
@@ -111,6 +114,9 @@ interface SeasonListProps {
   synopsis?: string;
   refreshVersion?: number;
   quickDownload?: boolean;
+  downloadGridVisible?: boolean;
+  onCloseDownloadGrid?: () => void;
+  onOpenDownloadList?: () => void;
   onActiveSeasonChange?: (
     season: Link,
     index: number,
@@ -493,6 +499,9 @@ const SeasonListContent: React.FC<SeasonListProps> = ({
   synopsis,
   refreshVersion,
   quickDownload,
+  downloadGridVisible,
+  onCloseDownloadGrid,
+  onOpenDownloadList,
   onActiveSeasonChange,
 }) => {
   const manualMetadata = useMetadataOverrideStore(state => state.overrides[metadataOverrideKey(providerValue, routeParams.link)]);
@@ -859,48 +868,79 @@ const SeasonListContent: React.FC<SeasonListProps> = ({
     settingsStorage.setDownloadLocation(location);
     return true;
   }, []);
-  const downloadSelectedEpisode = useCallback(
-    async (episode: EpisodeLinkTarget, stream: Stream, signal: AbortSignal) => {
+  const describeEpisodeDownload = useCallback(
+    (episode: EpisodeLinkTarget) => {
       const direct = !validEpisodes.some(item => item.link === episode.link);
-      const list = direct ? activeSeason.directLinks : episodeList;
+      // Match the existing mobile row/Downloader identity, including movie
+      // variants flattened from separate provider source groups.
+      const flattened = direct && canFlattenMovieStreams;
+      const variant = flattened ? validDirectLinks.find(item => item.link === episode.link) : undefined;
+      const seasonTitle =
+        (variant as {parentSeasonTitle?: string} | undefined)?.parentSeasonTitle || activeSeason.title;
+      const list = direct ? (flattened ? validDirectLinks : activeSeason.directLinks) : episodeList;
       const index = getOriginalLinkIndex(list, episode.link, 0);
-      const isSingleMovie =
-        direct &&
-        type === 'movie' &&
-        (activeSeason.directLinks?.length || 0) <= 1;
+      const isSingleMovie = direct && isMovie && (list?.length ?? 0) <= 1;
       const baseDownloadId = createEpisodeDownloadId({
         baseTitle: metaTitle,
-        groupTitle: activeSeason.title,
+        groupTitle: seasonTitle,
         itemIndex: index,
         episodeName: episode.title,
         link: episode.link,
         isDirect: direct,
         isSingleMovie,
       });
-      const downloadsMap = useDownloadsStore.getState().downloads;
-      const downloads = Object.values(downloadsMap);
-      const existing = findEpisodeDownload(downloads, {
+      return {direct, index, isSingleMovie, target: {
         downloadId: baseDownloadId,
         infoUrl: routeParams.link,
         link: episode.link,
-        seasonTitle: activeSeason.title,
+        seasonTitle,
         episodeName: episode.title,
-      });
+      }};
+    },
+    [activeSeason, canFlattenMovieStreams, episodeList, validDirectLinks, validEpisodes, isMovie, metaTitle, routeParams.link],
+  );
+  const downloadGridTargets = useMemo(() => {
+    if (!downloadGridVisible || isTV) return [];
+    const seen = new Set<string>();
+    return [...chronologicalEpisodes, ...chronologicalDirectLinks].flatMap(episode => {
+      if (!episode.link || seen.has(episode.link)) return [];
+      seen.add(episode.link);
+      const {direct, index, target} = describeEpisodeDownload(episode);
+      const episodeNumber = !isMovie ? extractEpisodeNumberFromName(episode.title, activeSeason.title) : undefined;
+      return [{
+        ...episode, key: episode.link,
+        label: episodeNumber !== undefined ? String(episodeNumber) : (episode.title?.trim() || (direct ? 'Source' : `Episode ${index + 1}`)),
+        target,
+      }];
+    });
+  }, [activeSeason.title, chronologicalDirectLinks, chronologicalEpisodes, describeEpisodeDownload, downloadGridVisible, isMovie]);
+  // Ignore progress changes: the grid needs status transitions only. Scope
+  // legacy ID matches and current source matches to the displayed title.
+  const downloadGridStatuses = useDownloadsStore(useShallow(state => {
+    if (!downloadGridTargets.length) return {};
+    const ids = new Set(downloadGridTargets.map(({target}) => target.downloadId));
+    const downloads = Object.values(state.downloads).filter(item =>
+      item.infoUrl === routeParams.link || ids.has(item.id),
+    );
+    return Object.fromEntries(downloadGridTargets.map(({key, target}) =>
+      [key, findEpisodeDownload(downloads, target)?.status],
+    ));
+  }));
+  const downloadGridEpisodes = useMemo(() => downloadGridTargets.map(({target: _, ...episode}) =>
+    ({...episode, status: downloadGridStatuses[episode.key]}),
+  ), [downloadGridStatuses, downloadGridTargets]);
+  const downloadSelectedEpisode = useCallback(
+    async (episode: EpisodeLinkTarget, stream: Stream, signal: AbortSignal) => {
+      if (signal.aborted || stream.drm) return false;
+      const {index, isSingleMovie, target} = describeEpisodeDownload(episode);
+      const downloadsMap = useDownloadsStore.getState().downloads;
+      const existing = findEpisodeDownload(Object.values(downloadsMap), target);
       if (
         existing &&
         (existing.status === 'completed' ||
           CURRENT_DOWNLOAD_STATUSES.has(existing.status))
       )
         return false;
-      const downloadId =
-        existing?.id ||
-        resolveEpisodeDownloadId(baseDownloadId, downloadsMap, {
-          downloadId: baseDownloadId,
-          infoUrl: routeParams.link,
-          link: episode.link,
-          seasonTitle: activeSeason.title,
-          episodeName: episode.title,
-        });
       const item = episode as EpisodeLink;
       if (isTorrentStream(stream) && !settingsStorage.isTorrentEnabled()) {
         const allowed = await ensureTorrentEnabled('download', {signal});
@@ -908,13 +948,20 @@ const SeasonListContent: React.FC<SeasonListProps> = ({
           throw new TorrentDisabledError();
         }
       }
+      if (signal.aborted) return false;
+      const latestDownloads = useDownloadsStore.getState().downloads;
+      const current = findEpisodeDownload(Object.values(latestDownloads), target);
+      if (current && (current.status === 'completed' || CURRENT_DOWNLOAD_STATUSES.has(current.status))) {
+        return false;
+      }
+      const downloadId = current?.id || resolveEpisodeDownloadId(target.downloadId, latestDownloads, target);
       await queueQuickDownload(
         {
           downloadId,
           title: `${metaTitle.length > 30 ? metaTitle.slice(0, 30) + '...' : metaTitle} ${episode.title}`,
           showName: metaTitle,
           episodeName: episode.title,
-          seasonTitle: activeSeason.title,
+          seasonTitle: target.seasonTitle,
           episodeIndex: index,
           mediaType: type === 'movie' ? 'movie' : 'series',
           imdbId,
@@ -925,10 +972,7 @@ const SeasonListContent: React.FC<SeasonListProps> = ({
           infoUrl: routeParams.link,
           sourceLink: episode.link,
           skip: item.skip || (item as any).skips,
-          fileName:
-            direct &&
-            type === 'movie' &&
-            (activeSeason.directLinks?.length || 0) <= 1
+          fileName: isSingleMovie
               ? createDesktopCompatibleFileName(metaTitle, 'movie')
               : createDesktopCompatibleFileName(
                   `${metaTitle} ${episode.title}`,
@@ -942,9 +986,7 @@ const SeasonListContent: React.FC<SeasonListProps> = ({
       return true;
     },
     [
-      activeSeason,
-      episodeList,
-      validEpisodes,
+      describeEpisodeDownload,
       type,
       metaTitle,
       routeParams.link,
@@ -2109,6 +2151,21 @@ const SeasonListContent: React.FC<SeasonListProps> = ({
     />
   );
 
+  const downloadGrid = !isTV && downloadGridVisible && onCloseDownloadGrid && onOpenDownloadList ? (
+    <EpisodeDownloadGrid
+      key={JSON.stringify([providerValue, routeParams.link, seasonKey(activeSeason)])}
+      title={[metaTitle, !isMovie && activeSeason.title].filter(Boolean).join(' · ')}
+      episodes={downloadGridEpisodes}
+      movie={isMovie}
+      loading={episodeLoading}
+      onClose={onCloseDownloadGrid}
+      onDownloads={onOpenDownloadList}
+      fetchStreams={fetchDownloadStreams}
+      prepareDownloads={prepareSelectedDownloads}
+      queueEpisode={downloadSelectedEpisode}
+    />
+  ) : null;
+
   if (episodeLoading) {
     return (
       <View>
@@ -2117,6 +2174,7 @@ const SeasonListContent: React.FC<SeasonListProps> = ({
         )}
 
         <EpisodeListSkeleton />
+        {downloadGrid}
         {seasonPickerModal}
       </View>
     );
@@ -2133,6 +2191,7 @@ const SeasonListContent: React.FC<SeasonListProps> = ({
         <Text className="text-red-500 text-center">
           {episodeError.message || 'Failed to load episodes. Please try again.'}
         </Text>
+        {downloadGrid}
         <TVTouchable
           className="mt-2 p-2 rounded-md"
           style={{backgroundColor: colors.error}}
@@ -2293,6 +2352,7 @@ const SeasonListContent: React.FC<SeasonListProps> = ({
         </View>
       )}
 
+      {downloadGrid}
       {seasonPickerModal}
       <FullNamePickerModal
         visible={showStreamsModal}

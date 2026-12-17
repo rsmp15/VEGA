@@ -262,3 +262,19 @@ describe('cinematic title details', () => {
     act(() => tree.unmount());
   });
 });
+
+describe('ContentOverview download entry', () => {
+  it('opens the provided remote-title download action, while local or unsupported titles omit it', () => {
+    const onDownload = jest.fn();
+    const supported = renderOverview({onDownload});
+    const action = supported.root.findAll(n =>
+      n.props.accessibilityLabel === 'Download' && typeof n.props.onPress === 'function')[0];
+    expect(action).toBeDefined();
+    act(() => action.props.onPress());
+    expect(onDownload).toHaveBeenCalledTimes(1);
+    act(() => supported.unmount());
+    const unavailable = renderOverview();
+    expect(unavailable.root.findAllByProps({accessibilityLabel: 'Download'})).toHaveLength(0);
+    act(() => unavailable.unmount());
+  });
+});

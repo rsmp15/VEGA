@@ -30,14 +30,16 @@ export const shouldShowSearchInOverview = ({
   hasFollow,
   hasWeb,
   hasExploreOrTrailer,
+  hasDownload,
 }: {
   hasFollow: boolean;
   hasWeb: boolean;
   hasExploreOrTrailer: boolean;
+  hasDownload?: boolean;
 }): boolean => {
   // Save is always shown; move Search to the menu only when 3+ other actions fit on the page.
   const nonSearchActionCount =
-    1 + (hasFollow ? 1 : 0) + (hasWeb ? 1 : 0) + (hasExploreOrTrailer ? 1 : 0);
+    1 + (hasFollow ? 1 : 0) + (hasWeb ? 1 : 0) + (hasExploreOrTrailer ? 1 : 0) + (hasDownload ? 1 : 0);
   return nonSearchActionCount < 3;
 };
 
@@ -53,6 +55,8 @@ interface ContentOverviewProps {
   logo?: string;
   onBack: () => void;
   onFollowShow?: () => void;
+  onDownload?: () => void;
+  downloadOpen?: boolean;
   onOpenMenu?: () => void;
   backButtonRef?: React.RefObject<View | null>;
   onBackButtonLayout?: () => void;
@@ -222,6 +226,8 @@ const ContentOverview = ({
   logo,
   onBack,
   onFollowShow,
+  onDownload,
+  downloadOpen,
   onOpenMenu,
   backButtonRef,
   onBackButtonLayout,
@@ -278,6 +284,7 @@ const ContentOverview = ({
       hasFollow: Boolean(onFollowShow),
       hasWeb: Boolean(onOpenWeb),
       hasExploreOrTrailer: Boolean(onOpenStory || trimmedTrailerUrl),
+      hasDownload: Boolean(onDownload),
     });
 
   useEffect(() => {
@@ -342,6 +349,10 @@ const ContentOverview = ({
           compact={compactActions}
           onPress={onToggleLibrary}
         />
+        {onDownload ? (
+          <InfoAction icon={downloadOpen ? 'download' : 'download-outline'}
+            label="Download" compact={compactActions} onPress={onDownload} selected={downloadOpen} />
+        ) : null}
       </TVFocusGuide>
     </View>
   );
