@@ -1,4 +1,4 @@
-import React, {memo, useEffect, useState} from 'react';
+import React, {memo, useEffect, useRef, useState} from 'react';
 import {Animated, I18nManager, StyleSheet, View} from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import {useAppReducedMotion} from '../../lib/hooks/AppMotionContext';
@@ -38,13 +38,17 @@ const GlassLens = memo(function GlassLens({
   const dark = !isLightHex(colors.background);
   const material = glassMaterial(intensity, dark);
   const reducedMotion = useAppReducedMotion();
+  const wasPressed = useRef(false);
   const [press] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
     if (reducedMotion || !material.enabled) {
+      wasPressed.current = false;
       press.setValue(0);
       return;
     }
+    if (!pressed && !wasPressed.current) return;
+    wasPressed.current = pressed;
     const animation = Animated.spring(press, {...spring, toValue: pressed ? 1 : 0});
     animation.start();
     return () => animation.stop();
@@ -84,15 +88,19 @@ export const GlassToggleChrome = memo(function GlassToggleChrome({
   const material = glassMaterial(intensity, dark);
   const reducedMotion = useAppReducedMotion();
   const target = value ? 1 : 0;
+  const lastTarget = useRef(target);
   const [travel] = useState(() => new Animated.Value(target));
   const distance = TRACK_WIDTH - LENS_WIDTH - 2 * 2;
   const direction = I18nManager.isRTL ? -1 : 1;
 
   useEffect(() => {
     if (reducedMotion || !material.enabled) {
+      lastTarget.current = target;
       travel.setValue(target);
       return;
     }
+    if (lastTarget.current === target) return;
+    lastTarget.current = target;
     const animation = Animated.spring(travel, {...spring, overshootClamping: true, toValue: target});
     animation.start();
     return () => animation.stop();

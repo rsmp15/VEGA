@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {Animated, type StyleProp, type ViewStyle} from 'react-native';
 import {useAppReducedMotion} from '../../lib/hooks/AppMotionContext';
 import {isTV} from '../../lib/tv';
@@ -16,13 +16,17 @@ export default function SettingsPressMotion({
   const reducedMotion = useAppReducedMotion();
   const glass = useGlassControls();
   const animate = !isTV && !reducedMotion && glass !== 0;
+  const wasPressed = useRef(false);
   const [scale] = useState(() => new Animated.Value(1));
 
   useEffect(() => {
     if (!animate) {
+      wasPressed.current = false;
       scale.setValue(1);
       return;
     }
+    if (!pressed && !wasPressed.current) return;
+    wasPressed.current = pressed;
     const spring = Animated.spring(scale, {
       toValue: pressed ? 0.986 : 1,
       stiffness: 420,

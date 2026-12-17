@@ -45,4 +45,3 @@ export function resolveTabGlyph(name: string, treatment?: Treatment): Geometry |
   if (!treatment || !Object.prototype.hasOwnProperty.call(sources, name)) return undefined;
   return (treatment === 'fill' ? filled : sources)[name as TabName];
 }
-

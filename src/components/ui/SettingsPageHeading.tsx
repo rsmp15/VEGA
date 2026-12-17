@@ -19,4 +19,3 @@ export default function SettingsPageHeading({title}: {title: string}) {
 const styles = StyleSheet.create({
   heading: {flexShrink: 1, marginBottom: 14},
 });
-
