@@ -22,8 +22,11 @@ jest.mock('../src/components/tv', () => ({TVFocusable: 'Button'}));
 
 let tree: renderer.ReactTestRenderer;
 const press = (label: string) => act(() => {
-  tree.root.findAllByType(TVFocusable).find(node => node.props.accessibilityLabel === label ||
-    (node.props.accessibilityRole === 'radio' && node.props.accessibilityLabel.startsWith(label + '. ')))!.props.onPress();
+  const matches = tree.root.findAll(node => typeof node.props.onPress === 'function' &&
+    (node.props.accessibilityLabel === label ||
+     (node.props.accessibilityRole === 'radio' && node.props.accessibilityLabel?.startsWith(label + '. '))));
+  expect(matches.length).toBeGreaterThan(0);
+  matches[0].props.onPress();
 });
 beforeEach(() => {
   mockPolicy = 'ask';

@@ -6,7 +6,7 @@ import {TVFocusable} from '../tv';
 import MaterialDialogSurface from './MaterialDialogSurface';
 import AppText from './Text';
 import SettingsPressMotion from './SettingsPressMotion';
-import {isTV} from '../../lib/tv';
+import {isTV} from '../../lib/tv/constants';
 import {rippleColor} from './rippleColor';
 
 type Props<T extends string> = {

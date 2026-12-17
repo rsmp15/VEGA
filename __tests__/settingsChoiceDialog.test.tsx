@@ -5,7 +5,7 @@ import SettingsChoiceDialogIOS from '../src/components/ui/SettingsChoiceDialog.i
 import {GlassControlContext} from '../src/theme/GlassControlContext';
 
 let mockTV = false;
-jest.mock('../src/lib/tv', () => ({get isTV() {return mockTV;}}));
+jest.mock('../src/lib/tv/constants', () => ({get isTV() {return mockTV;}}));
 jest.mock('../src/components/ui/MaterialDialogSurface', () => 'TestDialogSurface');
 jest.mock('../src/components/ui/Text', () => require('react-native').Text);
 jest.mock('../src/components/tv', () => ({TVFocusable: 'TestTVFocusable'}));
