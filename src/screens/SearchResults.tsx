@@ -1,4 +1,4 @@
-import {Pressable, ScrollView, View, StyleSheet} from 'react-native';
+import {Keyboard, Pressable, ScrollView, View, StyleSheet} from 'react-native';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import Slider from '../components/Slider';
 import useTitlePreviewStore from '../lib/zustand/titlePreviewStore';
@@ -17,6 +17,8 @@ import SearchField from '../components/ui/SearchField';
 import {TVFocusGuide, TVFocusable} from '../components/tv';
 import {isTV} from '../lib/tv';
 import {useM3Colors} from '../theme/M3PaletteContext';
+import {isLightHex} from '../theme/seeds';
+import CinemaGlass from '../components/ui/CinemaGlass';
 import {runProviderSearches} from '../lib/search/runProviderSearches';
 import type {ProviderExtension} from '../lib/storage/extensionStorage';
 import {useFloatingTabBarInset} from '../components/navigation/FloatingTabBarInsetContext';
@@ -54,12 +56,14 @@ const SearchResults = ({route, navigation}: Props): React.ReactElement => {
   const [emptyResults, setEmptyResults] = useState<SearchPageData[]>([]);
   const [showEmptyResults, setShowEmptyResults] = useState(false);
   const [editQuery, setEditQuery] = useState(route.params.filter);
+  const canSearchAgain = Boolean(editQuery.trim() && editQuery.trim() !== route.params.filter);
 
   useEffect(() => setEditQuery(route.params.filter), [route.params.filter]);
 
   const submitEditedSearch = useCallback(() => {
     const query = editQuery.trim();
     if (query && query !== route.params.filter) {
+      if (!isTV) Keyboard.dismiss();
       navigation.setParams({filter: query});
     }
   }, [editQuery, navigation, route.params.filter]);
@@ -239,8 +243,9 @@ const SearchResults = ({route, navigation}: Props): React.ReactElement => {
 
   return (
     <ScreenSafeArea className="h-full w-full bg-m3-background">
-      <ScrollView scrollEnabled={!holdPreviewActive} showsVerticalScrollIndicator={false}>
-        <View className="mt-6 px-4 flex flex-row items-center gap-x-3">
+      <ScrollView keyboardShouldPersistTaps="handled" scrollEnabled={!holdPreviewActive} showsVerticalScrollIndicator={false}>
+        <View style={[styles.header, !isTV && {borderColor: colors.outlineVariant, backgroundColor: colors.surfaceContainerHigh}]}>
+          {!isTV && <CinemaGlass dark={!isLightHex(colors.background)} />}
           {isTV ? (
             <TVFocusable
               accessibilityLabel="Go back"
@@ -259,16 +264,16 @@ const SearchResults = ({route, navigation}: Props): React.ReactElement => {
               onPress={() => navigation.goBack()}
             />
           )}
-          <AppText
-            role="headlineMediumEmphasized"
-            className="flex-1 text-m3-on-background"
-            numberOfLines={1}>
-            <AppText
-              role="headlineMediumEmphasized"
-              style={{color: colors.primary}}>
-              "{route?.params?.filter}"
+          <View style={styles.queryTitle}>
+            {!isTV && (
+              <AppText role="labelSmallEmphasized" style={{color: colors.onSurfaceVariant, letterSpacing: 2}}>
+                SEARCH RESULTS
+              </AppText>
+            )}
+            <AppText accessibilityRole="header" role="headlineMediumEmphasized" numberOfLines={2} style={{color: colors.onSurface}}>
+              {route?.params?.filter}
             </AppText>
-          </AppText>
+          </View>
           {!isAllLoaded && (
             <View className="flex justify-center items-center h-12">
               <LoadingIndicator size={28} />
@@ -276,17 +281,18 @@ const SearchResults = ({route, navigation}: Props): React.ReactElement => {
           )}
         </View>
 
-        {isTV && (
-          <View style={styles.tvEditRow}>
-            <View style={{flex: 1}}>
-              <SearchField
-                value={editQuery}
-                onChangeText={setEditQuery}
-                onSubmit={submitEditedSearch}
-                placeholder="Edit search"
-                hasTVPreferredFocus={false}
-              />
-            </View>
+        <View style={isTV ? styles.tvEditRow : styles.mobileEditRow}>
+          <View style={{flex: 1}}>
+            <SearchField
+              value={editQuery}
+              onChangeText={setEditQuery}
+              onClear={() => setEditQuery('')}
+              onSubmit={submitEditedSearch}
+              placeholder="Edit search"
+              hasTVPreferredFocus={false}
+            />
+          </View>
+          {isTV ? (
             <TVFocusable
               accessibilityLabel="Search again"
               accessibilityRole="button"
@@ -297,8 +303,16 @@ const SearchResults = ({route, navigation}: Props): React.ReactElement => {
               <MaterialCommunityIcons name="magnify" size={26} color={colors.onPrimaryContainer} />
               <AppText role="titleMedium" style={{color: colors.onPrimaryContainer}}>Search</AppText>
             </TVFocusable>
-          </View>
-        )}
+          ) : (
+            <IconButton
+              icon="arrow-right"
+              label="Search again"
+              filled
+              disabled={!canSearchAgain}
+              onPress={submitEditedSearch}
+            />
+          )}
+        </View>
 
         {isAllLoaded && failed.length > 0 && (
           <View className="px-4 mt-4">
@@ -361,6 +375,25 @@ const SearchResults = ({route, navigation}: Props): React.ReactElement => {
 export default SearchResults;
 
 const styles = StyleSheet.create({
+  header: {
+    alignItems: 'center',
+    borderRadius: 22,
+    borderWidth: isTV ? 0 : StyleSheet.hairlineWidth,
+    flexDirection: 'row',
+    gap: 8,
+    marginHorizontal: 16,
+    marginTop: 16,
+    overflow: 'hidden',
+    padding: 7,
+  },
+  queryTitle: {flex: 1, minWidth: 0, gap: 2},
+  mobileEditRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 6,
+    marginHorizontal: 16,
+    marginTop: 10,
+  },
   tvBackButton: {
     width: 64,
     height: 64,

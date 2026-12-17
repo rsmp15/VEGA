@@ -1,4 +1,4 @@
-import {View, FlatList, Keyboard} from 'react-native';
+import {View, FlatList, Keyboard, StyleSheet} from 'react-native';
 import React, {useState, useEffect, useCallback, memo, useRef} from 'react';
 import {useNavigation} from '@react-navigation/native';
 import type {BottomTabNavigationProp} from '@react-navigation/bottom-tabs';
@@ -7,7 +7,7 @@ import {SearchStackParamList, TabStackParamList} from '../App';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import {MMKV} from '../lib/Mmkv';
 import ScreenSafeArea from '../components/ui/ScreenSafeArea';
-import Animated, {FadeInDown} from 'react-native-reanimated';
+import Animated, {FadeInDown, useReducedMotion} from 'react-native-reanimated';
 import {searchOMDB} from '../lib/services/omdb';
 import {OMDBResult} from '../types/omdb';
 import {fetchIMDbSuggestions, type IMDbSuggestion} from '../lib/services/imdbSuggestions';
@@ -18,6 +18,8 @@ import IconButton from '../components/ui/IconButton';
 import AppText from '../components/ui/Text';
 import SearchField, {type SearchFieldRef} from '../components/ui/SearchField';
 import {useM3Colors} from '../theme/M3PaletteContext';
+import {isLightHex} from '../theme/seeds';
+import CinemaGlass from '../components/ui/CinemaGlass';
 import {TVFocusable, TVFocusGuide} from '../components/tv';
 import {isTV} from '../lib/tv';
 import {useFloatingTabBarInset} from '../components/navigation/FloatingTabBarInsetContext';
@@ -99,6 +101,8 @@ const AnimatedContainer = Animated.View;
 
 const Search = () => {
   const colors = useM3Colors();
+  const reduceMotion = useReducedMotion();
+  const darkGlass = !isLightHex(colors.background);
   const floatingTabBarInset = useFloatingTabBarInset();
   const navigation =
     useNavigation<NativeStackNavigationProp<SearchStackParamList>>();
@@ -339,13 +343,26 @@ const Search = () => {
     <ScreenSafeArea className="flex-1 bg-m3-background">
       {/* Title Section */}
       <HeaderContainer
-        {...(!isTV ? {entering: FadeInDown.duration(300)} : {})}
+        {...(!isTV && !reduceMotion ? {entering: FadeInDown.duration(300)} : {})}
         className="px-4 pt-5">
-        <AppText
-          role="bodyLarge"
-          style={{color: colors.onSurfaceVariant, marginBottom: 18}}>
-          Search across all providers
-        </AppText>
+        {isTV ? (
+          <AppText role="bodyLarge" style={{color: colors.onSurfaceVariant, marginBottom: 18}}>
+            Search across all providers
+          </AppText>
+        ) : (
+          <View style={[styles.searchIntro, {borderColor: colors.outlineVariant, backgroundColor: colors.surfaceContainerHigh}]}>
+            <CinemaGlass dark={darkGlass} />
+            <AppText role="labelSmallEmphasized" style={[styles.kicker, {color: colors.onSurfaceVariant}]}>
+              VEGA DISCOVER
+            </AppText>
+            <AppText accessibilityRole="header" role="headlineLargeEmphasized" style={{color: colors.onSurface}}>
+              Search
+            </AppText>
+            <AppText role="bodyMedium" style={{color: colors.onSurfaceVariant}}>
+              Find movies, series and anime across your installed providers.
+            </AppText>
+          </View>
+        )}
         <View className="flex-row items-center space-x-3 mb-3">
           <View className="flex-1">
             <SearchField
@@ -354,7 +371,7 @@ const Search = () => {
               onChangeText={handleTextChange}
               onSubmit={handleSearch}
               onClear={handleClear}
-              placeholder="Search anime..."
+              placeholder="Search movies, series and anime"
               nextFocusDown={firstItemNode}
               nextFocusRight={isTV && searchText.length > 0 ? clearBtnNode : undefined}
               onNodeHandle={setSearchFieldNode}
@@ -417,13 +434,14 @@ const Search = () => {
           ) : (
             // Empty State - Only show when no history and no results
             <AnimatedContainer
-              entering={FadeInDown.duration(300)}
+              entering={reduceMotion ? undefined : FadeInDown.duration(300)}
               className="items-center justify-center flex-1 px-8">
-              <View className="mb-5 rounded-[28px] bg-m3-secondary-container p-7">
+              <View style={[styles.emptyIcon, {borderColor: colors.outlineVariant, backgroundColor: colors.surfaceContainerHigh}]}>
+                <CinemaGlass dark={darkGlass} />
                 <MaterialCommunityIcons
                   name="magnify"
                   size={32}
-                  color={colors.onSecondaryContainer}
+                  color={colors.onSurface}
                 />
               </View>
               <AppText
@@ -443,5 +461,28 @@ const Search = () => {
     </ScreenSafeArea>
   );
 };
+
+const styles = StyleSheet.create({
+  searchIntro: {
+    borderRadius: 24,
+    borderWidth: StyleSheet.hairlineWidth,
+    gap: 6,
+    marginBottom: 14,
+    overflow: 'hidden',
+    paddingHorizontal: 19,
+    paddingVertical: 16,
+  },
+  kicker: {letterSpacing: 2},
+  emptyIcon: {
+    alignItems: 'center',
+    borderRadius: 26,
+    borderWidth: StyleSheet.hairlineWidth,
+    justifyContent: 'center',
+    marginBottom: 17,
+    overflow: 'hidden',
+    minHeight: 74,
+    minWidth: 74,
+  },
+});
 
 export default Search;

@@ -37,6 +37,7 @@ jest.mock('../src/components/ui/LoadingIndicator', () => 'LoadingIndicator');
 jest.mock('../src/components/ui/IconButton', () => 'IconButton');
 jest.mock('../src/components/ui/Button', () => 'Button');
 jest.mock('../src/components/ui/SearchField', () => 'SearchField');
+jest.mock('../src/components/ui/CinemaGlass', () => 'CinemaGlass');
 jest.mock('../src/components/tv', () => ({
   TVFocusGuide: require('react-native').View,
   TVFocusable: require('react-native').View,
@@ -167,5 +168,28 @@ it('does not show the expander when providers have not returned empty results or
   pending.c.resolve([{title: 'Dune', link: 'dune', image: ''}]);
   await flush();
   expect(tree.root.findAllByProps({accessibilityLabel: 'Show empty results'})).toHaveLength(0);
+  act(() => tree.unmount());
+});
+
+it('allows a new search on mobile without leaving the results screen', async () => {
+  const setParams = jest.fn();
+  let tree!: renderer.ReactTestRenderer;
+  await act(async () => {
+    tree = renderer.create(
+      <SearchResults {...props} navigation={{...props.navigation, setParams}} />,
+    );
+  });
+  let field = tree.root.findByType('SearchField' as any);
+  act(() => field.props.onSubmit());
+  expect(setParams).not.toHaveBeenCalled();
+  act(() => field.props.onChangeText('  Arrival  '));
+  field = tree.root.findByType('SearchField' as any);
+  act(() => field.props.onSubmit());
+  expect(setParams).toHaveBeenCalledWith({filter: 'Arrival'});
+  act(() => field.props.onClear());
+  field = tree.root.findByType('SearchField' as any);
+  expect(field.props.value).toBe('');
+  act(() => field.props.onSubmit());
+  expect(setParams).toHaveBeenCalledTimes(1);
   act(() => tree.unmount());
 });
