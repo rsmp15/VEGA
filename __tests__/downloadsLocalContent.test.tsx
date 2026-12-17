@@ -6,6 +6,11 @@ import renderer, {act} from 'react-test-renderer';
 const mockNavigation = {navigate: jest.fn(), getParent: jest.fn()};
 let mockDownloads: any[] = [];
 let mockMissingDownloads: any[] = [];
+let mockCurrentDownloads: any[] = [];
+let mockStoredLayout: string | undefined;
+const mockSaveLayout = jest.fn((key: string, value: string) => {
+  if (key === 'downloadsLibraryLayout') mockStoredLayout = value;
+});
 
 jest.mock('@react-navigation/native', () => ({
   useNavigation: () => mockNavigation,
@@ -61,11 +66,11 @@ jest.mock(
 );
 jest.mock(
   '../src/screens/settings/components/CurrentDownloadsSection',
-  () => () => null,
+  () => 'CurrentDownloadsSection',
 );
 jest.mock(
   '../src/screens/settings/components/MissingDownloadsSection',
-  () => () => null,
+  () => 'MissingDownloadsSection',
 );
 jest.mock('../src/screens/downloads/utils/deleteDownloadGroups', () => ({
   deleteDownloadedMediaGroups: jest.fn(),
@@ -77,6 +82,7 @@ jest.mock('../src/lib/storage', () => ({
   settingsStorage: {isHapticFeedbackEnabled: () => false},
 }));
 jest.mock('../src/lib/storage/StorageService', () => ({
+  mainStorage: {getString: () => mockStoredLayout, setString: (key: string, value: string) => mockSaveLayout(key, value)},
   createZustandStorage: () => ({
     getItem: () => null,
     setItem: jest.fn(),
@@ -87,13 +93,14 @@ jest.mock('../src/lib/zustand/downloadsStore', () => ({
   __esModule: true,
   default: (selector: any) => selector(mockDownloads),
   selectCompletedDownloads: (items: any[]) => items,
-  selectCurrentDownloads: () => [],
+  selectCurrentDownloads: () => mockCurrentDownloads,
   selectMissingDownloads: () => mockMissingDownloads,
 }));
 
 import Downloads from '../src/screens/downloads/Downloads';
 import useLocalContentStore from '../src/lib/zustand/localContentStore';
 import {localContentLink} from '../src/lib/localContent/library';
+import {getDownloadsLayout, downloadedCaption} from '../src/screens/downloads/utils/downloadsPresentation';
 
 const localTitle = (id: string, name: string, extra = {}) => ({
   id,
@@ -121,6 +128,8 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockDownloads = [];
   mockMissingDownloads = [];
+  mockCurrentDownloads = [];
+  mockStoredLayout = 'grid';
   useLocalContentStore.setState({titles: []});
 });
 afterEach(() => {
@@ -188,4 +197,79 @@ it('centers the animated state only when there are no missing jobs', async () =>
   mockMissingDownloads = [{id: 'missing-1'}];
   act(() => tree.update(<Downloads />));
   expect(emptyStates()[0].props.centered).toBe(false);
+});
+
+const tvButton = (label: string) =>
+  tree.root.findAllByType('TVFocusable' as any).find(node => node.props.accessibilityLabel === label)!;
+const listRows = () =>
+  tree.root.findAllByType('TVFocusable' as any).filter(node => node.props.testID === 'download-list-row');
+
+it('defaults to List on mobile and presents the real grouped download with a poster and distinct episode count', async () => {
+  mockStoredLayout = undefined;
+  mockDownloads = [
+    {id: 'one', type: 'series', title: 'Ep 2', showName: 'North Line', seasonTitle: 'Season 1', episodeIndex: 1, poster: 'https://example.invalid/poster.jpg', completedAt: 30},
+    {id: 'two', type: 'series', title: 'Ep 2', showName: 'North Line', seasonTitle: 'Season 1', episodeIndex: 1, completedAt: 20},
+    {id: 'three', type: 'series', title: 'Ep 4', showName: 'North Line', seasonTitle: 'Season 1', episodeIndex: 3, completedAt: 10},
+  ];
+  useLocalContentStore.setState({titles: [localTitle('content://sample', 'Sample import')]});
+  await render();
+
+  expect(tvButton('List view').props.accessibilityState.selected).toBe(true);
+  expect(cardTitles()).toHaveLength(0);
+  expect(listRows().map(row => row.props.accessibilityLabel)).toEqual([
+    'North Line, 2 episodes', 'Sample import, Local video',
+  ]);
+  act(() => listRows()[0].props.onPress());
+  expect(mockNavigation.navigate).toHaveBeenLastCalledWith('DownloadedDetails', {groupId: 'media:north-line'});
+  act(() => listRows()[1].props.onPress());
+  expect(mockNavigation.navigate).toHaveBeenLastCalledWith('DownloadedDetails', {localTitleId: 'content://sample'});
+});
+
+it('switches both completed and imported items to Grid, persists across route remount, and leaves transfer sections in place', async () => {
+  mockStoredLayout = undefined;
+  mockDownloads = [{id: 'movie', title: 'Night Circuit', type: 'movie', quality: '720p'}];
+  mockCurrentDownloads = [{id: 'active-1', status: 'downloading'}];
+  mockMissingDownloads = [{id: 'missing-1'}];
+  useLocalContentStore.setState({titles: [localTitle('content://sample', 'Sample import')]});
+  await render();
+
+  expect(tree.root.findAllByType('CurrentDownloadsSection' as any)).toHaveLength(1);
+  expect(tree.root.findAllByType('MissingDownloadsSection' as any)).toHaveLength(1);
+  act(() => tvButton('Grid view').props.onPress());
+  expect(mockSaveLayout).toHaveBeenCalledWith('downloadsLibraryLayout', 'grid');
+  expect(tvButton('Grid view').props.accessibilityState.selected).toBe(true);
+  expect(listRows()).toHaveLength(0);
+  expect(cardTitles()).toEqual(['Night Circuit', 'Sample import']);
+  expect(tree.root.findAllByType('CurrentDownloadsSection' as any)).toHaveLength(1);
+  expect(tree.root.findAllByType('MissingDownloadsSection' as any)).toHaveLength(1);
+  act(() => tree.unmount());
+  await render();
+  expect(cardTitles()).toEqual(['Night Circuit', 'Sample import']);
+  expect(tvButton('Grid view').props.accessibilityState.selected).toBe(true);
+  act(() => tvButton('List view').props.onPress());
+  expect(listRows().map(row => row.props.accessibilityLabel)).toEqual([
+    'Night Circuit, Movie · 720p', 'Sample import, Local video',
+  ]);
+});
+
+it('lets the user edit or long-press List rows without opening them or changing layout', async () => {
+  mockStoredLayout = 'list';
+  mockDownloads = [{id: 'movie', title: 'Night Circuit', type: 'movie'}];
+  useLocalContentStore.setState({titles: [localTitle('content://sample', 'Sample import')]});
+  await render();
+
+  act(() => tvButton('Select items').props.onPress());
+  expect(listRows()[0].props.accessibilityState.selected).toBe(false);
+  act(() => listRows()[0].props.onPress());
+  act(() => listRows()[1].props.onLongPress());
+  expect(listRows().map(row => row.props.accessibilityState.selected)).toEqual([true, true]);
+  expect(mockNavigation.navigate).not.toHaveBeenCalled();
+  expect(mockSaveLayout).not.toHaveBeenCalled();
+});
+
+it('falls back to actual files if episodes cannot be identified and keeps TV grid as its default', () => {
+  mockStoredLayout = 'unrecognized';
+  expect(getDownloadsLayout(true)).toBe('grid');
+  expect(getDownloadsLayout(false)).toBe('list');
+  expect(downloadedCaption({items: [{type: 'series'}, {type: 'series'}]} as any)).toBe('2 files');
 });

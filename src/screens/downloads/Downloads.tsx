@@ -8,7 +8,7 @@ import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {
   BackHandler,
   Platform,
-  Dimensions,
+  useWindowDimensions,
   FlatList,
   findNodeHandle,
   View,
@@ -47,6 +47,15 @@ import MissingDownloadsSection from '../settings/components/MissingDownloadsSect
 import DownloadsEmptyState from './components/DownloadsEmptyState';
 import DownloadsSelectionBottomBar from './components/DownloadsSelectionBottomBar';
 import DownloadsSelectionHeader from './components/DownloadsSelectionHeader';
+import DownloadsListRow from './components/DownloadsListRow';
+import {DownloadsLayoutControl} from './components/DownloadsLayoutControl';
+import {
+  downloadedCaption,
+  getDownloadsLayout,
+  localCaption,
+  saveDownloadsLayout,
+  type DownloadsLayout,
+} from './utils/downloadsPresentation';
 import {useFloatingTabBarInset} from '../../components/navigation/FloatingTabBarInsetContext';
 import {deleteDownloadedMediaGroups} from './utils/deleteDownloadGroups';
 
@@ -73,7 +82,7 @@ const Downloads = () => {
     () =>
       localTitles
         .filter(title => title.inLibrary !== false)
-        .map(localLibraryItem),
+        .map(title => ({...localLibraryItem(title), caption: localCaption(title)})),
     [localTitles],
   );
   const allCardIds = [...groups.map(group => group.id), ...localItems.map(item => item.link)];
@@ -85,6 +94,8 @@ const Downloads = () => {
   );
   const [isSelectionModeActive, setIsSelectionModeActive] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [layout, setLayout] = useState(() => getDownloadsLayout(isTV));
+  const isGrid = layout === 'grid';
 
   const selectButtonRef = useRef<View>(null);
   const firstCardRef = useRef<View>(null);
@@ -99,16 +110,18 @@ const Downloads = () => {
   const centerEmptyState =
     !isTV && !isSelectionMode && showEmptyState && missingDownloads.length === 0;
 
-  const screenWidth = Dimensions.get('window').width;
-  const containerPadding = 12;
+  const {width: screenWidth} = useWindowDimensions();
+  const containerPadding = isTV ? 12 : 16;
   const itemSpacing = 10;
   const railWidth = isTV ? 96 : 0;
-  const availableWidth = screenWidth - railWidth - containerPadding * 2;
+  const availableWidth = Math.max(1, screenWidth - railWidth - containerPadding * 2);
   const targetItemWidth = isTV ? 160 : 100;
-  const columns = Math.max(
-    2,
-    Math.floor((availableWidth + itemSpacing) / (targetItemWidth + itemSpacing)),
-  );
+  const columns = isGrid
+    ? Math.max(1, Math.floor((availableWidth + itemSpacing) / (targetItemWidth + itemSpacing)))
+    : 1;
+  const columnWrapperStyle = columns > 1
+    ? {gap: itemSpacing, justifyContent: 'flex-start' as const}
+    : undefined;
   const cardWidth = (availableWidth - itemSpacing * (columns - 1)) / columns;
 
   const updateSelectButtonNode = useCallback(() => {
@@ -171,6 +184,7 @@ const Downloads = () => {
   }, [
     screenFocused,
     groups.length,
+    layout,
     isSelectionModeActive,
     selectedGroupIds.size,
     updateSelectButtonNode,
@@ -202,6 +216,13 @@ const Downloads = () => {
         ignoreAndroidSystemSettings: false,
       });
     }
+  };
+
+  const handleLayoutChange = (next: DownloadsLayout) => {
+    if (next === layout) return;
+    triggerHaptic(HapticFeedbackTypes.effectClick);
+    saveDownloadsLayout(next);
+    setLayout(next);
   };
 
   const handleCardPress = (groupId: string) => {
@@ -364,10 +385,10 @@ const Downloads = () => {
 
       <FlatList
         data={groups}
-        key={`downloads-cols-${columns}`}
+        key={`downloads-${layout}-${columns}`}
         numColumns={columns}
         keyExtractor={item => item.id}
-        columnWrapperStyle={{gap: itemSpacing, justifyContent: 'flex-start'}}
+        columnWrapperStyle={columnWrapperStyle}
         contentContainerStyle={{
           paddingHorizontal: containerPadding,
           paddingTop: isSelectionMode ? 14 : Platform.OS === 'ios' && !isTV ? insets.top : 0,
@@ -382,14 +403,15 @@ const Downloads = () => {
                   alignItems: 'center',
                   flexDirection: 'row',
                   justifyContent: 'space-between',
-                  marginBottom: 16,
+                  marginBottom: 12,
                   marginTop: isTV ? 16 : 8,
+                  gap: 14,
                   paddingLeft: isTV ? 12 : 6,
-                  paddingRight: isTV ? 48 : 6,
+                  paddingRight: isTV ? 48 : 4,
                 }}>
                 <AppText
                   accessibilityRole="header"
-                  role={isTV ? 'headlineLargeEmphasized' : 'headlineMediumEmphasized'}
+                  role="headlineLargeEmphasized"
                   style={{flexShrink: 1}}
                   className="text-m3-on-background">
                   Downloads
@@ -408,30 +430,23 @@ const Downloads = () => {
                       triggerHaptic(HapticFeedbackTypes.effectClick);
                       setIsSelectionModeActive(true);
                     }}
-                    borderRadius={18}
+                    borderRadius={22}
                     focusScale={1.08}
                     focusBorderColor={focusBorderColor}
                     style={{
                       alignItems: 'center',
                       backgroundColor: colors.surfaceContainerHigh,
-                      borderRadius: 18,
-                      flexDirection: 'row',
-                      gap: 6,
+                      borderRadius: 22,
                       justifyContent: 'center',
-                      minHeight: 36,
-                      paddingHorizontal: 14,
+                      minHeight: 44,
+                      minWidth: 44,
                     }}>
-                    {!isTV ? <CinemaGlass dark={!isLightHex(colors.background)} cornerRadius={18} /> : null}
+                    {!isTV ? <CinemaGlass dark={!isLightHex(colors.background)} cornerRadius={22} /> : null}
                     <AppIcon
-                      name="checkbox-multiple-marked-outline"
-                      size={18}
-                      color={colors.primary}
+                      name="pencil-outline"
+                      size={20}
+                      color={colors.onSurface}
                     />
-                    <AppText
-                      role="labelLargeEmphasized"
-                      style={{color: colors.primary}}>
-                      Select
-                    </AppText>
                   </TVFocusable>
                 ) : null}
               </View>
@@ -441,6 +456,15 @@ const Downloads = () => {
                 onFirstActionLayout={updateCurrentDownloadActionNode}
               />
               <MissingDownloadsSection primary={colors.primary} />
+              {hasCards ? (
+                <View style={{paddingStart: isTV ? 12 : 6, marginBottom: 12}}>
+                  <DownloadsLayoutControl
+                    layout={layout}
+                    onChange={handleLayoutChange}
+                    nextFocusDown={firstCardNode}
+                  />
+                </View>
+              ) : null}
               {groups.length > 0 ? (
                 <AppText
                   accessibilityRole="header"
@@ -457,37 +481,31 @@ const Downloads = () => {
           const isTopRow = index < columns;
           const isLastItem = index === groups.length - 1;
           const isRightmostInRow = (index + 1) % columns === 0;
-
-          return (
-            <MediaPosterCard
-              ref={index === 0 ? firstCardRef : undefined}
-              onLayout={index === 0 ? updateFirstCardNode : undefined}
-              title={item.title}
-              poster={item.poster}
-              borderRadius={isTV ? undefined : 10}
-              width={cardWidth}
-              selected={selectedGroupIds.has(item.id)}
-              selectionMode={isSelectionMode}
-              subtitle={`${item.items.length} ${
-                item.items.length === 1 ? 'Download' : 'Downloads'
-              }`}
-              hasTVPreferredFocus={isTV && screenFocused && !isSelectionMode && index === 0}
-              nextFocusUp={
-                isTopRow ? (selectButtonNode ?? undefined) : undefined
+          const common = {
+            title: item.title,
+            poster: item.poster,
+            subtitle: downloadedCaption(item),
+            selected: selectedGroupIds.has(item.id),
+            selectionMode: isSelectionMode,
+            hasTVPreferredFocus: isTV && screenFocused && !isSelectionMode && index === 0,
+            nextFocusUp: isTopRow ? selectButtonNode : undefined,
+            nextFocusRight: isGrid && (isLastItem || (isTopRow && isRightmostInRow))
+              ? selectButtonNode : undefined,
+            onFocus: () => {
+              if (index === 0 && firstCardNode) {
+                useTVNavigationStore.getState().setActiveScreenFocusHandle(firstCardNode);
               }
-              nextFocusRight={
-                isLastItem || (isTopRow && isRightmostInRow)
-                  ? (selectButtonNode ?? undefined)
-                  : undefined
-              }
-              onFocus={() => {
-                if (index === 0 && firstCardNode) {
-                  useTVNavigationStore.getState().setActiveScreenFocusHandle(firstCardNode);
-                }
-              }}
-              onPress={() => handleCardPress(item.id)}
-              onLongPress={() => handleCardLongPress(item.id)}
-            />
+            },
+            onPress: () => handleCardPress(item.id),
+            onLongPress: () => handleCardLongPress(item.id),
+          };
+          const ref = index === 0 ? firstCardRef : undefined;
+          const onLayout = index === 0 ? updateFirstCardNode : undefined;
+          return isGrid ? (
+            <MediaPosterCard {...common} ref={ref} onLayout={onLayout}
+              width={cardWidth} borderRadius={isTV ? undefined : 10} />
+          ) : (
+            <DownloadsListRow {...common} ref={ref} onLayout={onLayout} last={isLastItem} />
           );
         }}
         // A flexible footer can fill the usable space below the title. A
@@ -497,14 +515,11 @@ const Downloads = () => {
           localItems.length > 0 ? (
             <FlatList
               data={localItems}
-              key={`local-cols-${columns}`}
+              key={`local-${layout}-${columns}`}
               numColumns={columns}
               scrollEnabled={false}
               keyExtractor={item => item.link}
-              columnWrapperStyle={{
-                gap: itemSpacing,
-                justifyContent: 'flex-start',
-              }}
+              columnWrapperStyle={columnWrapperStyle}
               ListHeaderComponent={
                 <AppText
                   accessibilityRole="header"
@@ -519,24 +534,32 @@ const Downloads = () => {
               }
               renderItem={({item, index}) => {
                 const isFirstCard = groups.length === 0 && index === 0;
-                return (
-                  <MediaPosterCard
-                    ref={isFirstCard ? firstCardRef : undefined}
-                    onLayout={isFirstCard ? updateFirstCardNode : undefined}
-                    title={item.title}
-                    poster={item.poster}
-                    borderRadius={isTV ? undefined : 10}
-                    width={cardWidth}
-                    hasTVPreferredFocus={isTV && screenFocused && !isSelectionMode && isFirstCard}
-                    selected={selectedGroupIds.has(item.link)}
-                    selectionMode={isSelectionMode}
-                    onLongPress={() => handleCardLongPress(item.link)}
-                    onPress={() => isSelectionMode ? handleCardPress(item.link) :
-                      navigation.navigate('DownloadedDetails', {
-                        localTitleId: localContentId(item.link)!,
-                      })
+                const common = {
+                  title: item.title,
+                  poster: item.poster,
+                  subtitle: item.caption,
+                  hasTVPreferredFocus: isTV && screenFocused && !isSelectionMode && isFirstCard,
+                  nextFocusUp: isFirstCard ? selectButtonNode : undefined,
+                  selected: selectedGroupIds.has(item.link),
+                  selectionMode: isSelectionMode,
+                  onLongPress: () => handleCardLongPress(item.link),
+                  onPress: () => {
+                    if (isSelectionMode) {
+                      handleCardPress(item.link);
+                    } else {
+                      const id = localContentId(item.link);
+                      if (id) navigation.navigate('DownloadedDetails', {localTitleId: id});
                     }
-                  />
+                  },
+                };
+                const ref = isFirstCard ? firstCardRef : undefined;
+                const onLayout = isFirstCard ? updateFirstCardNode : undefined;
+                return isGrid ? (
+                  <MediaPosterCard {...common} ref={ref} onLayout={onLayout}
+                    width={cardWidth} borderRadius={isTV ? undefined : 10} />
+                ) : (
+                  <DownloadsListRow {...common} ref={ref} onLayout={onLayout}
+                    last={index === localItems.length - 1} />
                 );
               }}
             />
