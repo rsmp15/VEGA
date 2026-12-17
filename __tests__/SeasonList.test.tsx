@@ -3,7 +3,7 @@ jest.mock('../src/lib/torrentOwnership', () => ({releaseTorrent: jest.fn().mockR
 jest.mock('../src/lib/storage/StorageService', () => ({createZustandStorage: () => ({getItem: () => null, setItem: jest.fn(), removeItem: jest.fn()})}));
 import React from 'react';
 import {View} from 'react-native';
-jest.mock('../src/lib/providers/adultProvider', () => ({isAdultProvider: () => false}));
+jest.mock('../src/lib/providers/adultProvider', () => ({isAdultProvider: () => false, shouldExcludeAdultHistory: () => false}));
 jest.mock('../src/lib/quickDownload', () => ({queueQuickDownload: jest.fn()}));
 jest.mock('../src/lib/downloadLocation', () => ({ensureDownloadLocationAccess: jest.fn()}));
 import renderer, {act} from 'react-test-renderer';
