@@ -13,6 +13,7 @@ import {notificationService} from '../../lib/services/Notification';
 import SettingsChoiceDialog from '../../components/ui/SettingsChoiceDialog';
 import SettingsRow from '../../components/ui/SettingsRow';
 import SettingsSection from '../../components/ui/SettingsSection';
+import TmdbAttribution from './components/TmdbAttribution';
 import SettingsSwitchRow from '../../components/ui/SettingsSwitchRow';
 import {useSettingsTopBlur} from '../../components/ui/SettingsTopBlur';
 import AppText from '../../components/ui/Text';
@@ -625,6 +626,8 @@ const About = ({navigation}: any) => {
             </>
           )}
         </SettingsSection>
+
+        <TmdbAttribution />
 
         <SettingsSection title="OTA updates">
           <SettingsSwitchRow
