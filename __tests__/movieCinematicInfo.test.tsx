@@ -1,5 +1,5 @@
 import React from 'react';
-import {FlatList, Image, Linking, Modal, View} from 'react-native';
+import {FlatList, Image, Linking, Modal, Share, View} from 'react-native';
 import renderer, {act} from 'react-test-renderer';
 import Info from '../src/screens/home/Info';
 import {AppMotionContext} from '../src/lib/hooks/AppMotionContext';
@@ -299,4 +299,84 @@ it.each([['series', false], ['movie', true]])('leaves the legacy direct save on 
   act(() => findByLabel('Save').props.onPress());
   expect(dialog().props.visible).toBe(false);
   expect(watchListStorage.getWatchList()[0].collections).toEqual([DEFAULT_COLLECTION_ID]);
+});
+
+it('mounts a real metadata-backed trailer rail, source tools, cast and About in order', () => {
+  const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+  mockInfo.trailerUrl = 'https://youtu.be/ABCD1234_-Z';
+  mockInfo.cast = ['River Chen', '  Avery Stone '];
+  mockInfo.tmdbId = 123;
+  mockMeta.cast = ['River Chen'];
+  mockMeta.director = ['Ana Torres'];
+  mockMeta.releaseInfo = '2026';
+  mockMeta.trailers = [
+    {source: 'ABCD1234_-Z', name: 'Duplicate'},
+    {source: 'QWER1234_-Z', name: 'First look'},
+    {source: 'intent://unsafe', name: 'Bad link'},
+  ];
+  render();
+
+  const sectionIds = [...new Set(
+    tree.root.findAll(node => typeof node.props.testID === 'string').map(node => node.props.testID),
+  )];
+  const mainSections = [
+    'movie-cinematic-overview', 'movie-hero-summary', 'movie-trailer-section',
+    'movie-sources-section', 'movie-cast-section', 'movie-about-section',
+  ];
+  expect(sectionIds.filter(id => mainSections.includes(id))).toEqual(mainSections);
+  expect(tree.root.findAll(node => node.props.children === '2026 · 1 hr 37 min').length).toBeGreaterThan(0);
+  expect(tree.root.findAll(node => node.props.children === 'River Chen · Avery Stone').length).toBeGreaterThan(0);
+  expect(tree.root.findAll(node => node.props.children === 'Ana Torres').length).toBeGreaterThan(0);
+  expect(findByLabel('Duplicate')).toBeUndefined();
+  expect(findByLabel('Bad link')).toBeUndefined();
+  act(() => findByLabel('First look').props.onPress());
+  expect(open).toHaveBeenCalledWith('https://www.youtube.com/watch?v=QWER1234_-Z');
+
+  act(() => findByLabel('Follow').props.onPress());
+  expect(tree.root.findByType('FollowDialog' as any).props.visible).toBe(true);
+  act(() => findByLabel('Explore').props.onPress());
+  expect(tree.root.findByType('StoryDialog' as any).props.visible).toBe(true);
+  act(() => findByLabel('Search this title').props.onPress());
+  expect(mockNavigation.navigate).toHaveBeenCalledWith('SearchStack', {
+    screen: 'SearchResults', params: {filter: 'Ridge Run'},
+  });
+});
+
+it('keeps More independently tappable and starts a changed movie with its synopsis collapsed', () => {
+  mockInfo.synopsis = 'A longer test synopsis that a viewer can expand. '.repeat(8);
+  render();
+  const more = findByLabel('Read more synopsis');
+  expect(more.props.accessibilityState).toEqual({expanded: false});
+  act(() => more.props.onPress());
+  expect(findByLabel('Show less synopsis').props.accessibilityState).toEqual({expanded: true});
+
+  mockInfo = {...mockInfo, title: 'Another title'};
+  act(() => tree.update(makeView(false, media + '/another', 'second-provider')));
+  expect(findByLabel('Show less synopsis')).toBeUndefined();
+  expect(findByLabel('Read more synopsis').props.accessibilityState).toEqual({expanded: false});
+});
+
+it('hides empty media shelves and never offers unsafe trailers or playback with no sources', () => {
+  mockInfo.trailerUrl = 'http://127.0.0.1/private-trailer';
+  mockInfo.linkList = [];
+  mockMeta.trailers = [{source: 'javascript:alert(1)', name: 'Not a trailer'}];
+  const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+  render();
+  expect(tree.root.findAll(node => node.props.testID === 'movie-trailer-section')).toHaveLength(0);
+  expect(tree.root.findAll(node => node.props.testID === 'movie-cast-section')).toHaveLength(0);
+  expect(findByLabel('Not a trailer')).toBeUndefined();
+  expect(findByLabel('Play')).toBeUndefined();
+  expect(findByLabel('Choose source')).toBeUndefined();
+  expect(findByLabel('Download')).toBeUndefined();
+  expect(open).not.toHaveBeenCalled();
+});
+
+
+it('opens native Share from the movie toolbar with only the title and a public metadata link', () => {
+  mockInfo.imdbId = 'tt1234567';
+  mockInfo.webUrl = media + '/private-provider-url';
+  const share = jest.spyOn(Share, 'share').mockResolvedValue({action: Share.sharedAction});
+  render();
+  act(() => findByLabel('Share title').props.onPress());
+  expect(share).toHaveBeenCalledWith({message: 'Ridge Run (2026)\nhttps://www.imdb.com/title/tt1234567/'});
 });
