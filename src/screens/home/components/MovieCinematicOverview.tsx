@@ -1,17 +1,17 @@
 import React, {useState} from 'react';
-import {Image, Pressable, StyleSheet, View, useWindowDimensions} from 'react-native';
+import {Image, StyleSheet, View, useWindowDimensions} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import LinearGradient from 'react-native-linear-gradient';
 import AppIcon from '../../../components/ui/AppIcon';
 import AppText from '../../../components/ui/Text';
 import CinemaGlassButton from '../../../components/ui/CinemaGlassButton';
+import {MovieLibraryAction, MoviePrimaryAction} from './MovieHeroActions';
 import {normalizeContentTags} from '../../../lib/contentTags';
 import {M3PaletteContext, useM3Colors} from '../../../theme/M3PaletteContext';
 import {
   getMovieRating, MovieHeroSummary, MOVIE_MATTE as DARK,
   MOVIE_WHITE as WHITE, MOVIE_MUTED as MUTED,
 } from './MovieInfoSections';
-const SAVED_GREEN = '#50E787';
 
 type Props = {
   title?: string;
@@ -114,7 +114,6 @@ export default function MovieCinematicOverview(props: Props) {
   const artworkHeight = Math.min(542, Math.max(300, Math.round(Math.min(height * 0.65, width * 1.46))));
   const categories = normalizeContentTags(props.genres?.length ? props.genres : props.tags ?? []).slice(0, 2);
   const rating = getMovieRating(props.rating);
-  const play = props.primaryLabel === 'Play';
   const bodyColors = {...colors, background: DARK, onBackground: WHITE, onSurfaceVariant: MUTED, primary: WHITE} as const;
 
   return (
@@ -139,30 +138,13 @@ export default function MovieCinematicOverview(props: Props) {
           </AppText>
           <View style={styles.primaryRow}>
             {props.onPrimary ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={props.primaryLabel}
-                testID="movie-hero-primary"
-                onPress={props.onPrimary}
-                style={({pressed}) => [styles.primary, pressed && {opacity: 0.8}]}>
-                <AppIcon name={play ? 'play' : 'menu-down'} color={DARK} size={18} />
-                <AppText role="labelLargeEmphasized" style={{color: DARK}}>{props.primaryLabel}</AppText>
-              </Pressable>
+              <MoviePrimaryAction label={props.primaryLabel} onPress={props.onPrimary} />
             ) : null}
-            <CinemaGlassButton
-              testID="movie-hero-library"
-              accessibilityLabel={props.inLibrary ? 'Saved to library. Edit collections' : 'Save to library'}
-              accessibilityState={{expanded: props.libraryPickerOpen}}
+            <MovieLibraryAction
+              saved={props.inLibrary}
+              expanded={props.libraryPickerOpen}
               onPress={props.onOpenLibrary}
-              cornerRadius={25}
-              style={[styles.circle, styles.libraryCircle]}>
-              <AppIcon
-                name={props.inLibrary ? 'check' : 'plus'}
-                color={props.inLibrary ? SAVED_GREEN : WHITE}
-                size={25}
-                strokeWidth={2.35}
-              />
-            </CinemaGlassButton>
+            />
           </View>
         </View>
 
@@ -196,6 +178,4 @@ const styles = StyleSheet.create({
   titleText: {color: WHITE, textAlign: 'center'},
   centerMetadata: {color: MUTED, textAlign: 'center'},
   primaryRow: {justifyContent: 'center', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', width: '100%', gap: 10, marginTop: 10},
-  libraryCircle: {width: 50, height: 50},
-  primary: {minHeight: 50, minWidth: 148, borderRadius: 25, backgroundColor: WHITE, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, paddingHorizontal: 22, paddingVertical: 7, maxWidth: '80%'},
 });

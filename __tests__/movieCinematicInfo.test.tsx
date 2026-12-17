@@ -1,6 +1,8 @@
 import React from 'react';
-import {FlatList, Image, Linking, Modal, Share, View} from 'react-native';
+import {FlatList, Image, Linking, Modal, Platform, Share, View} from 'react-native';
 import renderer, {act} from 'react-test-renderer';
+import {Button as ComposeButton} from '@expo/ui/jetpack-compose';
+import {requireOptionalNativeModule} from 'expo-modules-core';
 import Info from '../src/screens/home/Info';
 import {AppMotionContext} from '../src/lib/hooks/AppMotionContext';
 import {useTmdbMovieTitleArt} from '../src/lib/hooks/useTmdbMovieTitleArt';
@@ -379,4 +381,42 @@ it('opens native Share from the movie toolbar with only the title and a public m
   render();
   act(() => findByLabel('Share title').props.onPress());
   expect(share).toHaveBeenCalledWith({message: 'Ridge Run (2026)\nhttps://www.imdb.com/title/tt1234567/'});
+});
+
+
+it('routes the Android native primary click to the existing Play and Choose source behaviors', () => {
+  const nativeModule = jest.mocked(requireOptionalNativeModule);
+  nativeModule.mockImplementation(name => name === 'ExpoUI' ? {} as never : null);
+  const os = jest.replaceProperty(Platform, 'OS', 'android');
+  const scroll = jest.spyOn(FlatList.prototype, 'scrollToOffset').mockImplementation(() => undefined);
+  try {
+    render(true);
+    const primary = () => tree.root.findAllByType(ComposeButton).find(node =>
+      node.props.modifiers?.some((modifier: {args: unknown[]}) => modifier.args?.[0] === 'movie-hero-primary'),
+    )!;
+
+    expect(primary().props.modifiers).toContainEqual({args: [{minWidth: 148, minHeight: 50}]});
+    expect(primary().findAll(node => node.props.children === 'Play').length).toBeGreaterThan(0);
+    act(() => primary().props.onClick());
+    expect(mockPlay).toHaveBeenCalledTimes(1);
+
+    mockInfo = {...mockInfo, linkList: [
+      {title: 'English', directLinks: [{title: 'Play', link: media + '/play'}, {title: 'Another', link: media + '/alternate'}]},
+    ]};
+    act(() => tree.update(makeView(true)));
+    expect(primary().findAll(node => node.props.children === 'Choose source').length).toBeGreaterThan(0);
+    const sources = tree.root.findAll(node => node.props.testID === 'movie-sources-section' && node.props.onLayout).at(-1)!;
+    act(() => sources.props.onLayout({nativeEvent: {layout: {y: 620}}}));
+    act(() => primary().props.onClick());
+    expect(scroll).toHaveBeenCalledWith({offset: 598, animated: false});
+    expect(mockPlay).toHaveBeenCalledTimes(1);
+
+    expect(libraryButton().props.accessibilityState).toEqual({expanded: false});
+    act(() => libraryButton().props.onPress());
+    expect(libraryButton().props.accessibilityState).toEqual({expanded: true});
+    expect(dialog().props.visible).toBe(true);
+  } finally {
+    os.restore();
+    nativeModule.mockReturnValue(null);
+  }
 });
