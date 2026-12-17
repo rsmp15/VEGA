@@ -1,5 +1,12 @@
 import ScreenSafeArea from '../components/ui/ScreenSafeArea';
-import {View, Pressable, StyleSheet, useWindowDimensions} from 'react-native';
+import {
+  Image,
+  View,
+  Pressable,
+  StyleSheet,
+  useWindowDimensions,
+} from 'react-native';
+import LinearGradient from 'react-native-linear-gradient';
 import AppIcon from '../components/ui/AppIcon';
 import React, {
   useEffect,
@@ -12,13 +19,11 @@ import React, {
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {HomeStackParamList, SearchStackParamList} from '../App';
 import {Post} from '../lib/providers/types';
-import {Image} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {useBrowsingProvider} from '../lib/hooks/useVisibleProviders';
 import {settingsStorage} from '../lib/storage';
 import {FlashList} from '@shopify/flash-list';
-import {PosterCornerTag} from '../components/PosterCornerTag';
 import SkeletonLoader from '../components/Skeleton';
 import {providerManager} from '../lib/services/ProviderManager';
 import IconButton from '../components/ui/IconButton';
@@ -27,7 +32,13 @@ import {useM3Colors} from '../theme/M3PaletteContext';
 import {isLightHex} from '../theme/seeds';
 import {CINEMA_POSTER_RADIUS} from '../theme/cinema';
 import {getCinemaCatalogGrid} from '../lib/cinemaCatalogGrid';
-import CinemaGlass from '../components/ui/CinemaGlass';
+import CinemaGlassButton from '../components/ui/CinemaGlassButton';
+import {useAppReducedMotion} from '../lib/hooks/useAppReducedMotion';
+import {hexToRgba} from '../theme/ambientPalette';
+import {
+  getCatalogBackdropImages,
+  getCatalogLabels,
+} from '../lib/catalogPresentation';
 import {parseAspectRatio} from '../components/MediaPosterCard';
 import {isTV, useTVRemote} from '../lib/tv';
 import {useTVFocusBorderColor} from '../lib/tv/useTVFocusBorderColor';
@@ -42,8 +53,8 @@ type Props = NativeStackScreenProps<HomeStackParamList, 'ScrollList'>;
 type ListItem = Post | {id: string; isSkeleton: true};
 
 const LIST_POSTER_WIDTH = 70;
-const GRID_SCREEN_PADDING = 16;
-const GRID_ITEM_MARGIN = isTV ? 12 : 6;
+const GRID_SCREEN_PADDING = isTV ? 20 : 12;
+const GRID_ITEM_MARGIN = isTV ? 12 : 4;
 
 const ScrollListCard = memo(
   ({
@@ -65,6 +76,7 @@ const ScrollListCard = memo(
   }) => {
     const colors = useM3Colors();
     const focusBorderColor = useTVFocusBorderColor();
+    const reduceMotion = useAppReducedMotion();
     const [isFocused, setIsFocused] = useState(false);
     const [failedArtwork, setFailedArtwork] = useState<string>();
     const pressableRef = useRef<View>(null);
@@ -103,9 +115,14 @@ const ScrollListCard = memo(
       typeof item.borderRadius === 'number' && item.borderRadius >= 0
         ? item.borderRadius
         : CINEMA_POSTER_RADIUS;
-    const rawTag =
-      item.cornerTag ?? item.tag ?? (item as any).badge ?? (item as any).rating;
-    const activeTag = rawTag != null ? String(rawTag).trim() : '';
+    const {tag, rating} = getCatalogLabels(item);
+    const accessibleLabel = [
+      item.title,
+      tag,
+      rating ? `Rating ${rating} out of 10` : null,
+    ]
+      .filter(Boolean)
+      .join(', ');
 
     const listWidth = itemRatio > 1.2 ? 110 : LIST_POSTER_WIDTH;
     const listHeight = Math.round(listWidth / itemRatio);
@@ -115,7 +132,7 @@ const ScrollListCard = memo(
       <Pressable
         ref={pressableRef}
         accessibilityRole="button"
-        accessibilityLabel={item.title}
+        accessibilityLabel={accessibleLabel}
         focusable={true}
         isTVSelectable={true}
         hasTVPreferredFocus={preferredFocus}
@@ -129,11 +146,27 @@ const ScrollListCard = memo(
           forgetFocus();
         }}
         onPress={handlePress}
-        style={{
+        android_ripple={
+          !isTV && !reduceMotion
+            ? {color: 'rgba(255,255,255,0.16)', foreground: true}
+            : undefined
+        }
+        style={({pressed}) => ({
           zIndex: isFocused ? 999 : 1,
-          transform: [{scale: isFocused ? 1.05 : 1}],
+          opacity: !isTV && pressed ? 0.84 : 1,
+          transform: [
+            {
+              scale: reduceMotion
+                ? 1
+                : isTV && isFocused
+                  ? 1.05
+                  : !isTV && pressed
+                    ? 0.985
+                    : 1,
+            },
+          ],
           marginHorizontal: GRID_ITEM_MARGIN,
-          marginVertical: viewType === 1 ? 10 : 5,
+          marginVertical: viewType === 1 ? 8 : 5,
           ...(viewType === 1
             ? {width: gridPosterWidth}
             : {
@@ -145,7 +178,7 @@ const ScrollListCard = memo(
                 backgroundColor: colors.surfaceContainerLow,
                 padding: 9,
               }),
-        }}
+        })}
         className={
           viewType === 1 ? 'flex flex-col items-start' : 'flex-row items-center'
         }>
@@ -178,17 +211,26 @@ const ScrollListCard = memo(
               />
             </View>
           )}
-          {activeTag.length > 0 ? (
-            <PosterCornerTag
-              tag={activeTag}
-              posterWidth={posterWidth}
-              posterBorderRadius={activeBorderRadius}
-              zIndex={10}
-            />
+          {tag ? (
+            <View pointerEvents="none" style={styles.tag}>
+              <AppText
+                role="labelSmallEmphasized"
+                numberOfLines={1}
+                style={styles.tagText}>
+                {tag}
+              </AppText>
+            </View>
+          ) : null}
+          {rating ? (
+            <View pointerEvents="none" style={styles.rating}>
+              <AppText role="labelSmallEmphasized" style={styles.ratingText}>
+                {rating}
+              </AppText>
+            </View>
           ) : null}
         </View>
         <AppText
-          role={viewType === 1 ? 'bodySmallEmphasized' : 'bodyLargeEmphasized'}
+          role={viewType === 1 ? 'bodyMediumEmphasized' : 'bodyLargeEmphasized'}
           numberOfLines={2}
           style={
             viewType === 1 ? {width: gridPosterWidth, marginTop: 6} : undefined
@@ -212,21 +254,99 @@ const ScrollListCard = memo(
   },
 );
 
+const CatalogBackdrop = memo(function CatalogBackdrop({
+  artwork,
+  background,
+  light,
+}: {
+  artwork: string[];
+  background: string;
+  light: boolean;
+}) {
+  if (artwork.length === 0) return null;
+  return (
+    <View
+      pointerEvents="none"
+      importantForAccessibility="no-hide-descendants"
+      accessibilityElementsHidden
+      style={styles.backdrop}>
+      <View style={StyleSheet.absoluteFill}>
+        <View style={styles.artworkRow}>
+          {artwork.map(uri => (
+            <Image
+              key={uri}
+              source={{uri}}
+              resizeMode="cover"
+              resizeMethod="resize"
+              fadeDuration={0}
+              style={styles.artworkImage}
+            />
+          ))}
+        </View>
+      </View>
+      <LinearGradient
+        colors={[
+          hexToRgba(background, light ? 0.55 : 0.59),
+          hexToRgba(background, light ? 0.85 : 0.82),
+          background,
+        ]}
+        locations={[0, 0.54, 1]}
+        style={StyleSheet.absoluteFill}
+      />
+    </View>
+  );
+});
+
 const ScrollList = ({route}: Props): React.ReactElement => {
+  const provider = useBrowsingProvider();
+  const {filter, providerValue} = route.params;
+  const isSearch = Boolean(route.params.isSearch);
+  const activeProviderValue = providerValue || provider?.value || '';
+  // The same screen can be reused for a different shelf/query/provider. Reset
+  // paging, cached art and pending requests together rather than revealing the
+  // previous collection while its replacement is loading.
+  return (
+    <CatalogCollection
+      key={JSON.stringify([activeProviderValue, filter, isSearch])}
+      route={route}
+      activeProviderValue={activeProviderValue}
+      providerLabel={
+        provider?.value === activeProviderValue
+          ? provider.display_name
+          : undefined
+      }
+    />
+  );
+};
+
+function CatalogCollection({
+  route,
+  activeProviderValue,
+  providerLabel,
+}: {
+  route: Props['route'];
+  activeProviderValue: string;
+  providerLabel?: string;
+}): React.ReactElement {
   const colors = useM3Colors();
   const floatingTabBarInset = useFloatingTabBarInset();
   const {width: windowWidth} = useWindowDimensions();
   const navigation =
     useNavigation<NativeStackNavigationProp<SearchStackParamList>>();
   const [posts, setPosts] = useState<Post[]>([]);
-  const {filter, providerValue} = route.params;
+  const {filter, title} = route.params;
+  const isSearch = Boolean(route.params.isSearch);
+  const carouselArtwork = useMemo(
+    () => getCatalogBackdropImages(posts),
+    [posts],
+  );
+  const isLight = isLightHex(colors.background);
   const [page, setPage] = useState<number>(1);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isEnd, setIsEnd] = useState<boolean>(false);
   const [loadError, setLoadError] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
   const [catalogWidth, setCatalogWidth] = useState(0);
-  const provider = useBrowsingProvider();
   const [viewType, setViewType] = useState<number>(
     settingsStorage.getListViewType(),
   );
@@ -253,9 +373,6 @@ const ScrollList = ({route}: Props): React.ReactElement => {
       GRID_ITEM_MARGIN,
     );
   const numColumns = viewType === 1 ? gridColumns : 1;
-
-  const isSearch = Boolean(route.params?.isSearch);
-  const activeProviderValue = providerValue || provider?.value || '';
 
   useEffect(() => {
     let cancelled = false;
@@ -428,119 +545,230 @@ const ScrollList = ({route}: Props): React.ReactElement => {
     </View>
   );
 
+  const toggleView = () => {
+    const next = viewType === 1 ? 2 : 1;
+    setViewType(next);
+    settingsStorage.setListViewType(next);
+  };
+  const viewLabel =
+    viewType === 1 ? 'Switch to list view' : 'Switch to grid view';
+  const viewIcon = viewType === 1 ? 'view-grid-outline' : 'view-list-outline';
+  const heading = title?.trim() || (isSearch ? filter : 'Collection');
+  const catalogSummary =
+    providerLabel && providerLabel !== heading ? providerLabel : undefined;
+
+  const listHeading = (
+    <>
+      <View style={styles.headingRow}>
+        <View style={styles.headingText}>
+          <AppText
+            role="labelSmallEmphasized"
+            style={{color: colors.onSurfaceVariant, letterSpacing: 1.4}}>
+            {isSearch ? 'SEARCH RESULTS' : 'COLLECTION'}
+          </AppText>
+          <AppText
+            accessibilityRole="header"
+            role="headlineLargeEmphasized"
+            numberOfLines={2}
+            style={{color: colors.onSurface}}>
+            {heading}
+          </AppText>
+        </View>
+        {isTV ? (
+          <IconButton icon={viewIcon} label={viewLabel} onPress={toggleView} />
+        ) : (
+          <CinemaGlassButton
+            accessibilityLabel={viewLabel}
+            onPress={toggleView}
+            dark={!isLight}
+            cornerRadius={22}
+            style={[styles.viewButton, {borderColor: colors.outlineVariant}]}>
+            <AppIcon name={viewIcon} size={16} color={colors.onSurface} />
+            <AppText
+              role="labelMediumEmphasized"
+              style={{color: colors.onSurface}}>
+              {viewType === 1 ? 'Grid' : 'List'}
+            </AppText>
+          </CinemaGlassButton>
+        )}
+      </View>
+      {catalogSummary ? (
+        <AppText
+          role="bodyMedium"
+          numberOfLines={1}
+          style={[styles.summary, {color: colors.onSurfaceVariant}]}>
+          {catalogSummary}
+        </AppText>
+      ) : null}
+      {posts.length > 0 && (
+        <View style={styles.countRow}>
+          <View
+            style={[
+              styles.countDivider,
+              {backgroundColor: colors.outlineVariant},
+            ]}
+          />
+          <AppText
+            role="labelSmallEmphasized"
+            style={{color: colors.onSurfaceVariant}}>
+            {`${posts.length} ${posts.length === 1 ? 'title' : 'titles'} loaded`}
+          </AppText>
+          <View
+            style={[
+              styles.countDivider,
+              {backgroundColor: colors.outlineVariant},
+            ]}
+          />
+        </View>
+      )}
+    </>
+  );
+
   return (
-    <ScreenSafeArea className="h-full w-full bg-m3-background p-4">
-      <View
-        style={[
-          styles.header,
-          {
-            borderColor: colors.outlineVariant,
-            backgroundColor: colors.surfaceContainerHigh,
-          },
-        ]}>
-        <CinemaGlass dark={!isLightHex(colors.background)} />
+    <ScreenSafeArea style={{backgroundColor: colors.background}}>
+      <CatalogBackdrop
+        artwork={carouselArtwork}
+        background={colors.background}
+        light={isLight}
+      />
+      <View style={styles.topBar}>
         <IconButton
           glass
           icon="arrow-left"
           label="Back"
           onPress={() => navigation.goBack()}
         />
-        <View style={styles.headerTitle}>
-          <AppText
-            role="labelSmallEmphasized"
-            style={{color: colors.onSurfaceVariant, letterSpacing: 1.1}}>
-            {isSearch ? 'SEARCH RESULTS' : 'COLLECTION'}
-          </AppText>
-          <AppText
-            accessibilityRole="header"
-            role="titleLargeEmphasized"
-            numberOfLines={2}
-            style={{color: colors.onSurface}}>
-            {route.params.title}
-          </AppText>
-        </View>
-        <IconButton
-          glass
-          icon={viewType === 1 ? 'view-grid-outline' : 'view-list-outline'}
-          label={viewType === 1 ? 'Switch to list view' : 'Switch to grid view'}
-          onPress={() => {
-            const newViewType = viewType === 1 ? 2 : 1;
-            setViewType(newViewType);
-            settingsStorage.setListViewType(newViewType);
-          }}
-        />
       </View>
-      <View
-        className="flex-1 w-full"
-        onLayout={event =>
-          setCatalogWidth(Math.floor(event.nativeEvent.layout.width))
-        }>
-        <FlashList
-          ListEmptyComponent={
-            !isLoading ? renderCatalogNotice(loadError) : null
-          }
-          ListFooterComponent={
-            <View className={posts.length > 0 && isLoading ? 'mb-16' : ''}>
-              {posts.length > 0 && isLoading
-                ? renderLoadingMoreSkeletons()
-                : posts.length > 0 && loadError
-                  ? renderCatalogNotice(true)
-                  : null}
-              <View className="h-32" />
-            </View>
-          }
-          data={listData}
-          numColumns={numColumns}
-          key={`view-type-${viewType}-${numColumns}-${Math.round(dominantRatio * 100)}`}
-          contentContainerStyle={{paddingBottom: 80 + floatingTabBarInset}}
-          keyExtractor={(item, i) =>
-            'isSkeleton' in item ? item.id : `${item.title}-${i}`
-          }
-          renderItem={({item, index}) => {
-            if ('isSkeleton' in item) {
-              return renderSkeletonItem();
+      <View style={styles.body}>
+        <View
+          style={styles.listArea}
+          onLayout={event =>
+            setCatalogWidth(Math.floor(event.nativeEvent.layout.width))
+          }>
+          <FlashList
+            ListHeaderComponent={listHeading}
+            ListEmptyComponent={
+              !isLoading ? renderCatalogNotice(loadError) : null
             }
+            ListFooterComponent={
+              <View className={posts.length > 0 && isLoading ? 'mb-16' : ''}>
+                {posts.length > 0 && isLoading
+                  ? renderLoadingMoreSkeletons()
+                  : posts.length > 0 && loadError
+                    ? renderCatalogNotice(true)
+                    : null}
+                <View className="h-32" />
+              </View>
+            }
+            data={listData}
+            numColumns={numColumns}
+            key={`view-type-${viewType}-${numColumns}-${Math.round(dominantRatio * 100)}`}
+            contentContainerStyle={{paddingBottom: 80 + floatingTabBarInset}}
+            keyExtractor={(item, i) =>
+              'isSkeleton' in item ? item.id : `${item.title}-${i}`
+            }
+            renderItem={({item, index}) => {
+              if ('isSkeleton' in item) {
+                return renderSkeletonItem();
+              }
 
-            return (
-              <ScrollListCard
-                item={item}
-                viewType={viewType}
-                gridPosterWidth={gridPosterWidth}
-                dominantRatio={dominantRatio}
-                hasTVPreferredFocus={isTV && index === 0 && !initialCardFocused}
-                onTVFocus={
-                  initialCardFocused ? undefined : markInitialCardFocused
-                }
-                onPress={() =>
-                  navigation.navigate('Info', {
-                    link: item.link,
-                    provider: route.params.providerValue || provider.value,
-                    poster: item?.image,
-                  })
-                }
-              />
-            );
-          }}
-          onEndReached={onEndReached}
-          onEndReachedThreshold={0.5}
-        />
+              return (
+                <ScrollListCard
+                  item={item}
+                  viewType={viewType}
+                  gridPosterWidth={gridPosterWidth}
+                  dominantRatio={dominantRatio}
+                  hasTVPreferredFocus={
+                    isTV && index === 0 && !initialCardFocused
+                  }
+                  onTVFocus={
+                    initialCardFocused ? undefined : markInitialCardFocused
+                  }
+                  onPress={() =>
+                    navigation.navigate('Info', {
+                      link: item.link,
+                      provider: activeProviderValue || undefined,
+                      poster: item?.image,
+                    })
+                  }
+                />
+              );
+            }}
+            onEndReached={onEndReached}
+            onEndReachedThreshold={0.5}
+          />
+        </View>
       </View>
     </ScreenSafeArea>
   );
-};
+}
 
 const styles = StyleSheet.create({
-  header: {
-    alignItems: 'center',
-    borderRadius: 16,
-    borderWidth: StyleSheet.hairlineWidth,
-    flexDirection: 'row',
-    gap: 7,
-    marginBottom: 9,
+  backdrop: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: isTV ? 224 : 272,
     overflow: 'hidden',
-    padding: 5,
   },
-  headerTitle: {flex: 1, minWidth: 0, gap: 2},
+  artworkRow: {flex: 1, flexDirection: 'row'},
+  artworkImage: {flex: 1, height: '100%'},
+  topBar: {paddingHorizontal: GRID_SCREEN_PADDING, paddingTop: isTV ? 6 : 2},
+  body: {flex: 1, paddingHorizontal: GRID_SCREEN_PADDING},
+  listArea: {flex: 1},
+  headingRow: {
+    flexDirection: 'row',
+    gap: 8,
+    alignItems: 'flex-end',
+    marginHorizontal: GRID_ITEM_MARGIN,
+    paddingTop: 12,
+    paddingBottom: 6,
+  },
+  headingText: {flex: 1, minWidth: 0, gap: 4},
+  viewButton: {
+    minHeight: 48,
+    minWidth: 72,
+    borderRadius: 22,
+    borderWidth: StyleSheet.hairlineWidth,
+    overflow: 'hidden',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+  },
+  summary: {marginHorizontal: GRID_ITEM_MARGIN, marginBottom: 2},
+  countRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginHorizontal: GRID_ITEM_MARGIN,
+    marginVertical: 9,
+  },
+  countDivider: {flex: 1, height: StyleSheet.hairlineWidth},
+  tag: {
+    position: 'absolute',
+    top: 4,
+    right: 4,
+    maxWidth: '93%',
+    borderRadius: 5,
+    paddingHorizontal: 5,
+    paddingVertical: 2,
+    backgroundColor: 'rgba(10,13,19,0.8)',
+  },
+  tagText: {color: '#D8EAFF', fontSize: 10},
+  rating: {
+    position: 'absolute',
+    bottom: 4,
+    right: 4,
+    borderRadius: 5,
+    paddingHorizontal: 5,
+    paddingVertical: 2,
+    backgroundColor: 'rgba(10,13,19,0.8)',
+  },
+  ratingText: {color: '#FFFFFF', fontSize: 11},
   notice: {
     alignItems: 'center',
     borderRadius: 16,
