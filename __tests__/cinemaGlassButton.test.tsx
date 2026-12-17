@@ -1,5 +1,5 @@
 import React from 'react';
-import {Pressable, Text} from 'react-native';
+import {Text} from 'react-native';
 import {withSpring} from 'react-native-reanimated';
 import renderer, {act} from 'react-test-renderer';
 import CinemaGlassButton from '../src/components/ui/CinemaGlassButton';
@@ -17,7 +17,7 @@ jest.mock('../src/lib/hooks/useAppReducedMotion', () => ({
 jest.mock('../src/components/ui/CinemaGlass', () => 'CinemaGlass');
 jest.mock('react-native-reanimated', () => ({
   __esModule: true,
-  default: {createAnimatedComponent: (component: unknown) => component},
+  default: {createAnimatedComponent: () => 'TestGlassPressable'},
   useSharedValue: (initial: number) => require('react').useRef({
     value: initial,
     get() { return this.value; },
@@ -42,7 +42,7 @@ it.each([
   const go = jest.fn();
   let tree!: renderer.ReactTestRenderer;
   act(() => {tree = renderer.create(<CinemaGlassButton accessibilityLabel="Watch options" onPress={go}><Text>Watch options</Text></CinemaGlassButton>);});
-  const button = tree.root.findByType(Pressable);
+  const button = tree.root.findByType('TestGlassPressable' as any);
   expect(button.props.accessibilityLabel).toBe('Watch options');
   expect(button.props.accessibilityRole).toBe('button');
   act(() => {
