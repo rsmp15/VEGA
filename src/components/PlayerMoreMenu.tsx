@@ -1,7 +1,6 @@
 import React from 'react';
-import {Modal, ScrollView, View} from 'react-native';
-import Text from './ui/Text';
-import AppIcon from './ui/AppIcon';
+import {Modal, ScrollView, Text, View} from 'react-native';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import {TVFocusable, TVFocusGuide} from './tv';
 import {PlayerControl, PlayerControlIcon} from './PlayerControlBar';
 import {PlayerControlStyle} from '../lib/player/controlStyle';
@@ -43,10 +42,10 @@ export default function PlayerMoreMenu({
             maxWidth: 440,
             maxHeight: '90%',
             padding: 16,
-            backgroundColor: 'rgba(14, 21, 31, 0.97)',
+            backgroundColor: 'rgba(18, 18, 22, 0.96)',
             borderColor: 'rgba(255, 255, 255, 0.12)',
             borderWidth: 1,
-            borderRadius: 18,
+            borderRadius: 24,
           }}>
           <View
             style={{
@@ -59,7 +58,6 @@ export default function PlayerMoreMenu({
               style={{
                 color: 'white',
                 fontSize: 16 * appearance.scale,
-                lineHeight: 22 * appearance.scale,
                 fontWeight: '700',
                 flex: 1,
               }}>
@@ -82,7 +80,7 @@ export default function PlayerMoreMenu({
                 alignItems: 'center',
                 justifyContent: 'center',
               }}>
-              <AppIcon name="close" size={20} color="#fff" />
+              <MaterialCommunityIcons name="close" size={20} color="#fff" />
             </TVFocusable>
           </View>
           <ScrollView

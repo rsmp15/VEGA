@@ -1,6 +1,5 @@
 import React from 'react';
-import {View} from 'react-native';
-import Text from './ui/Text';
+import {View, Text} from 'react-native';
 import TVTouchable from './tv/TVTouchable';
 import {useM3Colors} from '../theme/M3PaletteContext';
 
@@ -19,7 +18,7 @@ export const ErrorFallback: React.FC<ErrorFallbackProps> = ({
       className="flex-1 justify-center items-center p-4"
       style={{backgroundColor: colors.background}}>
       <Text
-        accessibilityRole="header" role="headlineSmallEmphasized" className="mb-2 text-center"
+        className="text-lg font-bold mb-4 text-center"
         style={{color: colors.error}}>
         Something went wrong
       </Text>
@@ -31,7 +30,7 @@ export const ErrorFallback: React.FC<ErrorFallbackProps> = ({
       <TVTouchable
         hasTVPreferredFocus
         onPress={resetError}
-        className="min-h-12 px-6 py-3 rounded-2xl"
+        className="px-6 py-3 rounded-lg"
         style={{backgroundColor: colors.primary}}>
         <Text className="font-semibold" style={{color: colors.onPrimary}}>
           Try Again

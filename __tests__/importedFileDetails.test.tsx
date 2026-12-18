@@ -12,6 +12,7 @@ jest.mock('../src/lib/storage/StorageService', () => ({
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({top: 0, bottom: 0}),
 }));
+jest.mock('@expo/vector-icons/MaterialCommunityIcons', () => 'Icon');
 jest.mock('../src/theme/M3PaletteContext', () => ({
   useM3Colors: () => ({background: '#000', onSurface: '#fff'}),
 }));

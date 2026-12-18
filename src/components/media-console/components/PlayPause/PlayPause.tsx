@@ -1,7 +1,7 @@
 // @ts-nocheck
 import React, {createRef} from 'react';
 import {Platform, TouchableHighlight} from 'react-native';
-import AppIcon from '../../../ui/AppIcon';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import {controlForegroundColor} from '../../../../lib/player/controlStyle';
 import {Control} from '../Control';
 import {NullControl} from '../NullControl';
@@ -60,7 +60,7 @@ export const PlayPause = ({
         {buffering ? (
           <Loader color={primaryColor} />
         ) : (
-          <AppIcon
+          <MaterialIcons
             name={paused ? 'play-arrow' : 'pause'}
             size={70 * controlScale}
             color={controlForegroundColor(controlOpacity)}

@@ -4,6 +4,9 @@ import {searchSettings} from '../src/screens/settings/settingsSearch';
 describe('settingsSearch', () => {
   const androidOnlyLabels = [
     'DNS',
+    'Discord Presence',
+    'Discord activity',
+    "Show what I'm watching",
     'Custom schedule',
     'Check on Wi-Fi only',
     'Last background check',
@@ -39,15 +42,4 @@ describe('settingsSearch', () => {
       ).toContainEqual(expect.objectContaining({label}));
     },
   );
-});
-
-it.each([false, true])('matches the phone settings and their destinations on iOS=%s', isIOS => {
-  const phone = {isIOS, isPlayStore: true, isTV: false, compact: true};
-  expect(searchSettings('animations', phone)[0].route).toBe('Appearance');
-  expect(searchSettings('wifi downloads', phone)[0].route).toBe('Preferences');
-  expect(searchSettings('nerd stats', {...phone, isTV: true})[0].route).toBe('PlayerSettings');
-  expect(searchSettings('status bar', phone)[0].route).toBe('PlayerSettings');
-  expect(searchSettings('status bar', {...phone, compact: false})).toHaveLength(0);
-  expect(searchSettings('status bar', {...phone, isTV: true})).toHaveLength(0);
-  expect(searchSettings('reduce motion', {...phone, isTV: true})).toHaveLength(1);
 });

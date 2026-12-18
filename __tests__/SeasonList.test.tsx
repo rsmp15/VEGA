@@ -3,7 +3,6 @@ jest.mock('../src/lib/torrentOwnership', () => ({releaseTorrent: jest.fn().mockR
 jest.mock('../src/lib/storage/StorageService', () => ({createZustandStorage: () => ({getItem: () => null, setItem: jest.fn(), removeItem: jest.fn()})}));
 import React from 'react';
 import {View} from 'react-native';
-jest.mock('../src/lib/providers/adultProvider', () => ({isAdultProvider: () => false, shouldExcludeAdultHistory: () => false}));
 jest.mock('../src/lib/quickDownload', () => ({queueQuickDownload: jest.fn()}));
 jest.mock('../src/lib/downloadLocation', () => ({ensureDownloadLocationAccess: jest.fn()}));
 import renderer, {act} from 'react-test-renderer';
@@ -20,9 +19,8 @@ jest.mock('react-native-reanimated', () => {
     cancelAnimation: jest.fn(),
   };
 });
-const mockNavigate = jest.fn();
 jest.mock('@react-navigation/native', () => ({
-  useNavigation: () => ({navigate: mockNavigate}),
+  useNavigation: () => ({navigate: jest.fn()}),
   useFocusEffect: jest.fn(),
 }));
 let mockIsTV = false;
@@ -43,9 +41,9 @@ jest.mock('../src/components/tv', () => {
   return {TVFocusable: View, TVFocusGuide: View, TVTouchable: View};
 });
 jest.mock('../src/components/season/SeasonSearchSortBar', () => () => null);
-jest.mock('react-native-safe-area-context', () => ({
-  useSafeAreaInsets: () => ({top: 0, bottom: 0, left: 0, right: 0}),
-}));
+jest.mock('@expo/vector-icons/Ionicons', () => 'Ionicons');
+jest.mock('@expo/vector-icons/MaterialCommunityIcons', () => 'Icon');
+jest.mock('@expo/vector-icons/Feather', () => 'Feather');
 jest.mock('expo-intent-launcher', () => ({}));
 jest.mock('react-native/Libraries/Lists/FlatList', () => {
   const {View} = require('react-native');
@@ -82,7 +80,6 @@ const mockCacheMap = new Map<string, string>();
 const mockMainMap = new Map<string, string>();
 const mockProgressMap = new Map<string, {position: number; duration: number}>();
 const mockRefetchEpisodes = jest.fn();
-const mockFetchDownloadStreams = jest.fn();
 
 jest.mock('../src/lib/storage', () => ({
   cacheStorage: {
@@ -102,9 +99,6 @@ jest.mock('../src/lib/storage', () => ({
   settingsStorage: {
     isHapticFeedbackEnabled: () => false,
     getExcludedQualities: () => [],
-    getDownloadLocationConfig: () => undefined,
-    isAlwaysCastMode: () => false,
-    setDownloadLocation: jest.fn(),
   },
 }));
 jest.mock('../src/lib/file/ifExists', () => ({ifExists: jest.fn()}));
@@ -114,18 +108,16 @@ jest.mock('../src/lib/hooks/useEpisodes', () => ({
     isLoading: false,
     refetch: mockRefetchEpisodes,
   }),
-  useStreamData: () => ({fetchStreams: mockFetchDownloadStreams}),
+  useStreamData: () => ({fetchStreams: jest.fn()}),
 }));
-jest.mock('../src/lib/zustand/downloadsStore', () => {
-  const state = {downloads: {}};
-  const useStore = (selector: (state: object) => unknown) => selector(state);
-  useStore.getState = () => state;
-  return {__esModule: true, default: useStore, CURRENT_DOWNLOAD_STATUSES: new Set(['queued'])};
-});
+jest.mock('../src/lib/zustand/downloadsStore', () => ({
+  __esModule: true,
+  default: (selector: (state: object) => unknown) => selector({downloads: {}}),
+}));
 const mockMarkContinueWatching = jest.fn();
 jest.mock('../src/lib/zustand/continueWatchingStore', () => {
-  const state = {items: []};
-  const store = (selector: (state: object) => unknown) => selector(state);
+  const store = (selector: (state: object) => unknown) =>
+    selector({items: []});
   store.getState = () => ({
     items: [],
     markEpisodesWatched: (...args: unknown[]) =>
@@ -145,8 +137,6 @@ jest.mock('../src/lib/sync/syncService', () => ({
 
 import SeasonList, {EpisodeCardRow} from '../src/components/SeasonList';
 import Downloader from '../src/components/Downloader';
-import {ensureDownloadLocationAccess} from '../src/lib/downloadLocation';
-import {queueQuickDownload} from '../src/lib/quickDownload';
 
 const props = {
   poster: {},
@@ -603,120 +593,6 @@ describe('SeasonList', () => {
       expect(cardView?.props.style?.minHeight).toBe(70);
     } finally {
       await act(async () => tree?.unmount());
-    }
-  });
-});
-
-describe('Details episode-download grid queue integration', () => {
-  it('uses the actual download-mode provider result and legacy title/download IDs', async () => {
-    mockIsTV = false;
-    const server = {link: 'https://example.com/file.mp4', server: 'Author source', quality: '720p', type: 'mp4'};
-    mockFetchDownloadStreams.mockResolvedValue([server]);
-    (ensureDownloadLocationAccess as jest.Mock).mockResolvedValue({kind: 'test-location'});
-    let tree!: renderer.ReactTestRenderer;
-    try {
-      await act(async () => {
-        tree = renderer.create(<SeasonList {...props}
-          LinkList={[{title: 'Season 2', episodesLink: 'https://example.com/s2'}]}
-          downloadGridVisible onCloseDownloadGrid={jest.fn()} onOpenDownloadList={jest.fn()} />);
-      });
-      const second = tree.root.findAll(n => n.props.accessibilityLabel === 'Download Part 2' &&
-        typeof n.props.onPress === 'function')[0];
-      expect(second).toBeDefined();
-      await act(async () => { second.props.onPress(); });
-      expect(mockFetchDownloadStreams).toHaveBeenLastCalledWith('https://example.com/2', 'series', 'vega',
-        expect.objectContaining({isDownload: true}));
-      expect(ensureDownloadLocationAccess).toHaveBeenCalledTimes(1);
-      expect(queueQuickDownload).toHaveBeenCalledWith(expect.objectContaining({
-        showName: 'Show', seasonTitle: 'Season 2', episodeName: 'Part 2', episodeIndex: 1,
-        sourceLink: 'https://example.com/2', infoUrl: 'https://example.com/show', provider: 'vega',
-      }), server, expect.anything());
-    } finally {
-      if (tree) act(() => tree.unmount());
-      jest.clearAllMocks();
-    }
-  });
-});
-
-it('keeps the exact single-movie source accessible in the grid, without a fake episode label', async () => {
-  mockIsTV = false;
-  const server = {link: 'https://example.com/film.mp4', server: 'Film source', type: 'mp4'};
-  mockFetchDownloadStreams.mockResolvedValue([server]);
-  (ensureDownloadLocationAccess as jest.Mock).mockResolvedValue({kind: 'test-location'});
-  let tree!: renderer.ReactTestRenderer;
-  try {
-    await act(async () => {
-      tree = renderer.create(<SeasonList {...props} type="movie" metaTitle="Movie"
-        LinkList={[{title: 'Movie', directLinks: [{title: 'Original source', link: 'https://example.com/movie'}]}]}
-        downloadGridVisible onCloseDownloadGrid={jest.fn()} onOpenDownloadList={jest.fn()} />);
-    });
-    const tile = tree.root.findAll(n => n.props.accessibilityLabel === 'Download Original source' &&
-      typeof n.props.onPress === 'function')[0];
-    expect(tile).toBeDefined();
-    expect(tree.root.findAllByProps({accessibilityLabel: 'Download episode 1'})).toHaveLength(0);
-    await act(async () => { tile.props.onPress(); });
-    expect(queueQuickDownload).toHaveBeenCalledWith(expect.objectContaining({
-      mediaType: 'movie', sourceLink: 'https://example.com/movie', fileName: 'Movie',
-    }), server, expect.anything());
-  } finally {
-    if (tree) act(() => tree.unmount());
-    jest.clearAllMocks();
-  }
-});
-
-it('preserves the original title/source identity for a movie with two flattened variants', async () => {
-  mockIsTV = false;
-  const server = {link: 'https://example.com/alternate.mp4', server: 'Alternate', type: 'mp4'};
-  mockFetchDownloadStreams.mockResolvedValue([server]);
-  (ensureDownloadLocationAccess as jest.Mock).mockResolvedValue({kind: 'test-location'});
-  let tree!: renderer.ReactTestRenderer;
-  try {
-    await act(async () => {
-      tree = renderer.create(<SeasonList {...props} type="movie" metaTitle="Movie"
-        LinkList={[
-          {title: 'Original', directLinks: [{title: 'Movie', link: 'https://example.com/original'}]},
-          {title: 'Alternate', directLinks: [{title: 'Movie', link: 'https://example.com/alternate'}]},
-        ]}
-        downloadGridVisible onCloseDownloadGrid={jest.fn()} onOpenDownloadList={jest.fn()} />);
-    });
-    const tile = tree.root.findAll(n => n.props.accessibilityLabel === 'Download Alternate' &&
-      typeof n.props.onPress === 'function')[0];
-    expect(tile).toBeDefined();
-    await act(async () => { tile.props.onPress(); });
-    expect(queueQuickDownload).toHaveBeenCalledWith(expect.objectContaining({
-      mediaType: 'movie', sourceLink: 'https://example.com/alternate', fileName: 'Movie Alternate',
-      seasonTitle: 'Alternate', episodeName: 'Alternate', episodeIndex: 1,
-    }), server, expect.anything());
-  } finally {
-    if (tree) act(() => tree.unmount());
-    jest.clearAllMocks();
-  }
-});
-
-
-describe('movie hero primary playback', () => {
-  it('uses the existing direct movie handler with real group details and does not choose between alternatives', async () => {
-    mockIsTV = false;
-    mockNavigate.mockClear();
-    mockCacheMap.clear();
-    const primary = React.createRef<() => boolean>();
-    const single = {title: 'English', directLinks: [{title: 'Play', link: 'https://example.invalid/play'}]};
-    let tree!: renderer.ReactTestRenderer;
-    const view = (groups: any[]) => <SeasonList {...props} type="movie" moviePrimaryActionRef={primary} LinkList={groups}/>;
-    try {
-      await act(async () => {tree = renderer.create(view([single]));});
-      await act(async () => {expect(primary.current?.()).toBe(true);});
-      expect(mockNavigate).toHaveBeenCalledWith('Player', expect.objectContaining({
-        type: 'movie', linkIndex: 0, infoUrl: props.routeParams.link, secondaryTitle: 'English',
-        episodeList: [expect.objectContaining({link: 'https://example.invalid/play'})],
-      }));
-
-      mockNavigate.mockClear();
-      await act(async () => {tree.update(view([single, {title: 'Hindi', directLinks: [{title: 'Play', link: 'https://example.invalid/alternate'}]}]));});
-      await act(async () => {expect(primary.current?.()).toBe(false);});
-      expect(mockNavigate).not.toHaveBeenCalled();
-    } finally {
-      act(() => tree?.unmount()); mockCacheMap.clear();
     }
   });
 });

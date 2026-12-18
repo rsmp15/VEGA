@@ -5,7 +5,7 @@ import {isRemotePlaybackCanceled} from '../../lib/remote/remotePlaybackErrors';
 import * as DocumentPicker from 'expo-document-picker';
 import React, {useEffect, useState} from 'react';
 import {Pressable, View} from 'react-native';
-import AppIcon from '../ui/AppIcon';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import {MAX_PLAYER_DELAY_MS, formatDelay} from '../PlayerDelayControl';
 import AppText from '../ui/Text';
 import {useM3Colors} from '../../theme/M3PaletteContext';
@@ -89,7 +89,7 @@ const DELAY_STEP_MS = 50;
 const DELAY_LONG_STEP_MS = 500;
 
 const DelayStepButton: React.FC<{
-  icon: React.ComponentProps<typeof AppIcon>['name'];
+  icon: React.ComponentProps<typeof MaterialCommunityIcons>['name'];
   label: string;
   disabled?: boolean;
   onPress: () => void;
@@ -114,7 +114,7 @@ const DelayStepButton: React.FC<{
         opacity: disabled ? 0.38 : 1,
         width: 40,
       }}>
-      <AppIcon
+      <MaterialCommunityIcons
         name={icon}
         size={20}
         color={colors.onSurface}
@@ -191,7 +191,7 @@ const RemoteDelayRow: React.FC<{
           paddingHorizontal: 16,
           paddingVertical: 10,
         }}>
-        <AppIcon
+        <MaterialCommunityIcons
           name={kind === 'audio' ? 'timer-sync-outline' : 'closed-caption-outline'}
           size={22}
           color={colors.onSurfaceVariant}

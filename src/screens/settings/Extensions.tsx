@@ -11,7 +11,7 @@ import {
 import {useIsFocused} from '@react-navigation/native';
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {SettingsStackParamList} from '../../App';
-import AppIcon from '../../components/ui/AppIcon';
+import {MaterialCommunityIcons, FontAwesome6} from '@expo/vector-icons';
 import useContentStore from '../../lib/zustand/contentStore';
 import {
   extensionStorage,
@@ -836,11 +836,11 @@ const Extensions = ({navigation, route}: Props) => {
               backgroundColor: colors.surfaceContainerHigh,
               borderRadius: 16,
             }}>
-            <AppIcon name="arrow-left" size={20} color={colors.onSurface} />
+            <FontAwesome6 name="arrow-left" size={20} color={colors.onSurface} />
           </TVFocusable>
           <View className="mx-4 flex-1">
             <AppText
-              accessibilityRole="header" role="headlineSmallEmphasized"
+              role="headlineSmallEmphasized"
             className="text-m3-on-background">
             Providers
           </AppText>
@@ -862,7 +862,7 @@ const Extensions = ({navigation, route}: Props) => {
             backgroundColor: colors.surfaceContainerHigh,
             borderRadius: 16,
           }}>
-          <AppIcon
+          <MaterialCommunityIcons
             name="refresh"
             size={22}
             color={colors.primary}
@@ -909,8 +909,8 @@ const Extensions = ({navigation, route}: Props) => {
         }}
       />
 
-      <View className="mb-2 mt-4 flex-row items-center justify-between px-5">
-        <AppText accessibilityRole="header" role="titleMediumEmphasized" className="text-m3-on-background">
+      <View className="mb-1 mt-6 flex-row items-center justify-between px-5">
+        <AppText role="titleLargeEmphasized" className="text-m3-on-background">
           Available providers
         </AppText>
         <View
@@ -948,13 +948,13 @@ const Extensions = ({navigation, route}: Props) => {
         }>
         {currentData.length === 0 ? (
           <View className="flex-1 justify-center items-center py-20">
-            <AppIcon
+            <MaterialCommunityIcons
               name="package-variant"
               size={64}
               color={colors.onSecondaryContainer}
             />
             <AppText
-              accessibilityRole="header" role="titleMediumEmphasized"
+              role="titleLargeEmphasized"
               className="mt-4 text-m3-on-surface">
               No providers available
             </AppText>
@@ -987,13 +987,13 @@ const Extensions = ({navigation, route}: Props) => {
         onScroll={handleScroll}
         scrollEventThrottle={32}
         ListEmptyComponent={<View className="flex-1 justify-center items-center py-20">
-            <AppIcon
+            <MaterialCommunityIcons
               name="package-variant"
               size={64}
               color={colors.onSecondaryContainer}
             />
             <AppText
-              accessibilityRole="header" role="titleMediumEmphasized"
+              role="titleLargeEmphasized"
               className="mt-4 text-m3-on-surface">
               No providers available
             </AppText>

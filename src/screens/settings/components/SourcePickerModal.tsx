@@ -1,4 +1,4 @@
-import AppIcon from '../../../components/ui/AppIcon';
+import {MaterialCommunityIcons} from '@expo/vector-icons';
 import React from 'react';
 import {ScrollView, View} from 'react-native';
 import Text from '../../../components/ui/Text';
@@ -174,7 +174,7 @@ export const SourcePickerModal: React.FC<SourcePickerModalProps> = ({
                 backgroundColor: colors.surfaceContainerHighest,
                 borderRadius: 14,
               }}>
-              <AppIcon
+              <MaterialCommunityIcons
                 name="close"
                 size={24}
                 color={colors.onSurfaceVariant}
@@ -219,7 +219,7 @@ export const SourcePickerModal: React.FC<SourcePickerModalProps> = ({
                       paddingRight: 8,
                       padding: 4,
                     }}>
-                    <AppIcon
+                    <MaterialCommunityIcons
                       name={
                         isSelected
                           ? 'checkbox-marked'
@@ -240,7 +240,7 @@ export const SourcePickerModal: React.FC<SourcePickerModalProps> = ({
                           {displayName}
                         </Text>
                         {isLocalFileSourceUrl(source.url) && (
-                          <AppIcon
+                          <MaterialCommunityIcons
                             name="file-code-outline"
                             size={14}
                             color={colors.onSurfaceVariant}
@@ -248,7 +248,7 @@ export const SourcePickerModal: React.FC<SourcePickerModalProps> = ({
                           />
                         )}
                         {sourceTokenStorage.has(source.author) && (
-                          <AppIcon
+                          <MaterialCommunityIcons
                             name="lock"
                             size={14}
                             color={colors.onSurfaceVariant}
@@ -281,7 +281,7 @@ export const SourcePickerModal: React.FC<SourcePickerModalProps> = ({
                       backgroundColor: colors.errorContainer,
                       borderRadius: 14,
                     }}>
-                    <AppIcon
+                    <MaterialCommunityIcons
                       name="trash-can-outline"
                       size={20}
                       color={colors.onErrorContainer}

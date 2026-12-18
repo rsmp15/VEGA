@@ -8,6 +8,8 @@ jest.mock('../src/lib/tv', () => ({isTV: true}));
 jest.mock('../src/lib/tv/useTVRemote', () => ({useTVRemote: jest.fn()}));
 jest.mock('../src/components/EpisodeRowContent', () => 'EpisodeRowContent');
 jest.mock('../src/components/tv', () => ({TVFocusable: 'TVFocusable'}));
+jest.mock('@expo/vector-icons/Ionicons', () => 'Icon');
+jest.mock('@expo/vector-icons/MaterialCommunityIcons', () => 'Icon');
 jest.mock('../src/theme/M3PaletteContext', () => ({useM3Colors: () => ({primary: '#123456'})}));
 jest.mock('../src/lib/tv/useTVFocusBorderColor', () => ({useTVFocusBorderColor: () => '#ffffff'}));
 jest.mock('../src/lib/downloadThumbnailCache', () => ({getDownloadedVideoThumbnail: jest.fn(async () => null)}));

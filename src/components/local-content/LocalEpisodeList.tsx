@@ -1,12 +1,12 @@
-import AppIcon from '../ui/AppIcon';
-
+import Ionicons from '@expo/vector-icons/Ionicons';
+import Feather from '@expo/vector-icons/Feather';
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {BackHandler, FlatList, View} from 'react-native';
 import {Toast} from '../../platform/feedback';
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {openExternalApp} from '../../lib/externalApps';
-
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import type {RootStackParamList} from '../../App';
 import {
   getEpisodeLabel,
@@ -169,13 +169,13 @@ export default function LocalEpisodeList({title}: {title: LocalTitle}) {
         backgroundColor: colors.surfaceContainerHighest,
       }}>
       {label === 'Mark as watched' ? (
-        <AppIcon name="checkmark" size={25} color={colors.primary} />
+        <Ionicons name="checkmark" size={25} color={colors.primary} />
       ) : label === 'Mark as unwatched' ? (
-        <AppIcon name="checkmark-done" size={28} color={colors.primary} />
+        <Ionicons name="checkmark-done" size={28} color={colors.primary} />
       ) : label === 'External player' ? (
-        <AppIcon name="external-link" size={20} color={colors.primary} />
+        <Feather name="external-link" size={20} color={colors.primary} />
       ) : (
-        <AppIcon
+        <MaterialCommunityIcons
           name={label === 'Mark previous as watched' ? 'check-all'
             : /watched$/.test(label) && !/unwatched$/.test(label) ? 'eye-check-outline'
             : /unwatched$/.test(label) ? 'eye-off-outline'
@@ -268,7 +268,7 @@ export default function LocalEpisodeList({title}: {title: LocalTitle}) {
               selected={selection ? selection.has(item.uri) : undefined}
               selectionMark={
                 selection ? (
-                  <AppIcon
+                  <MaterialCommunityIcons
                     name={
                       selection.has(item.uri)
                         ? 'checkbox-marked'

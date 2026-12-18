@@ -1,7 +1,7 @@
 import {scheduleWhenIdle} from '../../../lib/performance/idleWork';
 import React, {useEffect, useMemo, useState} from 'react';
 import {View} from 'react-native';
-import AppIcon from '../../../components/ui/AppIcon';
+import {MaterialCommunityIcons, MaterialIcons} from '@expo/vector-icons';
 import {
   extensionStorage,
   ProviderExtension,
@@ -292,7 +292,7 @@ const ProviderSourceManager = ({
                 borderRadius: 15,
                 borderWidth: 1,
               }}>
-              <AppIcon
+              <MaterialCommunityIcons
                 name="source-repository"
                 size={20}
                 color={colors.onSecondaryContainer}
@@ -316,7 +316,7 @@ const ProviderSourceManager = ({
                 {summaryText}
               </Text>
             </View>
-            <AppIcon
+            <MaterialIcons
               name="expand-more"
               size={24}
               color={colors.onSurfaceVariant}
@@ -341,7 +341,7 @@ const ProviderSourceManager = ({
             borderRadius: 20,
             borderWidth: 1,
           }}>
-          <AppIcon name="plus" size={28} color={primary} />
+          <MaterialCommunityIcons name="plus" size={28} color={primary} />
         </TVFocusable>
       </View>
 

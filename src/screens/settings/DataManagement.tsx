@@ -1,7 +1,7 @@
 import React, {useCallback, useEffect, useState} from 'react';
 import {BackHandler, DevSettings, View} from 'react-native';
 import {Toast} from '../../platform/feedback';
-import AppIcon from '../../components/ui/AppIcon';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import {useFocusEffect} from '@react-navigation/native';
 import type {NativeStackScreenProps} from '@react-navigation/native-stack';
 import * as Updates from 'expo-updates';
@@ -10,7 +10,6 @@ import type {SettingsStackParamList} from '../../App';
 import BackupExportDialog from '../../components/BackupExportDialog';
 import {TVFocusable, TVFocusGuide} from '../../components/tv';
 import AppText from '../../components/ui/Text';
-import {settingsType} from '../../components/ui/settingsTypography';
 import SettingsPage from '../../components/ui/SettingsPage';
 import SettingsRow from '../../components/ui/SettingsRow';
 import SettingsSection from '../../components/ui/SettingsSection';
@@ -35,6 +34,7 @@ import {
   clearAllMMKVStorage,
   settingsStorage,
 } from '../../lib/storage';
+import {clearTrackingStorage} from '../../lib/tracking/storage';
 import {
   clearSyncedWatchProgress,
   syncFromSharedFolder,
@@ -159,6 +159,7 @@ export default function DataManagement({navigation}: Props) {
 
   const eraseAllLocalData = useCallback(async () => {
     clearAllMMKVStorage();
+    clearTrackingStorage();
     await clearMigrationSnapshot().catch(() => {});
     await reloadApp('All MMKV storage erased');
   }, [reloadApp]);
@@ -252,14 +253,14 @@ export default function DataManagement({navigation}: Props) {
               marginRight: 10,
               width: 44,
             }}>
-            <AppIcon
+            <MaterialCommunityIcons
               name="arrow-left"
               size={28}
               color={colors.onBackground}
             />
           </TVFocusable>
           <AppText
-            accessibilityRole="header" role={isTV ? 'headlineLargeEmphasized' : 'headlineMediumEmphasized'} style={[!isTV && settingsType.subpageTitle, {flexShrink: 1}]}
+            role="headlineLargeEmphasized"
             className="text-m3-on-background">
             Data management
           </AppText>

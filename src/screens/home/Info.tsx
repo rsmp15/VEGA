@@ -1,8 +1,6 @@
 import Animated, {useAnimatedStyle, useSharedValue} from 'react-native-reanimated';
 import SoftTopBlur from '../../components/ui/SoftTopBlur';
 import {useSafeAreaInsets as useInfoInsets} from 'react-native-safe-area-context';
-import {getSingleDirectMovieSource} from '../../lib/player/moviePrimarySource';
-import {useAppReducedMotion} from '../../lib/hooks/AppMotionContext';
 import {isExcludedQuality} from '../../lib/streamQuality';
 import {useFocusEffect, useIsFocused, useNavigation} from '@react-navigation/native';
 import {
@@ -11,7 +9,7 @@ import {
 } from '@react-navigation/native-stack';
 import {StatusBar} from 'expo-status-bar';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {Platform, BackHandler, FlatList, Image, Linking, RefreshControl, Share, UIManager, View, findNodeHandle, useWindowDimensions} from 'react-native';
+import {Platform, BackHandler, FlatList, Image, Linking, RefreshControl, UIManager, View, findNodeHandle, useWindowDimensions} from 'react-native';
 import {Toast} from '../../platform/feedback';
 import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
 import {HomeStackParamList, RootStackParamList, TabStackParamList} from '../../App';
@@ -30,7 +28,6 @@ import ScreenOverlayHost from '../../components/ScreenOverlayHost';
 import LocalEpisodeList from '../../components/local-content/LocalEpisodeList';
 import SkeletonLoader from '../../components/Skeleton';
 import {useContentDetails} from '../../lib/hooks/useContentInfo';
-import {useTmdbMovieTitleArt} from '../../lib/hooks/useTmdbMovieTitleArt';
 import {useArtworkShape} from '../../lib/hooks/useHomePageData';
 import {useInfoAccent} from '../../lib/hooks/useInfoAccent';
 import type {EpisodeLink, Link} from '../../lib/providers/types';
@@ -62,14 +59,16 @@ import ContentOverview, {
   shouldShowSearchInOverview,
 } from './components/ContentOverview';
 import InfoStoryModal from './components/InfoStoryModal';
-import MovieCinematicOverview from './components/MovieCinematicOverview';
-import {
-  getMovieCredits, getMovieRuntime, getMovieTrailers, getMovieYear, MovieAboutSection,
-  MovieSectionHeading, MovieTrailerSection, MovieUtilityAction,
-} from './components/MovieInfoSections';
-import {normalizeContentTags} from '../../lib/contentTags';
 import LibraryCollectionDialog from '../../components/library/LibraryCollectionDialog';
 import FollowShowDialog from '../../components/FollowShowDialog';
+import {automaticEnabled, titleEnabled, subscribeTrackingStorage} from '../../lib/tracking/storage';
+import {TrackingDialog} from '../../components/tracking/TrackingDialog';
+import {Button as TrackingButton, Panel} from '../../components/tracking/Controls';
+import {visibleFor} from '../../lib/tracking/storage';
+import {TrackerLogo} from '../../components/tracking/TrackerLogo';
+import {trackers} from '../../lib/tracking/registry';
+import type {Content, Tracker} from '../../lib/tracking/types';
+import {isAdultProvider} from '../../lib/providers/adultProvider';
 import ProviderMetadataDialog from '../../components/metadata/ProviderMetadataDialog';
 import LocalMetadataDialog from '../../components/metadata/LocalMetadataDialog';
 import InfoSkeleton from './components/InfoSkeleton';
@@ -85,10 +84,6 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
   const colors = useM3Colors();
   const {height: viewportHeight} = useWindowDimensions();
   const floatingTabBarInset = useFloatingTabBarInset();
-  const reduceMotion = useAppReducedMotion();
-  const infoScrollRef = useRef<FlatList<never>>(null);
-  const movieSourcesOffset = useRef(0);
-  const moviePrimaryActionRef = useRef<(() => boolean) | null>(null);
   const searchNavigation =
     useNavigation<NativeStackNavigationProp<TabStackParamList>>();
   const provider = useContentStore(state => state.provider);
@@ -121,23 +116,15 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
     state.shows.some(item => item.id === followShowId),
   );
   const [collectionPickerVisible, setCollectionPickerVisible] = useState(false);
-  useEffect(() => setCollectionPickerVisible(false), [providerValue, route.params.link]);
   const [followDialogVisible, setFollowDialogVisible] = useState(false);
   const [activeSeasonIndex, setActiveSeasonIndex] = useState(0);
   const [activeSeasonEpisodes, setActiveSeasonEpisodes] = useState<
     EpisodeLink[]
   >([]);
+  const [tracking, setTracking] = useState<Tracker | 'choose'>();
   const [metadataMenuVisible, setMetadataMenuVisible] = useState(false);
   const [readMore, setReadMore] = useState(false);
   const [storyVisible, setStoryVisible] = useState(false);
-  const [downloadGridVisible, setDownloadGridVisible] = useState(false);
-  useEffect(() => setDownloadGridVisible(false), [providerValue, route.params.link]);
-  const openDownloadList = useCallback(() => {
-    setDownloadGridVisible(false);
-    // Use the established tab navigator, including the hidden-Downloads setting.
-    const {openDownloadsScreen} = require('../../App') as typeof import('../../App');
-    openDownloadsScreen();
-  }, []);
   const screenFocused = useIsFocused();
   const backButtonRef = useRef<View>(null);
   const registerBackFocus = useCallback(() => {
@@ -196,16 +183,6 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
 
   const displayTitle = meta?.name || info?.title;
   const displayLogo = meta?.logo || info?.logo;
-  const useMovieCinema = !isTV && info?.type === 'movie';
-  useEffect(() => {
-    if (useMovieCinema) setReadMore(false);
-  }, [providerValue, route.params.link, useMovieCinema]);
-  const movieDisplayLogo = meta?.logo?.trim() || info?.logo?.trim();
-  const tmdbTitleArt = useTmdbMovieTitleArt({
-    enabled: useMovieCinema && screenFocused && !isMetaLoading && !localTitle && !movieDisplayLogo,
-    tmdbId: info?.tmdbId,
-    imdbId: info?.imdbId,
-  });
   const synopsis =
     meta?.description || info?.synopsis || 'No synopsis available';
   const realPosterImage =
@@ -379,10 +356,9 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
         ignoreAndroidSystemSettings: false,
       });
     }
-    // A phone movie always opens the chooser, even when the only collection is
-    // Watchlist. A saved check opens the same editor instead of removing it.
-    // Keep the one-category shortcut on the legacy series/TV overview.
-    if (useMovieCinema || localTitle || !onlyCollectionId) {
+    // With one category, save to it or remove directly. With none or several,
+    // ask where to save.
+    if (localTitle || !onlyCollectionId) {
       setCollectionPickerVisible(true);
       return;
     }
@@ -409,7 +385,6 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
     removeItem,
     route.params.link,
     setItemCollections,
-    useMovieCinema,
   ]);
 
   const handleActiveSeasonChange = useCallback(
@@ -453,6 +428,37 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
       navigation.navigate('Webview', {link: webUrl});
     }
   }, [navigation, webUrl]);
+
+  const trackingContent = useMemo<Content | undefined>(
+    () =>
+      info
+        ? {
+            provider: localTitle ? 'local' : providerValue,
+            link: route.params.link,
+            title: displayTitle || info.title,
+            kind: info.type === 'movie' ? 'movie' : 'series',
+            isAnime: info.isAnime,
+            imdbId: info.imdbId,
+            tmdbId: info.tmdbId,
+          }
+        : undefined,
+    [displayTitle, info, localTitle, providerValue, route.params.link],
+  );
+  const [trackingRevision, setTrackingRevision] = useState(0);
+  useEffect(
+    () => subscribeTrackingStorage(() => setTrackingRevision(value => value + 1)),
+    [],
+  );
+  const visibleTrackers = trackers.filter(t => trackingContent && visibleFor(t, trackingContent));
+  const isTracked = useMemo(
+    () =>
+      Boolean(
+        trackingRevision >= 0 &&
+          trackingContent &&
+          trackers.some(t => visibleFor(t, trackingContent) && automaticEnabled(t) && titleEnabled(t, trackingContent)),
+      ),
+    [trackingContent, trackingRevision],
+  );
 
   if (error && !info) {
     const downloads = useDownloadsStore.getState().downloads;
@@ -540,44 +546,12 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
   }
 
   const canFollowShow = !localTitle && filteredLinkList.length > 0;
-  const canOpenDownloadGrid = !isTV && canFollowShow;
   const hasStory = Boolean(info?.tmdbId || info?.imdbId);
-  const hasSingleMovieSource = useMovieCinema && !localTitle && Boolean(getSingleDirectMovieSource(filteredLinkList));
-  const hasMovieSources = localTitle ? localTitle.episodes.length > 0 : filteredLinkList.length > 0;
-  const handleMoviePrimary = () => {
-    if (hasSingleMovieSource && moviePrimaryActionRef.current?.()) return;
-    infoScrollRef.current?.scrollToOffset({
-      offset: Math.max(0, movieSourcesOffset.current - statusInset - 8),
-      animated: !reduceMotion,
-    });
-  };
   const trimmedTrailerUrl = info?.trailerUrl?.trim();
-  const movieYear = useMovieCinema ? getMovieYear(meta?.year, meta?.releaseInfo, meta?.released) : undefined;
-  const movieRuntime = useMovieCinema ? getMovieRuntime(meta?.runtime) : undefined;
-  const movieCast = useMovieCinema ? getMovieCredits(meta?.cast, info?.cast) : [];
-  const movieDirectors = useMovieCinema ? getMovieCredits(meta?.director) : [];
-  const movieGenres = useMovieCinema ? normalizeContentTags(
-    Array.isArray(meta?.genres) ? meta.genres.filter((genre: unknown) => typeof genre === 'string') : [],
-  ).slice(0, 6) : [];
-  const movieTrailers = useMovieCinema ? getMovieTrailers(trimmedTrailerUrl, meta?.trailers) : [];
-  const movieSynopsis = typeof synopsis === 'string' && synopsis !== 'No synopsis available' ? synopsis : undefined;
-  const movieShareTitle = useMovieCinema && typeof displayTitle === 'string'
-    ? displayTitle.replace(/\s+/g, ' ').trim().slice(0, 160)
-    : '';
-  const handleShareMovie = () => {
-    if (!movieShareTitle) return;
-    const text = movieYear ? `${movieShareTitle} (${movieYear})` : movieShareTitle;
-    const imdb = typeof info?.imdbId === 'string' ? info.imdbId.trim() : '';
-    // Do not share provider or playable source links, or files from the user's device.
-    const publicTitlePage = /^tt\d{7,10}$/.test(imdb) ? `https://www.imdb.com/title/${imdb}/` : '';
-    void Share.share({message: publicTitlePage ? `${text}\n${publicTitlePage}` : text})
-      .catch(() => Toast.show('Could not open sharing', Toast.SHORT));
-  };
   const showSearchInline = shouldShowSearchInOverview({
     hasFollow: canFollowShow,
     hasWeb: Boolean(webUrl),
     hasExploreOrTrailer: hasStory || Boolean(trimmedTrailerUrl),
-    hasDownload: canOpenDownloadGrid,
   });
 
   return (
@@ -593,7 +567,7 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
           {infoAmbientBackdrop ? (
             <AmbientBackdrop backdrop={infoAmbientBackdrop} />
           ) : null}
-          {!useMovieCinema ? <View
+          <View
             pointerEvents="none"
             style={{
               height: 340,
@@ -615,12 +589,11 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
                 }}
               />
             ) : null}
-          </View> : null}
+          </View>
           {screenFocused && <StatusBar style={isLightHex(detailColors.background) && statusBarScrimVisible ? 'dark' : 'light'} />}
           <TVFocusGuide autoFocus={true} trapFocusDown={true} trapFocusRight={true} style={{flex: 1}}>
           <ScreenOverlayHost>
           <FlatList
-            ref={infoScrollRef}
             contentInsetAdjustmentBehavior="never"
             style={{backgroundColor: 'transparent'}}
             data={[]}
@@ -651,32 +624,7 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
                     />
                   </View>
                 ) : null}
-                {useMovieCinema ? (
-                  <MovieCinematicOverview
-                    title={displayTitle}
-                    logo={movieDisplayLogo || tmdbTitleArt}
-                    artwork={realBackgroundImage || realPosterImage}
-                    alternateArtwork={realPosterImage}
-                    year={movieYear}
-                    runtime={movieRuntime}
-                    rating={meta?.imdbRating || info?.rating}
-                    genres={movieGenres}
-                    tags={info?.tags}
-                    inLibrary={inLibrary}
-                    libraryPickerOpen={collectionPickerVisible}
-                    synopsis={movieSynopsis}
-                    synopsisLoading={isSynopsisLoading}
-                    hasTrailers={movieTrailers.length > 0}
-                    readMore={readMore}
-                    primaryLabel={hasSingleMovieSource ? 'Play' : localTitle ? 'Choose video' : 'Choose source'}
-                    onBack={navigation.goBack}
-                    onOpenMenu={() => setMetadataMenuVisible(true)}
-                    onShare={movieShareTitle ? handleShareMovie : undefined}
-                    onPrimary={hasMovieSources ? handleMoviePrimary : undefined}
-                    onOpenLibrary={toggleLibrary}
-                    onToggleSynopsis={() => setReadMore(value => !value)}
-                  />
-                ) : <ContentOverview
+                <ContentOverview
                   ambientBackdrop={infoAmbientBackdrop}
                   headerPoster={backdropPosterLike ? backgroundImage : undefined}
                   headerPosterAspectRatio={backdropAspectRatio}
@@ -691,9 +639,11 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
                       ? () => setFollowDialogVisible(true)
                       : undefined
                   }
+                  trackingLabel={visibleTrackers.length === 1 ? trackers[0].name : 'Track'}
+                  isTracked={isTracked}
+                  onTrack={trackingContent && (localTitle || !isAdultProvider(providerValue))
+                    ? () => setTracking(visibleTrackers.length === 1 ? trackers[0] : 'choose') : undefined}
                   onOpenMenu={() => setMetadataMenuVisible(true)}
-                  onDownload={canOpenDownloadGrid ? () => setDownloadGridVisible(true) : undefined}
-                  downloadOpen={downloadGridVisible}
                   backButtonRef={backButtonRef}
                   onBackButtonLayout={registerBackFocus}
                   onOpenStory={
@@ -716,15 +666,8 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
                   title={displayTitle}
                   trailerUrl={trimmedTrailerUrl}
                   year={meta?.year}
-                />}
-                {useMovieCinema ? (
-                  <MovieTrailerSection trailers={movieTrailers} artwork={realBackgroundImage || realPosterImage} />
-                ) : null}
+                />
                 <View
-                  testID={useMovieCinema ? 'movie-sources-section' : undefined}
-                  onLayout={useMovieCinema ? event => {
-                    movieSourcesOffset.current = event.nativeEvent.layout.y;
-                  } : undefined}
                   style={{
                     backgroundColor: infoAmbientBackdrop
                       ? 'transparent'
@@ -732,28 +675,6 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
                     paddingHorizontal: 18,
                     paddingTop: 24,
                   }}>
-                  {useMovieCinema ? (
-                    <View style={{gap: 9, marginBottom: 10}}>
-                      <MovieSectionHeading>{localTitle ? 'On this device' : 'Available sources'}</MovieSectionHeading>
-                      {canOpenDownloadGrid || canFollowShow ? (
-                        <View style={{flexDirection: 'row', flexWrap: 'wrap', gap: 8}}>
-                          {canOpenDownloadGrid ? (
-                            <MovieUtilityAction
-                              icon="download-outline" label="Download" selected={downloadGridVisible}
-                              onPress={() => setDownloadGridVisible(true)}
-                            />
-                          ) : null}
-                          {canFollowShow ? (
-                            <MovieUtilityAction
-                              icon={isFollowing ? 'bell-ring' : 'bell-plus-outline'}
-                              label={isFollowing ? 'Following' : 'Follow'}
-                              selected={isFollowing} onPress={() => setFollowDialogVisible(true)}
-                            />
-                          ) : null}
-                        </View>
-                      ) : null}
-                    </View>
-                  ) : null}
                   {isLoading && !info ? (
                     <View style={{gap: 12}}>
                       <SkeletonLoader show height={28} width={120} />
@@ -771,34 +692,20 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
                         logo: displayLogo,
                         poster: posterImage,
                         background: backgroundImage,
+                        metaPoster: meta?.poster,
                       }}
                       type={info?.type || 'series'}
                       metaTitle={displayTitle}
+                      isAnime={info?.isAnime}
                       imdbId={info?.imdbId}
+                      tmdbId={info?.tmdbId}
                       synopsis={synopsis}
                       routeParams={route.params}
                       quickDownload={info?.quickDownload}
                       onActiveSeasonChange={handleActiveSeasonChange}
-                      downloadGridVisible={downloadGridVisible}
-                      onCloseDownloadGrid={() => setDownloadGridVisible(false)}
-                      onOpenDownloadList={openDownloadList}
-                      moviePrimaryActionRef={useMovieCinema ? moviePrimaryActionRef : undefined}
                     />
                   )}
                 </View>
-                {useMovieCinema ? (
-                  <MovieAboutSection
-                    cast={movieCast}
-                    directors={movieDirectors}
-                    genres={movieGenres}
-                    year={movieYear}
-                    runtime={movieRuntime}
-                    providerName={contentProviderName}
-                    onOpenStory={hasStory ? () => setStoryVisible(true) : undefined}
-                    onOpenWeb={webUrl ? handleOpenWeb : undefined}
-                    onSearchTitle={displayTitle ? searchTitle : undefined}
-                  />
-                ) : null}
               </View>
             }
             ListFooterComponent={
@@ -847,7 +754,6 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
           />
           <LibraryCollectionDialog
             visible={collectionPickerVisible}
-            reduceMotion={useMovieCinema && reduceMotion}
             onClose={() => setCollectionPickerVisible(false)}
             item={{
               title: displayTitle,
@@ -856,6 +762,14 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
               provider: providerValue,
             }}
           />
+          {tracking === 'choose' ? (
+            <Panel title="Tracking" onClose={() => setTracking(undefined)}>
+              {visibleTrackers.map(service => <TrackingButton leading={<TrackerLogo id={service.id}/>} preferredFocus={service.id === "trakt"} key={service.id} label={service.name} onPress={() => setTracking(service)}/>)}
+            </Panel>
+          ) : tracking && trackingContent ? (
+            <TrackingDialog tracker={tracking} onClose={() => setTracking(undefined)}
+              content={trackingContent}/>
+          ) : null}
           {localTitle && <LocalMetadataDialog
             visible={metadataMenuVisible}
             onClose={() => setMetadataMenuVisible(false)}
@@ -869,7 +783,7 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
             info={info}
             provider={providerValue}
             link={route.params.link}
-            onSearchTitle={useMovieCinema || showSearchInline ? undefined : searchTitle}
+            onSearchTitle={showSearchInline ? undefined : searchTitle}
           />}
           {!localTitle && filteredLinkList.length > 0 && (
             <FollowShowDialog

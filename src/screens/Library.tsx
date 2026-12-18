@@ -1,9 +1,6 @@
 import {scheduleWhenIdle} from '../lib/performance/idleWork';
-import CinemaGlass from '../components/ui/CinemaGlass';
-import AppIcon from '../components/ui/AppIcon';
-import StateAccentMotion from '../components/motion/StateAccentMotion';
-import CenteredStateViewport from '../components/motion/CenteredStateViewport';
-
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import FocusedStatusBar from '../components/ui/FocusedStatusBar';
@@ -206,8 +203,6 @@ const Library = () => {
   ]);
 
   const isSelectionMode = isSelectionModeActive || selectedLinks.size > 0;
-  const centerEmptyLibrary =
-    !isTV && !isSelectionMode && !searchOpen && searchTokens.length === 0 && !activeCollection;
 
   useFocusEffect(
     useCallback(() => {
@@ -386,8 +381,8 @@ const Library = () => {
     alignItems: 'center' as const,
     borderRadius: 20,
     justifyContent: 'center' as const,
-    minHeight: 44,
-    minWidth: 44,
+    minHeight: 40,
+    minWidth: 40,
     padding: 4,
   };
 
@@ -417,7 +412,7 @@ const Library = () => {
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
-      style={{flexGrow: 0, marginBottom: 8}}
+      style={{flexGrow: 0, marginBottom: 14}}
       contentContainerStyle={{
         gap: 8,
         paddingLeft: isTV ? 12 : 6,
@@ -461,8 +456,7 @@ const Library = () => {
               borderWidth: 1,
               flexDirection: 'row',
               gap: 7,
-              minHeight: 44,
-              paddingVertical: 6,
+              height: isTV ? 44 : 38,
               paddingLeft: 10,
               paddingRight: 12,
             }}>
@@ -487,12 +481,12 @@ const Library = () => {
               {chip.name}
             </AppText>
             <AppText
-              role="labelMediumEmphasized"
+              role="labelMedium"
               style={{
                 color: selected
                   ? colors.onSecondaryContainer
                   : colors.onSurfaceVariant,
-                fontVariant: ['tabular-nums'],
+                opacity: 0.8,
               }}>
               {chip.count}
             </AppText>
@@ -515,11 +509,10 @@ const Library = () => {
           borderWidth: 1.5,
           flexDirection: 'row',
           gap: 6,
-          minHeight: 44,
-          paddingVertical: 6,
+          height: isTV ? 44 : 38,
           paddingHorizontal: 12,
         }}>
-        <AppIcon name="plus" size={18} color={colors.primary} />
+        <MaterialCommunityIcons name="plus" size={18} color={colors.primary} />
         <AppText role="labelLargeEmphasized" style={{color: colors.primary}}>
           New
         </AppText>
@@ -535,7 +528,6 @@ const Library = () => {
         onLayout={isTV && index === 0 ? updateFirstCardNode : undefined}
         title={item.title}
         poster={item.poster}
-        borderRadius={isTV ? undefined : 10}
         width={itemWidth}
         selected={selectedLinks.has(item.link)}
         selectionMode={isSelectionMode}
@@ -602,7 +594,7 @@ const Library = () => {
               focusScale={1.1}
               focusBorderColor={focusBorderColor}
               style={iconButtonStyle}>
-              <AppIcon
+              <MaterialCommunityIcons
                 name="close"
                 size={26}
                 color={colors.onSurface}
@@ -624,7 +616,7 @@ const Library = () => {
               focusScale={1.1}
               focusBorderColor={focusBorderColor}
               style={iconButtonStyle}>
-              <AppIcon
+              <MaterialCommunityIcons
                 name="select-inverse"
                 size={24}
                 color={colors.onSurfaceVariant}
@@ -638,7 +630,7 @@ const Library = () => {
               focusScale={1.1}
               focusBorderColor={focusBorderColor}
               style={iconButtonStyle}>
-              <AppIcon
+              <MaterialIcons
                 name="select-all"
                 size={24}
                 color={isAllSelected ? colors.primary : colors.onSurface}
@@ -673,8 +665,7 @@ const Library = () => {
                 paddingRight: isTV ? 48 : 6,
               }}>
               <AppText
-                accessibilityRole="header"
-                role={isTV ? 'headlineLargeEmphasized' : 'headlineMediumEmphasized'}
+                role="headlineLargeEmphasized"
                 numberOfLines={1}
                 style={{flexShrink: 1}}
                 className="text-m3-on-background">
@@ -707,8 +698,7 @@ const Library = () => {
                     justifyContent: 'center',
                     width: 36,
                   }}>
-                  {!isTV ? <CinemaGlass dark={!isLightHex(colors.background)} cornerRadius={18} /> : null}
-                  <AppIcon
+                  <MaterialCommunityIcons
                     name={searchOpen ? 'close' : 'magnify'}
                     size={20}
                     color={colors.primary}
@@ -731,8 +721,7 @@ const Library = () => {
                     justifyContent: 'center',
                     width: 36,
                   }}>
-                  {!isTV ? <CinemaGlass dark={!isLightHex(colors.background)} cornerRadius={18} /> : null}
-                  <AppIcon name="sort" size={20} color={colors.primary} />
+                  <MaterialCommunityIcons name="sort" size={20} color={colors.primary} />
                 </TVFocusable>
                 <TVFocusable
                   accessibilityRole="button"
@@ -748,8 +737,7 @@ const Library = () => {
                     justifyContent: 'center',
                     width: 36,
                   }}>
-                  {!isTV ? <CinemaGlass dark={!isLightHex(colors.background)} cornerRadius={18} /> : null}
-                  <AppIcon name="folder-play-outline" size={20} color={colors.primary} />
+                  <MaterialCommunityIcons name="folder-play-outline" size={20} color={colors.primary} />
                 </TVFocusable>
                 {editableCollection ? (
                   <TVFocusable
@@ -769,7 +757,7 @@ const Library = () => {
                       justifyContent: 'center',
                       width: 36,
                     }}>
-                    <AppIcon
+                    <MaterialCommunityIcons
                       name="pencil-outline"
                       size={18}
                       color={colors.primary}
@@ -805,7 +793,7 @@ const Library = () => {
                       paddingHorizontal: isTV ? 14 : 0,
                       width: isTV ? undefined : 36,
                     }}>
-                    <AppIcon
+                    <MaterialCommunityIcons
                       name="checkbox-multiple-marked-outline"
                       size={19}
                       color={colors.primary}
@@ -876,16 +864,12 @@ const Library = () => {
             showsVerticalScrollIndicator={false}
           />
         )) : (
-          <CenteredStateViewport
-            centered={centerEmptyLibrary}
-            bottomClearance={floatingTabBarInset}>
-            <View className={centerEmptyLibrary
-              ? 'items-center justify-center'
-              : 'items-center justify-center mt-12 mb-12 px-6'}>
+          <View className="flex-1">
+            <View className="items-center justify-center mt-16 mb-12 px-6">
               {searchTokens.length > 0 ? (
-                <AppIcon
+                <MaterialCommunityIcons
                   name="magnify-close"
-                  size={48}
+                  size={72}
                   color={colors.onSurfaceVariant}
                 />
               ) : activeCollection ? (
@@ -896,22 +880,14 @@ const Library = () => {
                   tile
                 />
               ) : (
-                <StateAccentMotion
-                  accent="library"
-                  size={48}
-                  color={colors.primary}
-                  compact={!centerEmptyLibrary}
-                  enabled={centerEmptyLibrary}>
-                  <AppIcon
-                    name="bookmark-off-outline"
-                    size={48}
-                    color={colors.onSurfaceVariant}
-                  />
-                </StateAccentMotion>
+                <MaterialCommunityIcons
+                  name="bookmark-off-outline"
+                  size={72}
+                  color={colors.onSurfaceVariant}
+                />
               )}
               <AppText
-                accessibilityRole="header"
-                role="titleMediumEmphasized"
+                role="titleMedium"
                 className="mt-4 text-center"
                 style={{color: colors.onSurface}}>
                 {searchTokens.length > 0
@@ -928,7 +904,7 @@ const Library = () => {
                   : 'Use Save on a title to add it here.'}
               </AppText>
             </View>
-          </CenteredStateViewport>
+          </View>
         )}
       </View>
 
@@ -973,7 +949,7 @@ const Library = () => {
                   minHeight: 36,
                   minWidth: 36,
                 }}>
-                <AppIcon
+                <MaterialIcons
                   name="select-all"
                   size={24}
                   color={
@@ -994,7 +970,7 @@ const Library = () => {
                   minHeight: 36,
                   minWidth: 36,
                 }}>
-                <AppIcon
+                <MaterialCommunityIcons
                   name="select-inverse"
                   size={24}
                   color={colors.onSurfaceVariant}
@@ -1028,7 +1004,7 @@ const Library = () => {
                 paddingHorizontal: 16,
                 paddingVertical: 10,
               }}>
-              <AppIcon
+              <MaterialCommunityIcons
                 name="trash-can-outline"
                 size={20}
                 color={

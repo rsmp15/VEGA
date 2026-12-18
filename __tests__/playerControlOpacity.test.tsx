@@ -1,4 +1,3 @@
-import AppIcon from '../src/components/ui/AppIcon';
 import React from 'react';
 import renderer, {act} from 'react-test-renderer';
 import * as RN from 'react-native';
@@ -17,6 +16,8 @@ import {
   defaultPlayerControlStyle,
 } from '../src/lib/player/controlStyle';
 
+jest.mock('@expo/vector-icons/MaterialCommunityIcons', () => 'CommunityIcon');
+jest.mock('@expo/vector-icons/MaterialIcons', () => 'MaterialIcon');
 jest.mock('../src/lib/tv/useTVFocusBorderColor', () => ({
   useTVFocusBorderColor: () => '#fff',
 }));
@@ -93,7 +94,7 @@ describe('player control opacity', () => {
       );
     });
 
-    const icon = tree.root.findByType(AppIcon);
+    const icon = tree.root.findByType('CommunityIcon' as any);
     expect(icon.props.color).toBe(EXPECTED_FG);
 
     const label = tree.root.findByType(RN.Text);
@@ -188,7 +189,7 @@ describe('player control opacity', () => {
     const backStyle = RN.StyleSheet.flatten(backButton.props.style);
     expect(backStyle.backgroundColor).toBe(controlForegroundColor(OPACITY, 0.12));
     expect(backStyle.borderColor).toBe(controlForegroundColor(OPACITY, 0.22));
-    expect(tree.root.findByType(AppIcon).props.color).toBe(
+    expect(tree.root.findByType('MaterialIcon' as any).props.color).toBe(
       EXPECTED_FG,
     );
 
@@ -228,7 +229,7 @@ describe('player control opacity', () => {
         />,
       );
     });
-    expect(playTree.root.findByType(AppIcon).props.color).toBe(
+    expect(playTree.root.findByType('MaterialIcon' as any).props.color).toBe(
       EXPECTED_FG,
     );
     act(() => playTree.unmount());

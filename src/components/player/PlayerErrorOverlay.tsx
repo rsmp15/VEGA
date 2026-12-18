@@ -1,7 +1,6 @@
-import AppIcon from '../ui/AppIcon';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import React, {useEffect, useState} from 'react';
-import {Clipboard, Platform, Pressable, StyleSheet, View} from 'react-native';
-import Text from '../ui/Text';
+import {Clipboard, Platform, Pressable, StyleSheet, Text, View} from 'react-native';
 import {Toast} from '../../platform/feedback';
 import {TVFocusable} from '../tv';
 import type {PlaybackErrorDetails} from '../../lib/player/playbackErrorRetry';
@@ -32,7 +31,7 @@ function ActionButton({
   hasTVPreferredFocus,
 }: {
   label: string;
-  icon: React.ComponentProps<typeof AppIcon>['name'];
+  icon: React.ComponentProps<typeof MaterialIcons>['name'];
   isTV: boolean;
   backgroundColor: string;
   borderColor?: string;
@@ -50,7 +49,7 @@ function ActionButton({
   ];
   const inner = (
     <View style={styles.buttonContent}>
-      <AppIcon name={icon} size={18} color={textColor} />
+      <MaterialIcons name={icon} size={18} color={textColor} />
       <Text style={[styles.buttonText, {color: textColor}]}>{label}</Text>
     </View>
   );
@@ -120,10 +119,10 @@ export default function PlayerErrorOverlay({
       <View style={styles.card}>
         <View style={styles.headerRow}>
           <View style={styles.iconBadge}>
-            <AppIcon name="error-outline" size={24} color="#F87171" />
+            <MaterialIcons name="error-outline" size={24} color="#F87171" />
           </View>
           <View style={styles.headerText}>
-            <Text role="titleMediumEmphasized" accessibilityRole="alert" style={styles.title}>{error.title}</Text>
+            <Text style={styles.title}>{error.title}</Text>
             {error.codeLabel ? (
               <Text style={styles.codeLabel}>{error.codeLabel}</Text>
             ) : null}
@@ -204,7 +203,7 @@ const styles = StyleSheet.create({
   card: {
     width: '100%',
     maxWidth: 460,
-    backgroundColor: '#131B27',
+    backgroundColor: '#18181B',
     borderRadius: 16,
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.12)',
@@ -219,7 +218,7 @@ const styles = StyleSheet.create({
   iconBadge: {
     width: 42,
     height: 42,
-    borderRadius: 14,
+    borderRadius: 21,
     backgroundColor: 'rgba(248, 113, 113, 0.14)',
     alignItems: 'center',
     justifyContent: 'center',
@@ -229,7 +228,7 @@ const styles = StyleSheet.create({
   },
   title: {
     color: '#FFFFFF',
-    fontSize: 18,
+    fontSize: 17,
     fontWeight: '700',
   },
   codeLabel: {
@@ -240,7 +239,7 @@ const styles = StyleSheet.create({
   },
   summary: {
     color: '#D4D4D8',
-    fontSize: 14,
+    fontSize: 13.5,
     lineHeight: 19,
   },
   actions: {
@@ -260,7 +259,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   buttonText: {
-    fontSize: 14,
+    fontSize: 13.5,
     fontWeight: '600',
   },
 });

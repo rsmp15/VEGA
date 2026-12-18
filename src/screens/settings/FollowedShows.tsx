@@ -3,7 +3,7 @@ import {ActivityIndicator, BackHandler, Image, Platform, View} from 'react-nativ
 import {Toast} from '../../platform/feedback';
 import {useFocusEffect} from '@react-navigation/native';
 import type {NativeStackScreenProps} from '@react-navigation/native-stack';
-import AppIcon from '../../components/ui/AppIcon';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import type {SettingsStackParamList} from '../../App';
 import {SettingsSearchScrollView} from '../../components/ui/SettingsSearchTarget';
 import {useFloatingTabBarInset} from '../../components/navigation/FloatingTabBarInsetContext';
@@ -15,7 +15,6 @@ import SettingsSection from '../../components/ui/SettingsSection';
 import SettingsSwitchRow from '../../components/ui/SettingsSwitchRow';
 import {useSettingsTopBlur} from '../../components/ui/SettingsTopBlur';
 import AppText from '../../components/ui/Text';
-import {settingsType} from '../../components/ui/settingsTypography';
 import {TVFocusable, TVFocusGuide} from '../../components/tv';
 import {useM3Colors} from '../../theme/M3PaletteContext';
 import {isTV} from '../../lib/tv';
@@ -133,7 +132,7 @@ const FollowedShowRow = ({
               alignItems: 'center',
               justifyContent: 'center',
             }}>
-            <AppIcon
+            <MaterialCommunityIcons
               name="television-classic"
               size={22}
               color={colors.onSurfaceVariant}
@@ -142,7 +141,7 @@ const FollowedShowRow = ({
         )}
         <View style={{flex: 1, minWidth: 0}}>
           <AppText
-            role="titleSmallEmphasized"
+            role="titleSmall"
             numberOfLines={1}
             style={{color: colors.onSurface}}>
             {show.title}
@@ -185,7 +184,7 @@ const FollowedShowRow = ({
             borderRadius: 20,
             backgroundColor: colors.errorContainer,
           }}>
-          <AppIcon
+          <MaterialCommunityIcons
             name="information-outline"
             size={20}
             color={colors.onErrorContainer}
@@ -207,7 +206,7 @@ const FollowedShowRow = ({
           borderRadius: 20,
           backgroundColor: autoDownloadEnabled ? colors.primaryContainer : colors.surfaceContainerHighest,
         }}>
-        <AppIcon
+        <MaterialCommunityIcons
           name="download-circle"
           size={20}
           color={autoDownloadEnabled ? colors.onPrimaryContainer : colors.onSurfaceVariant}
@@ -227,7 +226,7 @@ const FollowedShowRow = ({
           borderRadius: 20,
           backgroundColor: colors.surfaceContainerHighest,
         }}>
-        <AppIcon
+        <MaterialCommunityIcons
           name="bell-off-outline"
           size={20}
           color={colors.onSurfaceVariant}
@@ -422,7 +421,7 @@ export default function FollowedShows({navigation}: Props) {
           style={{
             alignItems: 'center',
             flexDirection: 'row',
-            marginBottom: 16,
+            marginBottom: 24,
           }}>
           <TVFocusable
             hasTVPreferredFocus={isTV}
@@ -437,15 +436,15 @@ export default function FollowedShows({navigation}: Props) {
               marginRight: 10,
               width: 44,
             }}>
-            <AppIcon
+            <MaterialCommunityIcons
               name="arrow-left"
               size={28}
               color={colors.onBackground}
             />
           </TVFocusable>
           <AppText
-            accessibilityRole="header" role={isTV ? 'headlineLargeEmphasized' : 'headlineMediumEmphasized'}
-            style={[!isTV && settingsType.subpageTitle, {flexShrink: 1, color: colors.onBackground}]}>
+            role="headlineLargeEmphasized"
+            style={{color: colors.onBackground}}>
             Followed shows
           </AppText>
         </View>
@@ -525,13 +524,13 @@ export default function FollowedShows({navigation}: Props) {
                 paddingVertical: 24,
                 alignItems: 'center',
               }}>
-              <AppIcon
+              <MaterialCommunityIcons
                 name="bell-outline"
                 size={32}
                 color={colors.onSurfaceVariant}
               />
               <AppText
-                role="titleSmallEmphasized"
+                role="titleSmall"
                 style={{color: colors.onSurface, marginTop: 10}}>
                 No followed shows yet
               </AppText>

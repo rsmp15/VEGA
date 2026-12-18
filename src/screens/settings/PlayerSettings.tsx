@@ -6,17 +6,15 @@ import type {NativeStackScreenProps} from '@react-navigation/native-stack';
 import React, {useState, useCallback} from 'react';
 import {View, BackHandler, Platform} from 'react-native';
 import {Toast} from '../../platform/feedback';
-import AppIcon from '../../components/ui/AppIcon';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import type {SettingsStackParamList} from '../../App';
 import {settingsStorage, PLAYER_RESIZE_MODES, SEEK_INTERVAL_OPTIONS, PLAYBACK_SPEED_MIN, PLAYBACK_SPEED_MAX, PLAYBACK_SPEED_STEP} from '../../lib/storage';
 import {torrentManager} from '../../lib/torrentManager';
 import {setVideoIntentsEnabled, supportsVideoIntents} from '../../lib/services/videoIntent';
 import {useM3Colors} from '../../theme/M3PaletteContext';
 import {TVFocusable, TVFocusGuide} from '../../components/tv';
-import {isPlayerPhone} from '../../lib/player/statusBar';
 import {isTV} from '../../lib/tv';
 import AppText from '../../components/ui/Text';
-import {settingsType} from '../../components/ui/settingsTypography';
 import SettingsSection from '../../components/ui/SettingsSection';
 import SettingsPage from '../../components/ui/SettingsPage';
 import SettingsSwitchRow from '../../components/ui/SettingsSwitchRow';
@@ -37,10 +35,6 @@ export default function PlayerSettings({navigation}: Props) {
   }, [navigation]));
   const [defaultResizeMode, setDefaultResizeMode] = useState(() =>
     settingsStorage.getDefaultResizeMode(),
-  );
-  const [showStats, setShowStats] = useState(() => settingsStorage.showPlaybackStats());
-  const [hideStatusBar, setHideStatusBar] = useState(
-    () => settingsStorage.hidePlayerStatusBar?.() ?? true,
   );
   const [autoRotate, setAutoRotate] = useState(() => settingsStorage.isPlayerAutoRotateEnabled());
   const [playbackSpeed, setPlaybackSpeed] = useState(() => settingsStorage.getPlaybackSpeed());
@@ -144,14 +138,14 @@ export default function PlayerSettings({navigation}: Props) {
                 marginRight: 10,
                 width: 44,
               }}>
-              <AppIcon
+              <MaterialCommunityIcons
                 name="arrow-left"
                 size={28}
                 color={colors.onBackground}
               />
             </TVFocusable>
             <AppText
-              accessibilityRole="header" role={isTV ? 'headlineLargeEmphasized' : 'headlineMediumEmphasized'} style={[!isTV && settingsType.subpageTitle, {flexShrink: 1}]}
+              role="headlineLargeEmphasized"
               className="text-m3-on-background">
               Player settings
             </AppText>
@@ -221,26 +215,6 @@ export default function PlayerSettings({navigation}: Props) {
             )}
           </SettingsSection>
           <SettingsSection title="Playback">
-            <SettingsSwitchRow
-              title="Show playback stats"
-              description="Show video dimensions and track bitrate with the controls when available."
-              value={showStats}
-              onValueChange={enabled => {
-                settingsStorage.setShowPlaybackStats(enabled);
-                setShowStats(enabled);
-              }}
-            />
-            {isPlayerPhone() && (
-              <SettingsSwitchRow
-                title="Hide status bar in player"
-                description="Hide the clock and battery during local playback. Casting keeps them visible."
-                value={hideStatusBar}
-                onValueChange={enabled => {
-                  settingsStorage.setHidePlayerStatusBar(enabled);
-                  setHideStatusBar(enabled);
-                }}
-              />
-            )}
             {!isTV && (
               <SettingsSwitchRow
                 title="Auto-rotate"

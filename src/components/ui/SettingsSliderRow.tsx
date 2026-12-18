@@ -1,6 +1,6 @@
 import {SettingsSearchAnchor} from './SettingsSearchTarget';
 import {registerInteractionCommit} from '../../lib/performance/idleWork';
-import AppIcon, {type AppIconName} from './AppIcon';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import {Host, Slider} from '../../platform/controls';
 import {fillMaxWidth} from '../../platform/controlModifiers';
 import React, {useCallback, useRef} from 'react';
@@ -11,19 +11,16 @@ import {useM3Colors, useM3HostTheme} from '../../theme/M3PaletteContext';
 import {isTV} from '../../lib/tv';
 import {TVFocusable} from '../tv/TVFocusable';
 import AppText from './Text';
-import {settingsType} from './settingsTypography';
-import {SettingsRowGlyph, SettingsRowRule} from './SettingsRowChrome';
 
 interface SettingsSliderRowProps {
   title: string;
   description?: string;
-  icon?: AppIconName;
+  icon?: React.ComponentProps<typeof MaterialCommunityIcons>['name'];
   value: number;
   min: number;
   max: number;
   step?: number;
   valueDisplay?: string | number;
-  accessibilityValueText?: string;
   /**
    * Widest text the value can show. The chip keeps this width, so the title
    * and description do not reflow as the value changes. Defaults to `max`.
@@ -43,7 +40,6 @@ const SettingsSliderRow = ({
   max,
   step,
   valueDisplay,
-  accessibilityValueText,
   widestValue,
   onValueChange,
   onValueChangeFinished,
@@ -117,32 +113,45 @@ const SettingsSliderRow = ({
 
   return (
     <SettingsSearchAnchor label={title}>
-      <View className="px-4 py-3">
+      <View
+        className="px-4 py-3"
+        style={{
+          borderBottomColor: colors.outlineVariant,
+          borderBottomWidth: divider ? 1 : 0,
+        }}>
         <View className="flex-row items-center justify-between">
           <View className="flex-row items-center flex-1 mr-2">
-            {icon ? <SettingsRowGlyph name={icon} /> : null}
+            {icon ? (
+              <View
+                className="mr-4 h-10 w-10 items-center justify-center rounded-full"
+                style={{backgroundColor: colors.secondaryContainer}}>
+                <MaterialCommunityIcons
+                  name={icon}
+                  size={21}
+                  color={colors.onSecondaryContainer}
+                  pointerEvents="none"
+                />
+              </View>
+            ) : null}
             <View className="flex-1">
-              <AppText role="titleMedium" className="text-m3-on-surface" style={!isTV ? settingsType.rowTitle : undefined}>
+              <AppText role="bodyLarge" className="text-m3-on-surface">
                 {title}
               </AppText>
               {description ? (
                 <AppText
                   role="bodySmall"
-                  className="mt-0.5 text-m3-on-surface-variant" style={!isTV ? settingsType.rowSubtitle : undefined}>
+                  className="mt-0.5 text-m3-on-surface-variant">
                   {description}
                 </AppText>
               ) : null}
             </View>
           </View>
           <View
-            accessibilityLiveRegion={accessibilityValueText ? 'polite' : undefined}
-            accessibilityLabel={accessibilityValueText ? `${title}: ${accessibilityValueText}` : undefined}
-            accessible={accessibilityValueText ? true : undefined}
             className="items-center rounded-full px-2.5 py-1"
             style={{backgroundColor: colors.surfaceContainerHighest}}>
             <AppText
               role="titleSmall"
-              style={[!isTV && settingsType.rowTitle, {color: colors.primary, fontWeight: isTV ? '700' : '400'}]}>
+              style={{color: colors.primary, fontWeight: '700'}}>
               {display}
             </AppText>
             {/* Zero-height copy of the widest value: keeps the chip at least that
@@ -150,7 +159,7 @@ const SettingsSliderRow = ({
             <AppText
               role="titleSmall"
               aria-hidden
-              style={[!isTV && settingsType.rowTitle, {fontWeight: isTV ? '700' : '400', height: 0, opacity: 0}]}>
+              style={{fontWeight: '700', height: 0, opacity: 0}}>
               {widestValue ?? String(max)}
             </AppText>
           </View>
@@ -179,7 +188,7 @@ const SettingsSliderRow = ({
                 borderRadius={20}
                 focusScale={1.1}
                 accessibilityRole="button"
-                accessibilityLabel={`Decrease ${title}${accessibilityValueText ? `, current: ${accessibilityValueText}` : ''}`}
+                accessibilityLabel={`Decrease ${title}`}
                 style={{
                   width: 44,
                   height: 44,
@@ -188,7 +197,7 @@ const SettingsSliderRow = ({
                   alignItems: 'center',
                   justifyContent: 'center',
                 }}>
-                <AppIcon
+                <MaterialCommunityIcons
                   name="minus"
                   size={24}
                   color={colors.onSurface}
@@ -229,7 +238,7 @@ const SettingsSliderRow = ({
                 borderRadius={20}
                 focusScale={1.1}
                 accessibilityRole="button"
-                accessibilityLabel={`Increase ${title}${accessibilityValueText ? `, current: ${accessibilityValueText}` : ''}`}
+                accessibilityLabel={`Increase ${title}`}
                 style={{
                   width: 44,
                   height: 44,
@@ -238,7 +247,7 @@ const SettingsSliderRow = ({
                   alignItems: 'center',
                   justifyContent: 'center',
                 }}>
-                <AppIcon
+                <MaterialCommunityIcons
                   name="plus"
                   size={24}
                   color={colors.onSurface}
@@ -253,7 +262,6 @@ const SettingsSliderRow = ({
               {...hostTheme}>
               <Slider
                 value={value}
-                valueText={accessibilityValueText}
                 min={min}
                 max={max}
                 steps={steps}
@@ -272,7 +280,6 @@ const SettingsSliderRow = ({
           )}
         </View>
       </View>
-      {divider ? <SettingsRowRule withGlyph={!!icon} /> : null}
     </SettingsSearchAnchor>
   );
 };

@@ -1,4 +1,4 @@
-import AppIcon from '../ui/AppIcon';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import React, {useState} from 'react';
 import {Host, Switch} from '../../platform/controls';
 import {Clipboard, Pressable, View} from 'react-native';
@@ -82,13 +82,13 @@ export const RemoteHeader: React.FC<RemoteHeaderProps> = ({
           borderRadius: 20,
           flexDirection: 'row',
           gap: 8,
-          minHeight: 44,
+          height: 40,
           maxWidth: '70%',
           overflow: 'hidden',
           paddingLeft: 12,
           paddingRight: 8,
         }}>
-        <AppIcon
+        <MaterialCommunityIcons
           name={
             !connectedDevice
               ? 'cast'
@@ -100,12 +100,12 @@ export const RemoteHeader: React.FC<RemoteHeaderProps> = ({
           color={colors.primary}
         />
         <AppText
-          role="labelLargeEmphasized"
+          role="labelLarge"
           numberOfLines={1}
           style={{color: colors.onSurface, flexShrink: 1}}>
           {connectedDevice?.name || 'Choose a device'}
         </AppText>
-        <AppIcon
+        <MaterialCommunityIcons
           name="chevron-down"
           size={20}
           color={colors.onSurfaceVariant}
@@ -179,7 +179,7 @@ const M3Switch: React.FC<{value: boolean; onChange: (value: boolean) => void}> =
 };
 
 const MenuRow: React.FC<{
-  icon: React.ComponentProps<typeof AppIcon>['name'];
+  icon: React.ComponentProps<typeof MaterialCommunityIcons>['name'];
   title: string;
   detail?: string;
   onPress: () => void;
@@ -199,9 +199,9 @@ const MenuRow: React.FC<{
         paddingHorizontal: 24,
         paddingVertical: 8,
       }}>
-      <AppIcon name={icon} size={24} color={colors.onSurfaceVariant} />
+      <MaterialCommunityIcons name={icon} size={24} color={colors.onSurfaceVariant} />
       <View style={{flex: 1}}>
-        <AppText role="titleMedium" style={{color: colors.onSurface}}>
+        <AppText role="bodyLarge" style={{color: colors.onSurface}}>
           {title}
         </AppText>
         {detail ? (

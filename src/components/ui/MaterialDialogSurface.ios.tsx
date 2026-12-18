@@ -16,7 +16,7 @@ export default function MaterialDialogSurface({visible, children, dismissible = 
   return <Modal visible={visible} transparent animationType="fade" onRequestClose={() => {if (dismissible) onDismiss();}}>
     <KeyboardAvoidingView behavior="padding" style={{flex: 1, backgroundColor: '#000b', justifyContent: 'center', alignItems: 'center', paddingHorizontal: 20, paddingTop: insets.top + 12, paddingBottom: insets.bottom + 12}}>
       <Pressable accessible={false} style={StyleSheet.absoluteFill} onPress={() => {if (dismissible) onDismiss();}} />
-      <View accessibilityViewIsModal style={[{backgroundColor: c.surfaceContainerHigh, borderRadius: 20, padding: 20, width: '100%', maxWidth: 440, maxHeight: '90%'}, style]}>{children}</View>
+      <View accessibilityViewIsModal style={[{backgroundColor: c.surfaceContainerHigh, borderRadius: 24, padding: 24, width: '100%', maxWidth: 440, maxHeight: '90%'}, style]}>{children}</View>
     </KeyboardAvoidingView>
   </Modal>;
 }

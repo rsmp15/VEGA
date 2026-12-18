@@ -1,7 +1,6 @@
 import {formatDownloadBytes} from '../lib/downloadFormatting';
 import React, {useEffect, useState} from 'react';
-import {TouchableOpacity, View} from 'react-native';
-import Text from './ui/Text';
+import {Text, TouchableOpacity, View} from 'react-native';
 import {BottomSheetScrollView} from '@gorhom/bottom-sheet';
 import type {Stream} from '../lib/providers/types';
 import {multipartMinimum, probeDownload, type RangeInfo} from '../lib/downloadRangeProbe';
@@ -34,9 +33,9 @@ export default function DownloadPreview({stream, confirm, back}: {
     ['Save to', getDownloadLocationDisplayValue(settingsStorage.getDownloadLocationConfig())],
   ];
   return <BottomSheetScrollView contentContainerStyle={{paddingBottom: 40, gap: 16}}>
-    <Text accessibilityRole="header" role="titleLargeEmphasized" style={{color: colors.onSurface}}>Download details</Text>
+    <Text accessibilityRole="header" style={{fontSize: 21, fontWeight: '700', color: colors.onSurface}}>Download details</Text>
     <View style={{backgroundColor: colors.surfaceContainerHighest, borderRadius: 16, paddingHorizontal: 16}}>
-    {rows.map(([label, value], index) => <View key={label} style={{minHeight: 48, paddingVertical: 10, alignItems: 'center',
+    {rows.map(([label, value], index) => <View key={label} style={{minHeight: 46, paddingVertical: 10, alignItems: 'center',
       borderBottomWidth: index === rows.length - 1 ? 0 : 0.5, borderColor: colors.outlineVariant, flexDirection: 'row', justifyContent: 'space-between', gap: 12}}>
       <Text style={{color: colors.onSurfaceVariant}}>{label}</Text>
       <Text style={{color: colors.onSurface, flexShrink: 1, textAlign: 'right'}}>{value}</Text>

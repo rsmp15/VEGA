@@ -14,7 +14,6 @@ import {
   RefreshControl,
   ScrollView,
   StyleSheet,
-  useWindowDimensions,
   View,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
@@ -24,12 +23,11 @@ import {useBrowsingProvider, useVisibleInstalledProviders} from '../../lib/hooks
 import useTitlePreviewStore from '../../lib/zustand/titlePreviewStore';
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {useFocusEffect, useIsFocused} from '@react-navigation/native';
-import {getCinemaHeroHeight, portraitHomeAnchors, usesPortraitHomeHero} from '../../theme/cinema';
 import SoftTopBlur from '../../components/ui/SoftTopBlur';
 import Animated, {useAnimatedStyle, useSharedValue} from 'react-native-reanimated';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import HomeProviderSearch from '../../components/HomeProviderSearch';
-import HeroOptimized, {HeroTopButton, HeroWordmark} from '../../components/Hero';
+import HeroOptimized, {HeroTopButton} from '../../components/Hero';
 import useContentStore from '../../lib/zustand/contentStore';
 import useHeroStore from '../../lib/zustand/herostore';
 import {syncFromSharedFolder, syncFromSharedFolderIfDue} from '../../lib/sync/syncService';
@@ -56,9 +54,6 @@ import StatusBarScrim from '../../components/ui/StatusBarScrim';
 import {isTV} from '../../lib/tv/constants';
 import useNavigationPreferencesStore from '../../lib/zustand/navigationPreferencesStore';
 import {useFloatingTabBarInset} from '../../components/navigation/FloatingTabBarInsetContext';
-import HomeCategoryBrowse from './components/HomeCategoryBrowse';
-import {usesSplitPhoneTabs} from '../../components/navigation/splitPhoneTabs';
-import {openHomeSettings, type SettingsTabNavigation} from './components/homeSettingsNavigation';
 
 type Props = NativeStackScreenProps<HomeStackParamList, 'Home'>;
 
@@ -85,23 +80,13 @@ const homeRowType = (row: HomeRow) =>
 // ready so fast D-pad presses do not run past the rendered content.
 const HOME_DRAW_DISTANCE = isTV ? 800 : 250;
 
-const Home = ({navigation}: Props) => {
+const Home = ({}: Props) => {
   const holdPreviewActive = useTitlePreviewStore(state => state.activePreview?.dismissOnRelease === true);
   const colors = useM3Colors();
   const ThemeBackdrop = useThemeBackdrop();
   const lightSurface = isLightHex(colors?.background);
   const pinned = Platform.OS === 'ios' && !isTV;
   const {top} = useSafeAreaInsets();
-  const {width: screenWidth, height: screenHeight, fontScale} = useWindowDimensions();
-  const glassTabBar = useNavigationPreferencesStore(state => state.glassTabBar);
-  const showSettingsShortcut = usesSplitPhoneTabs(screenWidth, screenHeight, isTV, glassTabBar);
-  const handleOpenSettings = useCallback(
-    () => openHomeSettings(navigation.getParent<SettingsTabNavigation>()),
-    [navigation],
-  );
-  const portraitCinema = usesPortraitHomeHero(screenWidth, screenHeight, isTV);
-  const heroHeight = getCinemaHeroHeight(screenHeight, fontScale, isTV, screenWidth);
-  const portraitGutter = portraitHomeAnchors(screenWidth, heroHeight).gutter;
   const [searchOpen, setSearchOpen] = useState(false);
   const showMenu = useNavigationPreferencesStore(state => state.showHamburgerMenu ?? true);
   const underlap = useSharedValue(0);
@@ -215,8 +200,8 @@ const Home = ({navigation}: Props) => {
     }
     setStatusBarScrimVisible(offsetY > 12);
     setIsAtTop(offsetY <= 0);
-    setHeroVisible(offsetY < heroHeight);
-  }, [heroHeight, pinned, underlap, overscrollPull]);
+    setHeroVisible(offsetY < 410);
+  }, [pinned, underlap, overscrollPull]);
 
   // Heroes are kept per provider, so a refetch does not pick new ones.
   const heroPosts = useMemo(() => {
@@ -306,54 +291,25 @@ const Home = ({navigation}: Props) => {
     ],
   );
 
-  const providerScope = JSON.stringify([
+  const staged = useStagedHomeRows(rows, JSON.stringify([
     provider.source?.author, provider.source?.url, provider.value, provider.version,
-  ]);
-  const staged = useStagedHomeRows(rows, providerScope, !isTV, isFocused);
+  ]), !isTV, isFocused);
   const providerValue = provider?.value;
-  const browseCatalogs = skeletonCatalog.length ? skeletonCatalog : homeData;
-  const categoryControl = useMemo(() => (
-    <HomeCategoryBrowse
-      key={providerScope}
-      providerScope={providerScope}
-      providerValue={providerValue}
-      catalogs={browseCatalogs}
-      navigation={navigation}
-    />
-  ), [providerScope, providerValue, browseCatalogs, navigation]);
-  const getHomeRowType = useCallback(
-    (row: HomeRow, index: number) => portraitCinema && index === 0
-      ? `lead-${homeRowType(row)}`
-      : homeRowType(row),
-    [portraitCinema],
-  );
   const renderRow = useCallback(
-    ({item, index}: {item: HomeRow; index: number}) => {
-      const shelf = (
-        <Slider
-          isLoading={item.isLoading}
-          title={item.title}
-          posts={item.posts}
-          filter={item.filter}
-          providerValue={providerValue}
-          scrollKey={item.key}
-          error={item.error}
-          deferPosts={item.deferPosts}
-          enableHoldPreview
-          fullArtworkAndTitles
-          homeLead={portraitCinema && index === 0}
-        />
-      );
-      // On portrait phones the real first shelf is the next thing below the
-      // artwork. Keep the same category browser immediately after that shelf.
-      return portraitCinema && index === 0 ? (
-        <View testID="home-portrait-lead-shelf">
-          {shelf}
-          {categoryControl}
-        </View>
-      ) : shelf;
-    },
-    [providerValue, portraitCinema, categoryControl],
+    ({item}: {item: HomeRow}) => (
+      <Slider
+        isLoading={item.isLoading}
+        title={item.title}
+        posts={item.posts}
+        filter={item.filter}
+        providerValue={providerValue}
+        scrollKey={item.key}
+        error={item.error}
+        deferPosts={item.deferPosts}
+        enableHoldPreview
+      />
+    ),
+    [providerValue],
   );
 
   const openDrawer = useCallback(() => {
@@ -436,25 +392,18 @@ const Home = ({navigation}: Props) => {
           isDrawerOpen={isTV ? isDrawerOpen : drawerSceneActive}
           isVisible={heroVisible && !searchOpen}
           onOpenDrawer={openDrawer}
-          onOpenSettings={showSettingsShortcut ? handleOpenSettings : undefined}
         />
-        {!portraitCinema || staged.rows.length === 0 ? categoryControl : null}
-        {showContinueWatching && <ContinueWatching fullArtworkAndTitles />}
+        {showContinueWatching && <ContinueWatching />}
       </>
     ),
     [
       drawerSceneActive,
       heroVisible,
-      handleOpenSettings,
       isDrawerOpen,
       openDrawer,
       pinned,
       searchOpen,
       showContinueWatching,
-      showSettingsShortcut,
-      portraitCinema,
-      staged.rows.length,
-      categoryControl,
     ],
   );
 
@@ -468,7 +417,7 @@ const Home = ({navigation}: Props) => {
     [errorComponent],
   );
 
-  const topIconColor = lightSurface && !isAtTop ? colors.onBackground : '#FFFFFF';
+  const topIconColor = lightSurface && !isAtTop ? colors.onBackground : '#fff';
 
   // Early return for no providers
   if (
@@ -480,14 +429,9 @@ const Home = ({navigation}: Props) => {
       <View className="flex-1 bg-m3-background">
         <ThemeBackdrop />
         <FocusedStatusBar style={lightSurface ? 'dark' : 'light'} />
-        <ScrollView contentContainerStyle={{flexGrow: 1, paddingTop: isTV ? 12 : Math.max(20, top), paddingBottom: isTV ? 0 : floatingTabBarInset}}>
-          {showSettingsShortcut ? (
-            <View style={{alignItems: 'flex-end', paddingHorizontal: 16, paddingBottom: 6}}>
-              <HeroTopButton icon="cog-outline" iconColor={colors.onBackground} label="Settings" onPress={handleOpenSettings} />
-            </View>
-          ) : null}
-          {showContinueWatching && <ContinueWatching localOnly fullArtworkAndTitles />}
-          <View style={{flexGrow: 1, minHeight: isTV ? 400 : undefined}}>
+        <ScrollView contentContainerStyle={{flexGrow: 1, paddingTop: isTV ? 12 : 32, paddingBottom: isTV ? 0 : floatingTabBarInset}}>
+          {showContinueWatching && <ContinueWatching localOnly />}
+          <View style={{flex: 1, minHeight: 400}}>
             {hasInstalledProviders && installedProviders.length === 0 ? (
               <AppText role="bodyLarge" style={{padding: 20, color: colors.onSurfaceVariant}}>
                 Your installed providers are hidden. Change the NSFW provider setting in Preferences.
@@ -557,7 +501,7 @@ const Home = ({navigation}: Props) => {
               onViewableItemsChanged={staged.onViewableItemsChanged}
               renderItem={renderRow}
               keyExtractor={homeRowKey}
-              getItemType={getHomeRowType}
+              getItemType={homeRowType}
               drawDistance={HOME_DRAW_DISTANCE}
               maxItemsInRecyclePool={isTV ? undefined : 4}
               onScrollBeginDrag={() => beginUIInteraction('home-scroll')}
@@ -580,14 +524,9 @@ const Home = ({navigation}: Props) => {
                     <SoftTopBlur solidHeight={top + 36} featherHeight={34} />
                   </Animated.View>
                 )}
-                <Animated.View pointerEvents="box-none" style={[{marginHorizontal: portraitCinema ? portraitGutter : 16, flexDirection: 'row', justifyContent: showMenu && !disableDrawer ? 'space-between' : 'flex-end'}, controlStyle]}>
-                  {portraitCinema && <HeroWordmark cinematic color={topIconColor} />}
+                <Animated.View pointerEvents="box-none" style={[{marginHorizontal: 16, flexDirection: 'row', justifyContent: showMenu && !disableDrawer ? 'space-between' : 'flex-end'}, controlStyle]}>
                   {showMenu && !disableDrawer && <HeroTopButton icon="menu" iconColor={topIconColor} label="Open provider drawer" onPress={openDrawer} />}
-                  {!portraitCinema && <HeroWordmark color={topIconColor} />}
                   <HeroTopButton icon="magnify" iconColor={topIconColor} label={`Search in ${provider.display_name}`} onPress={() => setSearchOpen(true)} />
-                  {showSettingsShortcut ? (
-                    <HeroTopButton icon="cog-outline" iconColor={topIconColor} label="Settings" onPress={handleOpenSettings} />
-                  ) : null}
                 </Animated.View>
                 {(manualRefreshing || pullSpinnerVisible) && (
                   <View

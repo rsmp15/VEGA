@@ -1,11 +1,11 @@
-import AppIcon from '../../../components/ui/AppIcon';
+import {MaterialCommunityIcons} from '@expo/vector-icons';
 import React, {useState} from 'react';
 import {
   ActivityIndicator,
   Image,
+  Text,
   View,
 } from 'react-native';
-import Text from '../../../components/ui/Text';
 import {TVFocusable} from '../../../components/tv';
 import ProviderAdultBadge from '../../../components/ProviderAdultBadge';
 import type {ProviderExtension} from '../../../lib/storage/extensionStorage';
@@ -83,7 +83,7 @@ const ProviderCard = ({
           : active && !isTV
             ? colors.primary
             : colors.outlineVariant,
-        borderRadius: 16,
+        borderRadius: 24,
         borderWidth: isCardFocused ? 3 : active && !isTV ? 2 : 1,
         transform: [{scale: isCardFocused && !isTV ? 1.02 : 1}],
       }}>
@@ -112,7 +112,7 @@ const ProviderCard = ({
             backgroundColor: active
               ? colors.primary
               : colors.surfaceContainerHighest,
-            borderRadius: 12,
+            borderRadius: 18,
           }}>
           {provider.icon ? (
             <Image
@@ -122,7 +122,7 @@ const ProviderCard = ({
               resizeMethod="resize"
             />
           ) : (
-            <AppIcon
+            <MaterialCommunityIcons
               name="web"
               size={32}
               color={active ? colors.onPrimary : colors.onSurface}
@@ -141,7 +141,7 @@ const ProviderCard = ({
               }}>
               <Text
                 style={{
-                  fontSize: 17,
+                  fontSize: 18,
                   fontWeight: 'bold',
                   color: colors.onSurface,
                   flexShrink: 1,
@@ -181,7 +181,7 @@ const ProviderCard = ({
                 {updating ? (
                   <ActivityIndicator size="small" color={colors.onPrimary} />
                 ) : (
-                  <AppIcon
+                  <MaterialCommunityIcons
                     name="update"
                     size={20}
                     color={colors.onPrimary}

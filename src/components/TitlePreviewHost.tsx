@@ -8,7 +8,7 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import AppIcon from './ui/AppIcon';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import Video, {ResizeMode, ViewType, type VideoRef} from 'react-native-video';
 import {isTV} from '../lib/tv';
 import useTitlePreviewStore, {
@@ -98,7 +98,7 @@ function TitlePreviewOverlay({
         style={{
           width: '100%',
           maxWidth: 420,
-          borderRadius: 16,
+          borderRadius: 24,
           overflow: 'hidden',
           backgroundColor: '#000000',
           elevation: 16,
@@ -196,19 +196,19 @@ function TitlePreviewOverlay({
               accessibilityRole="button"
               accessibilityLabel={muted ? 'Unmute preview' : 'Mute preview'}
               onPress={() => setMuted(value => !value)}
-              borderRadius={22}
+              borderRadius={20}
               style={{
                 position: 'absolute',
                 top: 10,
                 right: 10,
-                width: 44,
-                height: 44,
-                borderRadius: 22,
+                width: 38,
+                height: 38,
+                borderRadius: 19,
                 backgroundColor: 'rgba(0, 0, 0, 0.65)',
                 alignItems: 'center',
                 justifyContent: 'center',
               }}>
-              <AppIcon
+              <MaterialCommunityIcons
                 name={muted ? 'volume-off' : 'volume-high'}
                 size={20}
                 color="#FFFFFF"
@@ -235,9 +235,9 @@ function TitlePreviewOverlay({
                 seek(timeAt(nativeEvent.locationX));
               }}
               onResponderTerminate={() => {isScrubbing.current = false;}}
-              style={{position: 'absolute', left: 14, right: 14, bottom: 0, height: 44, justifyContent: 'center'}}>
-              <View pointerEvents="none" style={{height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.45)'}}>
-                <View style={{width: `${Math.min(100, position / duration * 100)}%`, height: 4, borderRadius: 2, backgroundColor: '#BDDBFF'}} />
+              style={{position: 'absolute', left: 14, right: 14, bottom: 0, height: 36, justifyContent: 'center'}}>
+              <View pointerEvents="none" style={{height: 3, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.45)'}}>
+                <View style={{width: `${Math.min(100, position / duration * 100)}%`, height: 3, borderRadius: 2, backgroundColor: '#FFFFFF'}} />
               </View>
             </View>
           ) : null}

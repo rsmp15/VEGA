@@ -2,7 +2,7 @@ import {
   ImportAction,
   MetadataPicker,
 } from '../components/metadata/MetadataPicker';
-import AppIcon from '../components/ui/AppIcon';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import LibraryIcon from '../components/library/LibraryIcon';
 import {Host, Switch} from '../platform/controls';
 import React, {useEffect, useRef, useState} from 'react';
@@ -95,7 +95,7 @@ function ImportReview({
           justifyContent: 'space-between',
           marginBottom: 20,
         }}>
-        <AppText accessibilityRole="header" role="titleLargeEmphasized" style={{color: colors.onSurface}}>
+        <AppText role="titleLarge" style={{color: colors.onSurface}}>
           {onSkip ? `Import ${index + 1} of ${total}` : 'Import title'}
         </AppText>
         <ImportAction label="Cancel" onPress={onCancel} />
@@ -105,7 +105,7 @@ function ImportReview({
         accessible={false}
         contentContainerStyle={{gap: 24, paddingBottom: 24}}>
         <View style={{gap: 6}}>
-          <AppText accessibilityRole="header" role="headlineSmallEmphasized" style={{color: colors.onSurface}}>
+          <AppText role="headlineSmall" style={{color: colors.onSurface}}>
             {title.name}
           </AppText>
           <AppText style={{color: colors.onSurfaceVariant}}>
@@ -120,7 +120,7 @@ function ImportReview({
             borderRadius: 20,
             gap: 16,
           }}>
-          <AppText role="titleMediumEmphasized" style={{color: colors.onSurface}}>
+          <AppText role="titleMedium" style={{color: colors.onSurface}}>
             Movie or series
           </AppText>
           {metadata ? (
@@ -132,7 +132,7 @@ function ImportReview({
                 />
               )}
               <View style={{flex: 1, gap: 6}}>
-                <AppText accessibilityRole="header" role="titleLargeEmphasized" style={{color: colors.onSurface}}>
+                <AppText role="titleLarge" style={{color: colors.onSurface}}>
                   {metadata.title}
                 </AppText>
                 <AppText style={{color: colors.onSurfaceVariant}}>
@@ -184,7 +184,7 @@ function ImportReview({
             backgroundColor: colors.surfaceContainer,
           }}>
           <View style={{flex: 1, gap: 4}}>
-            <AppText role="titleMediumEmphasized" style={{color: colors.onSurface}}>
+            <AppText role="titleMedium" style={{color: colors.onSurface}}>
               Metadata names
             </AppText>
             <AppText role="bodySmall" style={{color: colors.onSurfaceVariant}}>
@@ -214,7 +214,7 @@ function ImportReview({
           </View>
         </TVFocusable>
         <View style={{gap: 14}}>
-          <AppText role="titleMediumEmphasized" style={{color: colors.onSurface}}>
+          <AppText role="titleMedium" style={{color: colors.onSurface}}>
             Save to library
           </AppText>
           <View style={{gap: 8}}>
@@ -255,11 +255,11 @@ function ImportReview({
                     tile
                   />
                   <AppText
-                    role="titleMediumEmphasized"
+                    role="titleMedium"
                     style={{flex: 1, color: colors.onSurface}}>
                     {collection.name}
                   </AppText>
-                  <AppIcon
+                  <MaterialCommunityIcons
                     name={
                       selected
                         ? 'checkbox-marked-circle'
@@ -432,7 +432,7 @@ export default function LocalContent({
               onPress={() => navigation.goBack()}
             />
             <AppText
-              accessibilityRole="header" role="headlineSmallEmphasized"
+              role="headlineSmall"
               style={{color: colors.onSurface, flex: 1}}>
               Import local content
             </AppText>
@@ -441,18 +441,19 @@ export default function LocalContent({
             focusable={false}
             accessible={false}
             style={{flex: 1}}
-            contentContainerStyle={{gap: 16, paddingBottom: 24}}>
+            contentContainerStyle={{gap: 24, paddingBottom: 12}}>
             <AppText style={{color: colors.onSurfaceVariant}}>
-              Choose a folder to add titles to Library. You can review artwork and categories before importing.
+              Add your movies and series to Library. Choose their artwork and a
+              library category after selecting the folder.
             </AppText>
             <View
               style={{
                 backgroundColor: colors.surfaceContainer,
-                borderRadius: 16,
-                padding: 16,
+                borderRadius: 24,
+                padding: 20,
                 gap: 12,
               }}>
-              <AppText accessibilityRole="header" role="titleLargeEmphasized" style={{color: colors.onSurface}}>
+              <AppText role="titleLarge" style={{color: colors.onSurface}}>
                 One movie or series
               </AppText>
               <AppText style={{color: colors.onSurfaceVariant}}>
@@ -470,11 +471,11 @@ export default function LocalContent({
             <View
               style={{
                 backgroundColor: colors.surfaceContainer,
-                borderRadius: 16,
-                padding: 16,
+                borderRadius: 24,
+                padding: 20,
                 gap: 12,
               }}>
-              <AppText accessibilityRole="header" role="titleLargeEmphasized" style={{color: colors.onSurface}}>
+              <AppText role="titleLarge" style={{color: colors.onSurface}}>
                 Several movies or series
               </AppText>
               <AppText style={{color: colors.onSurfaceVariant}}>
@@ -493,10 +494,10 @@ export default function LocalContent({
               style={{
                 backgroundColor: colors.surfaceContainer,
                 borderRadius: 20,
-                padding: 16,
+                padding: 20,
                 gap: 12,
               }}>
-              <AppText role="titleMediumEmphasized" style={{color: colors.onSurface}}>
+              <AppText role="titleMedium" style={{color: colors.onSurface}}>
                 How to arrange your folders
               </AppText>
               <AppText style={{color: colors.onSurfaceVariant}}>

@@ -1,7 +1,6 @@
-import AppIcon from './ui/AppIcon';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import React, {useEffect, useRef, useState} from 'react';
-import {Pressable, View} from 'react-native';
-import Text from './ui/Text';
+import {Pressable, Text, View} from 'react-native';
 import {useTVFocusBorderColor} from '../lib/tv/useTVFocusBorderColor';
 
 /** Largest delay either way, in milliseconds. */
@@ -37,7 +36,7 @@ export const formatDelay = (delayMs: number) =>
   `${delayMs > 0 ? '+' : ''}${(delayMs / 1000).toFixed(2)}s`;
 
 type RoundButtonProps = {
-  icon: string;
+  icon: keyof typeof MaterialIcons.glyphMap;
   accessibilityLabel: string;
   accentColor: string;
   palette: PlayerDelayPalette;
@@ -108,7 +107,7 @@ const RoundButton = ({
         opacity: hidden && !focused ? 0 : isDisabled ? 0.35 : 1,
         width: 38,
       }}>
-      <AppIcon name={icon} size={20} color={palette.text} />
+      <MaterialIcons name={icon} size={20} color={palette.text} />
     </Pressable>
   );
 };
@@ -119,7 +118,7 @@ type PlayerDelayControlProps = {
   laterLabel: string;
   /** What a negative value does, e.g. "Text shows earlier". */
   earlierLabel: string;
-  icon: string;
+  icon: keyof typeof MaterialIcons.glyphMap;
   delayMs: number;
   accentColor: string;
   onChange: (delayMs: number) => void;
@@ -182,7 +181,7 @@ const PlayerDelayControl = ({
         borderColor: palette.border,
         borderWidth: 1,
       }}>
-      <AppIcon
+      <MaterialIcons
         name={icon}
         size={21}
         color={delayMs === 0 ? palette.muted : accentColor}

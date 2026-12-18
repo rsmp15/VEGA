@@ -1,5 +1,5 @@
 import {NavigationContext} from '@react-navigation/native';
-import AppIcon from './ui/AppIcon';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import React from 'react';
 import {
   Image,
@@ -65,8 +65,6 @@ interface MediaPosterCardProps {
   borderRadius?: number;
   tag?: string;
   cornerTag?: string;
-  /** Home: keep all art and let the captions wrap beneath it. */
-  fullArtworkAndTitles?: boolean;
   selected?: boolean;
   selectionMode?: boolean;
   hasTVPreferredFocus?: boolean;
@@ -118,7 +116,6 @@ const MediaPosterCardBase = React.forwardRef<View, MediaPosterCardProps>(
       borderRadius,
       tag,
       cornerTag,
-      fullArtworkAndTitles = false,
       selected = false,
       selectionMode = false,
       hasTVPreferredFocus = false,
@@ -151,13 +148,7 @@ const MediaPosterCardBase = React.forwardRef<View, MediaPosterCardProps>(
       hasTVPreferredFocus,
     });
     const [isFocused, setIsFocused] = React.useState(false);
-    const posterAspectRatio = parseAspectRatio(aspectRatio, 2 / 3);
-    // Keep Home shelves bounded even when a provider supplies a banner or
-    // unusual aspect ratio. Contain shows the entire image inside the frame.
-    const activeAspectRatio = fullArtworkAndTitles
-      ? Math.min(16 / 9, Math.max(2 / 3, posterAspectRatio))
-      : posterAspectRatio;
-    const showSelectionBehindCaption = selected && !fullArtworkAndTitles;
+    const activeAspectRatio = parseAspectRatio(aspectRatio, 2 / 3);
     const activeBorderRadius =
       typeof borderRadius === 'number' && borderRadius >= 0 ? borderRadius : 18;
     const activeTag = cornerTag || tag;
@@ -255,7 +246,7 @@ const MediaPosterCardBase = React.forwardRef<View, MediaPosterCardProps>(
                 },
               ],
               borderRadius: activeBorderRadius + 4,
-              backgroundColor: showSelectionBehindCaption
+              backgroundColor: selected
                 ? colors.primaryContainer
                 : 'transparent',
               padding: selected ? 4 : 0,
@@ -270,9 +261,7 @@ const MediaPosterCardBase = React.forwardRef<View, MediaPosterCardProps>(
               <>
                 <View
                   style={{
-                    backgroundColor: fullArtworkAndTitles && poster
-                      ? 'transparent'
-                      : colors.surfaceContainerHigh,
+                    backgroundColor: colors.surfaceContainerHigh,
                     borderRadius: activeBorderRadius,
                     overflow: 'hidden',
                     width: selected ? width - 8 : width,
@@ -333,7 +322,7 @@ const MediaPosterCardBase = React.forwardRef<View, MediaPosterCardProps>(
                           : 'rgba(255,255,255,0.6)',
                       }}>
                       {selected ? (
-                        <AppIcon
+                        <MaterialCommunityIcons
                           name="check"
                           size={14}
                           color={colors.onPrimary}
@@ -345,7 +334,7 @@ const MediaPosterCardBase = React.forwardRef<View, MediaPosterCardProps>(
                   {poster ? (
                     <Image
                       source={{uri: poster}}
-                      resizeMode={fullArtworkAndTitles ? 'contain' : 'cover'}
+                      resizeMode="cover"
                       // Decode at card size. Android otherwise decodes remote
                       // images at full resolution, which wastes memory and
                       // causes jank while scrolling on low-end phones and TVs.
@@ -390,14 +379,14 @@ const MediaPosterCardBase = React.forwardRef<View, MediaPosterCardProps>(
                   ) : null}
                 </View>
                 <AppText
-                  role={isTV ? "labelMediumEmphasized" : "labelMedium"}
-                  ellipsizeMode={fullArtworkAndTitles ? undefined : 'tail'}
-                  numberOfLines={fullArtworkAndTitles ? undefined : 1}
+                  role="labelMediumEmphasized"
+                  ellipsizeMode="tail"
+                  numberOfLines={1}
                   style={{
-                    color: showSelectionBehindCaption
+                    color: selected
                       ? colors.onPrimaryContainer
                       : colors.onSurface,
-                    marginTop: selected ? 4 : 6,
+                    marginTop: selected ? 4 : 7,
                     marginHorizontal: selected ? 4 : 0,
                   }}>
                   {title}
@@ -405,10 +394,10 @@ const MediaPosterCardBase = React.forwardRef<View, MediaPosterCardProps>(
                 {subtitle ? (
                   <AppText
                     role="labelSmall"
-                    ellipsizeMode={fullArtworkAndTitles ? undefined : 'tail'}
-                    numberOfLines={fullArtworkAndTitles ? undefined : 1}
+                    ellipsizeMode="tail"
+                    numberOfLines={1}
                     style={{
-                      color: showSelectionBehindCaption
+                      color: selected
                         ? colors.onPrimaryContainer
                         : colors.onSurfaceVariant,
                       marginTop: 1,

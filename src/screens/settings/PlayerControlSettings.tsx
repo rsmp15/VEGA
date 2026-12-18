@@ -5,9 +5,8 @@ import {BackHandler, View, findNodeHandle} from 'react-native';
 import type {SettingsStackParamList} from '../../App';
 import PlayerControlArrangement from '../../components/PlayerControlArrangement';
 import AppText from '../../components/ui/Text';
-import {settingsType} from '../../components/ui/settingsTypography';
 import {useSettingsTopBlur} from '../../components/ui/SettingsTopBlur';
-import AppIcon from '../../components/ui/AppIcon';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import {TVFocusable, TVFocusGuide} from '../../components/tv';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import type {PlayerControl} from '../../components/PlayerControlBar';
@@ -63,9 +62,9 @@ export default function PlayerControlSettings({navigation}: Props) {
             nextFocusDown={entryHandle} hasTVPreferredFocus={isTV} accessibilityLabel="Go back"
             accessibilityRole="button" onPress={() => navigation.goBack()} borderRadius={22}
             style={{alignItems: 'center', height: 44, justifyContent: 'center', marginRight: 10, width: 44}}>
-            <AppIcon name="arrow-left" size={28} color={colors.onBackground} />
+            <MaterialCommunityIcons name="arrow-left" size={28} color={colors.onBackground} />
           </TVFocusable>
-          <AppText accessibilityRole="header" role={isTV ? 'headlineLargeEmphasized' : 'headlineMediumEmphasized'} className="text-m3-on-background" style={[!isTV && settingsType.subpageTitle, {flex: 1}]}>
+          <AppText role="headlineLargeEmphasized" className="text-m3-on-background" style={{flex: 1}}>
             Control layout
           </AppText>
         </View>

@@ -1,5 +1,4 @@
 import {getPlayerOrientation} from './lib/player/playerOrientation';
-import {vegaFontFamily} from './theme/typography';
 import type {SettingsSearchParams} from './components/ui/SettingsSearchTarget';
 import {
   navigationWorkListeners,
@@ -31,7 +30,7 @@ import {
   type BottomTabBarProps,
 } from '@react-navigation/bottom-tabs';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
-import AppIcon from './components/ui/AppIcon';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import 'react-native-reanimated';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import WebView from './screens/WebView';
@@ -39,10 +38,6 @@ import SearchResults from './screens/SearchResults';
 // import DisableProviders from './screens/settings/DisableProviders';
 import About, {checkForUpdate, startMandatoryGithubUpdate} from './screens/settings/About';
 import {hideBootSplash, SPLASH_FALLBACK_HIDE_MS} from './lib/utils/bootSplash';
-import {watchDownloadNetwork, restrictDownloadStarts} from './lib/downloadNetwork';
-import {ReducedMotionConfig, ReduceMotion} from 'react-native-reanimated';
-import {AppMotionContext, useMotionPreference, useAppReducedMotion} from './lib/hooks/useAppReducedMotion';
-import {hideLocalStatusBar} from './lib/player/statusBar';
 import {SystemBars} from 'react-native-edge-to-edge';
 import {StatusBar} from 'expo-status-bar';
 import {enableFreeze, enableScreens} from 'react-native-screens';
@@ -52,6 +47,8 @@ import PlayerControlSettings from './screens/settings/PlayerControlSettings';
 import Appearance from './screens/settings/Appearance';
 import DataManagement from './screens/settings/DataManagement';
 import FollowedShows from './screens/settings/FollowedShows';
+import {retryTracking} from './lib/tracking/registry';
+import DiscordPresence from './screens/settings/DiscordPresence';
 import {M3ThemeProvider, useM3Colors, useM3HostTheme} from './theme/M3ThemeProvider';
 import {AppState, Linking, LogBox, Platform, useWindowDimensions, View} from 'react-native';
 import {vegaCastService} from './lib/remote/vegaCastService';
@@ -73,6 +70,7 @@ import {
 import {settingsStorage, migrateWatchProgressFromCacheStorage} from './lib/storage';
 import {SettingsKeys} from './lib/storage/settingsKeys';
 import {syncParallelStreaming} from './lib/parallelStreaming';
+import {clearDiscordPresence, setExploringPresence} from './lib/discord/discordPresence';
 import {updateProvidersService} from './lib/services/UpdateProviders';
 import {checkStartupNotice} from './lib/services/startupNotice';
 import {checkAndEnforceMandatoryUpdate} from './lib/services/mandatoryUpdate';
@@ -253,6 +251,9 @@ export type RootStackParamList = {
   Player: {
     linkIndex: number;
     episodeList: EpisodeLink[];
+    isAnime?: boolean;
+    imdbId?: string;
+    tmdbId?: number | string;
     directUrl?: string;
     localContent?: boolean;
     externalVideo?: {mimeType: string};
@@ -263,6 +264,7 @@ export type RootStackParamList = {
       logo?: string;
       poster?: string;
       background?: string;
+      metaPoster?: string;
     };
     file?: string;
     providerValue?: string;
@@ -304,6 +306,7 @@ export type SettingsStackParamList = {
   DownloadsStack: undefined;
   DataManagement: SettingsSearchParams;
   FollowedShows: SettingsSearchParams;
+  DiscordPresence: SettingsSearchParams;
   Info: {link: string; provider?: string; poster?: string; refreshToken?: number};
 };
 
@@ -431,20 +434,20 @@ const rootStackScreenOptions = {
 
 const NAVIGATION_FONTS = {
   regular: {
-    fontFamily: vegaFontFamily('ui', '400') ?? 'System',
+    fontFamily: 'Inter_400Regular',
     fontWeight: '400' as const,
   },
   medium: {
-    fontFamily: vegaFontFamily('ui', '500') ?? 'System',
+    fontFamily: 'Inter_500Medium',
     fontWeight: '500' as const,
   },
   bold: {
-    fontFamily: vegaFontFamily('ui', '700') ?? 'System',
+    fontFamily: 'Inter_700Bold',
     fontWeight: '700' as const,
   },
   heavy: {
-    fontFamily: vegaFontFamily('ui', '700') ?? 'System',
-    fontWeight: '700' as const,
+    fontFamily: 'Inter_800ExtraBold',
+    fontWeight: '800' as const,
   },
 };
 
@@ -463,7 +466,7 @@ const playerScreenOptions = ({route}: {route: {params?: object}}) => {
       autoRotate,
       manual: autoRotate ? null : settingsStorage.getPlayerManualOrientation(),
     }),
-    statusBarHidden: isTV || (!isRemotePortrait && hideLocalStatusBar()),
+    statusBarHidden: isTV || !isRemotePortrait,
     navigationBarHidden: isTV || !isRemotePortrait,
     autoHideHomeIndicator: isTV || !isRemotePortrait,
   };
@@ -484,12 +487,12 @@ const logScreenView = async () => {
 };
 
 type TabIconProps = {focused: boolean; color: string; size: number};
-type TabIconName = React.ComponentProps<typeof AppIcon>['name'];
+type TabIconName = React.ComponentProps<typeof MaterialCommunityIcons>['name'];
 
 const makeTabIcon =
   (focusedName: TabIconName, unfocusedName: TabIconName) =>
   ({focused, color, size}: TabIconProps) => (
-    <AppIcon
+    <MaterialCommunityIcons
       name={focused ? focusedName : unfocusedName}
       color={color}
       size={size}
@@ -546,18 +549,11 @@ function TabScreenInsetProvider({
   );
 }
 
-function useMenuStackOptions() {
-  const reduce = useAppReducedMotion();
-  return useMemo(() => reduce
-    ? {...menuStackScreenOptions, animation: 'none' as const}
-    : menuStackScreenOptions, [reduce]);
-}
-
 function HomeStackScreen() {
   return (
     <HomeStack.Navigator
       screenListeners={navigationWorkListeners}
-      screenOptions={useMenuStackOptions()}>
+      screenOptions={menuStackScreenOptions}>
       <HomeStack.Screen name="Home" component={Home} />
       <HomeStack.Screen name="Info" component={Info} />
       <HomeStack.Screen name="ScrollList" component={ScrollList} />
@@ -570,7 +566,7 @@ function SearchStackScreen() {
   return (
     <SearchStack.Navigator
       screenListeners={navigationWorkListeners}
-      screenOptions={useMenuStackOptions()}>
+      screenOptions={menuStackScreenOptions}>
       <SearchStack.Screen name="Search" component={Search} />
       <SearchStack.Screen name="ScrollList" component={ScrollList} />
       <SearchStack.Screen name="Info" component={Info} />
@@ -584,7 +580,7 @@ function WatchListStackScreen() {
   return (
     <WatchListStack.Navigator
       screenListeners={navigationWorkListeners}
-      screenOptions={useMenuStackOptions()}>
+      screenOptions={menuStackScreenOptions}>
       <WatchListStack.Screen name="WatchList" component={Library} />
       <WatchListStack.Screen name="LocalContent" component={LocalContent} />
       <WatchListStack.Screen name="Info" component={Info} />
@@ -596,7 +592,7 @@ function DownloadsStackScreen() {
   return (
     <DownloadsStack.Navigator
       screenListeners={navigationWorkListeners}
-      screenOptions={useMenuStackOptions()}>
+      screenOptions={menuStackScreenOptions}>
       <DownloadsStack.Screen name="Downloads" component={Downloads} />
       <DownloadsStack.Screen
         name="DownloadedDetails"
@@ -621,7 +617,7 @@ function SettingsStackScreen() {
     <SettingsStack.Navigator
       initialRouteName="Settings"
       screenListeners={navigationWorkListeners}
-      screenOptions={useMenuStackOptions()}>
+      screenOptions={menuStackScreenOptions}>
       <SettingsStack.Screen name="Settings" component={Settings} />
       <SettingsStack.Screen
         name="Appearance"
@@ -643,6 +639,11 @@ function SettingsStackScreen() {
       <SettingsStack.Screen
         name="FollowedShows"
         component={FollowedShows}
+        options={subpageOptions}
+      />
+      <SettingsStack.Screen
+        name="DiscordPresence"
+        component={DiscordPresence}
         options={subpageOptions}
       />
       <SettingsStack.Screen
@@ -678,7 +679,6 @@ type TabScreenLayoutProps = Parameters<
 >[0];
 
 function TabStack() {
-  const reducedMotion = useAppReducedMotion();
   // Native tab retention can leave inactive Screen roots above Home on Android.
   // On iOS, detaching or fading tabs during fast tab switches can blank nested stacks.
   const insets = useSafeAreaInsets();
@@ -691,20 +691,23 @@ function TabStack() {
   const hideGlassTabBarInSubpages = useNavigationPreferencesStore(
     state => state.hideGlassTabBarInSubpages,
   );
+  const showTabBarLabels = useNavigationPreferencesStore(
+    state => state.showTabBarLabels,
+  );
   const floatingTabBarInset =
     !isLargeScreen && glassTabBar
-      ? getGlassTabBarClearance(insets.bottom, false, true)
+      ? getGlassTabBarClearance(insets.bottom, showTabBarLabels)
       : 0;
   const screenOptions = useMemo(
     () => ({
-      animation: isTV && !reducedMotion ? ('shift' as const) : ('none' as const),
+      animation: isTV ? ('shift' as const) : ('none' as const),
       popToTopOnBlur: isTV ? true : false,
       tabBarPosition: isLargeScreen ? ('left' as const) : ('bottom' as const),
       headerShown: false,
       freezeOnBlur: Platform.OS !== 'ios',
       tabBarHideOnKeyboard: true,
     }),
-    [isLargeScreen, reducedMotion],
+    [isLargeScreen],
   );
   const useAndroidBlurTarget = Platform.OS === 'android' && !isTV;
   const useGlassOverlay = !isLargeScreen && glassTabBar;
@@ -802,8 +805,6 @@ function ThemedAppShell({
   onStateChange: () => void;
 }) {
   const colors = useM3Colors();
-  const preferLessMotion = useNavigationPreferencesStore(state => state.reduceMotion);
-  const reducedMotion = useMotionPreference(preferLessMotion);
   const hostTheme = useM3HostTheme();
   const isDark = hostTheme.colorScheme === 'dark';
 
@@ -825,7 +826,6 @@ function ThemedAppShell({
 
   return (
     <>
-      <ReducedMotionConfig mode={reducedMotion ? ReduceMotion.Always : ReduceMotion.System} />
       <SystemBars style={isDark ? 'light' : 'dark'} />
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <AppDialogHost />
@@ -833,24 +833,22 @@ function ThemedAppShell({
         <QueryClientProvider client={queryClient}>
           <GestureHandlerRootView
             style={{flex: 1, backgroundColor: colors.background}}>
-            <AppMotionContext.Provider value={reducedMotion}>
-              <NavigationContainer
-                ref={navigationRef}
-                onReady={onReady}
-                onStateChange={onStateChange}
-                theme={navigationTheme}>
-                <Stack.Navigator
-                  screenListeners={navigationWorkListeners}
-                  screenOptions={reducedMotion ? {...rootStackScreenOptions, animation: 'none'} : rootStackScreenOptions}>
-                  <Stack.Screen name="TabStack" component={TabStack} />
-                  <Stack.Screen
-                    name="Player"
-                    component={Player}
-                    options={playerScreenOptions}
-                  />
-                </Stack.Navigator>
-              </NavigationContainer>
-            </AppMotionContext.Provider>
+            <NavigationContainer
+              ref={navigationRef}
+              onReady={onReady}
+              onStateChange={onStateChange}
+              theme={navigationTheme}>
+              <Stack.Navigator
+                screenListeners={navigationWorkListeners}
+                screenOptions={rootStackScreenOptions}>
+                <Stack.Screen name="TabStack" component={TabStack} />
+                <Stack.Screen
+                  name="Player"
+                  component={Player}
+                  options={playerScreenOptions}
+                />
+              </Stack.Navigator>
+            </NavigationContainer>
             {/* Global WAF / captcha solving dialog, triggered by providers via
               providerContext.openWebView */}
             <VerificationConsentDialog />
@@ -901,8 +899,6 @@ const App = () => {
 
   // Reconcile downloads once the store hydrates, then start shared folder sync.
   useEffect(() => {
-    let mounted = true;
-    let stopNetwork: (() => void) | undefined;
     let reconciled = false;
     const reconcile = () => {
       if (reconciled) {
@@ -910,39 +906,28 @@ const App = () => {
       }
       reconciled = true;
       reconcileDownloadState()
-        .then(() => {
-          if (!mounted) return;
-          const wake = () => {
-            const {scheduleQueuedDownloads} = require('./lib/downloadManager') as typeof import('./lib/downloadManager');
-            scheduleQueuedDownloads().catch(console.error);
-          };
-          const unwatch = watchDownloadNetwork(wake);
-          const listener = AppState.addEventListener('change', state => {
-            if (state === 'active' && restrictDownloadStarts()) wake();
-          });
-          stopNetwork = () => {
-            unwatch();
-            listener.remove();
-          };
-          return initializeSyncService();
-        })
+        .then(() => initializeSyncService())
         .catch(error => console.error('Download startup failed:', error));
     };
 
-    const unsubscribe = useDownloadsStore.persist.onFinishHydration(reconcile);
-    if (useDownloadsStore.persist.hasHydrated()) reconcile();
-    return () => {
-      mounted = false;
-      unsubscribe();
-      stopNetwork?.();
-    };
+    if (useDownloadsStore.persist.hasHydrated()) {
+      reconcile();
+      return;
+    }
+    return useDownloadsStore.persist.onFinishHydration(reconcile);
   }, []);
 
   // One AppState listener and one timer. They were registered twice, so every
   // foreground, background and 30 s tick ran the sync twice.
   useEffect(() => {
+    if (AppState.currentState === 'active') {
+      retryTracking();
+      void setExploringPresence();
+    }
     const subscription = AppState.addEventListener('change', state => {
       if (state === 'active') {
+        retryTracking();
+        void setExploringPresence();
         endUIInteraction('app-background');
         cancelScheduledMigrationSnapshotSync();
         reconcileCompletedDownloadOutputs().catch(error =>
@@ -954,6 +939,7 @@ const App = () => {
           );
         }
       } else {
+        void clearDiscordPresence();
         beginUIInteraction('app-background');
         flushInteractionCommits();
         if (settingsStorage.isSyncEnabled()) {
@@ -973,6 +959,7 @@ const App = () => {
       subscription.remove();
       clearInterval(interval);
       cancelScheduledMigrationSnapshotSync();
+      void clearDiscordPresence();
     };
   }, []);
 
@@ -1217,6 +1204,10 @@ const App = () => {
     }
     // Hide bootsplash
     await hideBootSplash({fade: true});
+    if (AppState.currentState === 'active') {
+      retryTracking();
+      void setExploringPresence();
+    }
     const initialSource = pendingAddSource ?? (await getInitialSourceIntent());
     if (initialSource) {
       openAddSourceScreen(initialSource);

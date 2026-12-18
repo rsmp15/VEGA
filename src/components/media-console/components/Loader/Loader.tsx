@@ -9,8 +9,8 @@ interface LoaderProps {
 
 export const Loader = ({ color }: LoaderProps) => {
   return (
-    <View accessible accessibilityRole="progressbar" accessibilityLabel="Loading video" style={styles.container}>
-      <LoadingIndicator color={color} size={44} />
+    <View style={styles.container}>
+      <LoadingIndicator color={color} size={58} />
     </View>
   );
 };

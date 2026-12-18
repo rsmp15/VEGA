@@ -17,29 +17,13 @@ const hasIosGooglePlist = fs.existsSync(
 );
 const tmdbApiKey =
   process.env.TMDB_API_KEY || process.env.EXPO_PUBLIC_TMDB_API_KEY || '';
+const traktClientId =
+  process.env.TRAKT_CLIENT_ID || process.env.EXPO_PUBLIC_TRAKT_CLIENT_ID || '';
 const proxyApiUrl =
   process.env.PROXY_API_URL ||
   process.env.EXPO_PUBLIC_PROXY_API_URL ||
   process.env.META_PROXY_URL ||
   '';
-
-const vegaFontFamilies = [
-  {
-    fontFamily: 'Inter',
-    fontDefinitions: [
-      {path: './assets/fonts/Inter-Regular.ttf', weight: 400},
-      {path: './assets/fonts/Inter-Medium.ttf', weight: 500},
-      {path: './assets/fonts/Inter-Bold.ttf', weight: 700},
-    ],
-  },
-  {
-    fontFamily: 'Inter Display',
-    fontDefinitions: [
-      {path: './assets/fonts/InterDisplay-Medium.ttf', weight: 500},
-      {path: './assets/fonts/InterDisplay-Bold.ttf', weight: 700},
-    ],
-  },
-];
 
 module.exports = () => {
   const {isPlayStore: IS_PLAYSTORE, channel: DISTRIBUTION_CHANNEL} =
@@ -156,17 +140,7 @@ module.exports = () => {
         launchMode: 'most-recent',
       },
     ],
-    [
-      'expo-font',
-      {
-        android: {fonts: vegaFontFamilies},
-        ios: {
-          fonts: vegaFontFamilies.flatMap(({fontDefinitions}) =>
-            fontDefinitions.map(({path: fontPath}) => fontPath),
-          ),
-        },
-      },
-    ],
+    'expo-font',
     'expo-status-bar',
     ...(IS_TV
       ? [
@@ -193,8 +167,7 @@ module.exports = () => {
       version: process.env.VEGA_NIGHTLY_DATE
         ? `${appVersion}-nightly.${process.env.VEGA_NIGHTLY_DATE}`
         : appVersion,
-      // This runtime adds the native Lottie view. Earlier binaries cannot mount it.
-      runtimeVersion: '5.8.0-native.4',
+      runtimeVersion: '5.8.0-native.3',
       updates: {
         enabled: true,
         url: process.env.EXPO_PUBLIC_OTA_URL || 'https://ota.vega-app.in/api/ota/manifest',
@@ -280,6 +253,9 @@ module.exports = () => {
         startupNoticeBuild: DISTRIBUTION_CHANNEL,
         isTV: IS_TV,
         tmdbApiKey,
+        malClientId: process.env.MAL_CLIENT_ID,
+        anilistClientId: process.env.ANILIST_CLIENT_ID,
+        traktClientId,
         proxyApiUrl,
         buildCommitSha: process.env.GITHUB_SHA || '',
       },

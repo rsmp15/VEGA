@@ -1,4 +1,4 @@
-import AppIcon from '../ui/AppIcon';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import React, {useEffect, useMemo, useState} from 'react';
 import {
   Keyboard,
@@ -35,8 +35,6 @@ import LibraryIcon from './LibraryIcon';
 interface LibraryCollectionDialogProps {
   visible: boolean;
   onClose: () => void;
-  /** Skip the entrance/exit motion when requested by the calling screen. */
-  reduceMotion?: boolean;
   /** Title to save. Opens the category picker for it. */
   item?: WatchListItem;
   /** Category to edit. Without `item` or this, the dialog creates one. */
@@ -58,7 +56,6 @@ const NAME_MAX_LENGTH = 40;
 const LibraryCollectionDialog = ({
   visible,
   onClose,
-  reduceMotion = false,
   item,
   collection,
   onSaved,
@@ -278,7 +275,7 @@ const LibraryCollectionDialog = ({
             justifyContent: 'center',
             width: 40,
           }}>
-          <AppIcon
+          <MaterialCommunityIcons
             name="arrow-left"
             size={22}
             color={colors.onSurfaceVariant}
@@ -286,7 +283,7 @@ const LibraryCollectionDialog = ({
         </TVFocusable>
       ) : null}
       <View style={{flex: 1}}>
-        <AppText accessibilityRole="header" role="titleLargeEmphasized" style={{color: colors.onSurface}}>
+        <AppText role="titleLargeEmphasized" style={{color: colors.onSurface}}>
           {title}
         </AppText>
         {subtitle ? (
@@ -342,7 +339,7 @@ const LibraryCollectionDialog = ({
                   tile
                 />
                 <AppText
-                  role="titleMedium"
+                  role="bodyLarge"
                   numberOfLines={1}
                   style={{
                     color: checked
@@ -352,7 +349,7 @@ const LibraryCollectionDialog = ({
                   }}>
                   {row.name}
                 </AppText>
-                <AppIcon
+                <MaterialCommunityIcons
                   name={
                     checked ? 'checkbox-marked-circle' : 'checkbox-blank-circle-outline'
                   }
@@ -393,13 +390,13 @@ const LibraryCollectionDialog = ({
                 justifyContent: 'center',
                 width: isTV ? 36 : 32,
               }}>
-              <AppIcon
+              <MaterialCommunityIcons
                 name="plus"
                 size={24}
                 color={colors.primary}
               />
             </View>
-            <AppText role="titleMedium" style={{color: colors.primary}}>
+            <AppText role="bodyLarge" style={{color: colors.primary}}>
               New category
             </AppText>
           </TVFocusable>
@@ -577,7 +574,7 @@ const LibraryCollectionDialog = ({
                   width: isTV ? 30 : 26,
                 }}>
                 {selected ? (
-                  <AppIcon
+                  <MaterialCommunityIcons
                     name="check"
                     size={16}
                     color={
@@ -623,7 +620,7 @@ const LibraryCollectionDialog = ({
   return (
     <Modal
       visible={visible}
-      animationType={reduceMotion ? 'none' : 'fade'}
+      animationType="fade"
       transparent
       onRequestClose={handleBackOrClose}>
       <View

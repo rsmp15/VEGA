@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import useThemeStore from '../lib/zustand/themeStore';
 import TVTouchable from './tv/TVTouchable';
-import AppIcon from './ui/AppIcon';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Application from 'expo-application';
 import * as Updates from 'expo-updates';
 import {getEmbeddedAppExtra} from '../lib/appBuildConfig';
@@ -166,8 +166,8 @@ ${errorInfo?.componentStack || 'Not available'}
       if (this.props.startup) {
         // The app's theme, navigation and dialog host may have failed to mount.
         return (
-          <View style={{flex: 1, justifyContent: 'center', padding: 24, backgroundColor: '#0D1119'}}>
-            <Text style={{color: 'white', fontSize: 22, lineHeight: 28, marginBottom: 18}}>
+          <View style={{flex: 1, justifyContent: 'center', padding: 24, backgroundColor: '#121212'}}>
+            <Text style={{color: 'white', fontSize: 20, marginBottom: 16}}>
               Vega couldn’t open this time.
             </Text>
             <Button title="Try again" onPress={this.resetError} />
@@ -215,7 +215,7 @@ const ErrorFallbackUI: React.FC<ErrorFallbackUIProps> = ({
   const isTablet = width > 768;
 
   return (
-    <View className="flex-1 bg-gray-950">
+    <View className="flex-1 bg-black">
       <ScrollView
         className="flex-1"
         contentContainerStyle={{
@@ -227,19 +227,19 @@ const ErrorFallbackUI: React.FC<ErrorFallbackUIProps> = ({
           <View
             className="w-20 h-20 rounded-full items-center justify-center mb-4"
             style={{backgroundColor: `${primary}20`}}>
-            <AppIcon name="warning" size={40} color="#ef4444" />
+            <Ionicons name="warning" size={40} color="#ef4444" />
           </View>
 
-          <Text accessibilityRole="header" className="text-white text-2xl font-bold text-center mb-2">
-            Vega encountered an error
+          <Text className="text-white text-2xl font-bold text-center mb-2">
+            Oops! Something went wrong
           </Text>
 
           <Text className="text-gray-400 text-base text-center leading-6">
-            Try again or restart Vega. You can review the error details below.
+            The app encountered an unexpected error and needs to restart.
           </Text>
         </View>
 
-        <View className="bg-gray-900 rounded-2xl p-4 mb-6">
+        <View className="bg-gray-900 rounded-lg p-4 mb-6">
           <Text className="text-red-400 text-sm font-medium mb-2">
             Error Details:
           </Text>
@@ -249,8 +249,8 @@ const ErrorFallbackUI: React.FC<ErrorFallbackUIProps> = ({
         </View>
 
         {showDetails && (
-          <View className="bg-gray-900 rounded-2xl p-4 mb-6">
-            <Text className="text-blue-200 text-sm font-medium mb-2">
+          <View className="bg-gray-900 rounded-lg p-4 mb-6">
+            <Text className="text-orange-400 text-sm font-medium mb-2">
               Technical Details:
             </Text>
             <ScrollView className="max-h-32">
@@ -258,7 +258,7 @@ const ErrorFallbackUI: React.FC<ErrorFallbackUIProps> = ({
                 {error.stack}
               </Text>
               {errorInfo?.componentStack && (
-                <Text className="text-gray-400 text-xs font-mono mt-2">
+                <Text className="text-gray-500 text-xs font-mono mt-2">
                   Component Stack:{'\n'}
                   {errorInfo.componentStack}
                 </Text>
@@ -271,10 +271,10 @@ const ErrorFallbackUI: React.FC<ErrorFallbackUIProps> = ({
           <TVTouchable
             hasTVPreferredFocus
             onPress={onRestart}
-            className="bg-blue-700 rounded-2xl py-4 px-6 items-center"
+            className="bg-red-600 rounded-lg py-4 px-6 items-center"
             activeOpacity={0.8}>
             <View className="flex-row items-center">
-              <AppIcon name="refresh" size={20} color="white" />
+              <Ionicons name="refresh" size={20} color="white" />
               <Text className="text-white font-semibold text-base ml-2">
                 Restart App
               </Text>
@@ -283,11 +283,11 @@ const ErrorFallbackUI: React.FC<ErrorFallbackUIProps> = ({
 
           <TVTouchable
             onPress={onReset}
-            className="rounded-2xl py-4 px-6 items-center border border-gray-600"
+            className="rounded-lg py-4 px-6 items-center border border-gray-600"
             style={{backgroundColor: `${primary}20`}}
             activeOpacity={0.8}>
             <View className="flex-row items-center">
-              <AppIcon name="arrow-back" size={20} color={primary} />
+              <Ionicons name="arrow-back" size={20} color={primary} />
               <Text
                 className="font-semibold text-base ml-2"
                 style={{color: primary}}>
@@ -299,10 +299,10 @@ const ErrorFallbackUI: React.FC<ErrorFallbackUIProps> = ({
           <View className="flex-row space-x-3">
             <TVTouchable
               onPress={onToggleDetails}
-              className="flex-1 bg-gray-800 rounded-2xl py-3 px-4 items-center"
+              className="flex-1 bg-gray-800 rounded-lg py-3 px-4 items-center"
               activeOpacity={0.8}>
               <View className="flex-row items-center">
-                <AppIcon
+                <Ionicons
                   name={showDetails ? 'eye-off' : 'eye'}
                   size={16}
                   color="#9ca3af"
@@ -315,10 +315,10 @@ const ErrorFallbackUI: React.FC<ErrorFallbackUIProps> = ({
 
             <TVTouchable
               onPress={onShowReport}
-              className="flex-1 bg-gray-800 rounded-2xl py-3 px-4 items-center"
+              className="flex-1 bg-gray-800 rounded-lg py-3 px-4 items-center"
               activeOpacity={0.8}>
               <View className="flex-row items-center">
-                <AppIcon name="bug" size={16} color="#9ca3af" />
+                <Ionicons name="bug" size={16} color="#9ca3af" />
                 <Text className="text-gray-400 text-sm ml-2">Report</Text>
               </View>
             </TVTouchable>
@@ -326,11 +326,11 @@ const ErrorFallbackUI: React.FC<ErrorFallbackUIProps> = ({
         </View>
 
         <View className="mt-8 pt-6 border-t border-gray-800">
-          <Text className="text-gray-400 text-xs text-center">
+          <Text className="text-gray-500 text-xs text-center">
             App Version: {Application.nativeApplicationVersion} (
             {Application.nativeBuildVersion})
           </Text>
-          <Text className="text-gray-400 text-xs text-center mt-1">
+          <Text className="text-gray-600 text-xs text-center mt-1">
             If this keeps happening, report on github or discord
           </Text>
         </View>

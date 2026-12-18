@@ -7,7 +7,6 @@ import {useFocusEffect} from '@react-navigation/native';
 import {
   View,
   BackHandler,
-  useWindowDimensions,
 } from 'react-native';
 import React, {useState, useCallback} from 'react';
 import {settingsStorage} from '../../lib/storage';
@@ -19,15 +18,13 @@ import DownloadConcurrencyPreference from './components/DownloadConcurrencyPrefe
 import VerificationWindowPreference from './components/VerificationWindowPreference';
 import TmdbApiKeyPreference from './components/TmdbApiKeyPreference';
 import AppText from '../../components/ui/Text';
-import {settingsType} from '../../components/ui/settingsTypography';
 import SettingsSection from '../../components/ui/SettingsSection';
 import SettingsPage from '../../components/ui/SettingsPage';
 import SettingsSwitchRow from '../../components/ui/SettingsSwitchRow';
 import {useM3Colors} from '../../theme/M3PaletteContext';
-import {resolveHeroLibraryButton, usesPortraitHomeHero} from '../../theme/cinema';
 import {TVFocusable, TVFocusGuide} from '../../components/tv';
 import {isTV} from '../../lib/tv';
-import AppIcon from '../../components/ui/AppIcon';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import {
   getAnalytics,
   getCrashlytics,
@@ -97,10 +94,8 @@ const Preferences = ({navigation}: any) => {
   const setDisableDrawer = useNavigationPreferencesStore(
     state => state.setDisableDrawer,
   );
-  const {width, height} = useWindowDimensions();
-  const portraitHero = usesPortraitHomeHero(width, height, isTV);
   const showHeroLibraryButton = useNavigationPreferencesStore(
-    state => resolveHeroLibraryButton(portraitHero, state.showHeroLibraryButton, state.heroLibraryPreferenceSet),
+    state => state.showHeroLibraryButton,
   );
   const setShowHeroLibraryButton = useNavigationPreferencesStore(
     state => state.setShowHeroLibraryButton,
@@ -118,7 +113,6 @@ const Preferences = ({navigation}: any) => {
     state => state.setHoldPreviewOnlyWhileHolding,
   );
 
-  const [lanOnly, setLanOnly] = useState(() => settingsStorage.isDownloadLanOnly?.() ?? false);
   const [hapticFeedback, setHapticFeedback] = useState(() =>
     settingsStorage.isHapticFeedbackEnabled(),
   );
@@ -162,14 +156,14 @@ const Preferences = ({navigation}: any) => {
                 marginRight: 10,
                 width: 44,
               }}>
-              <AppIcon
+              <MaterialCommunityIcons
                 name="arrow-left"
                 size={28}
                 color={colors.onBackground}
               />
             </TVFocusable>
             <AppText
-              accessibilityRole="header" role={isTV ? 'headlineLargeEmphasized' : 'headlineMediumEmphasized'} style={[!isTV && settingsType.subpageTitle, {flexShrink: 1}]}
+              role="headlineLargeEmphasized"
               className="text-m3-on-background">
               Preferences
             </AppText>
@@ -342,20 +336,6 @@ const Preferences = ({navigation}: any) => {
           </View>
           <TmdbApiKeyPreference draft={{inputKey: tmdbInputKey, setInputKey: setTmdbInputKey}} />
 
-          <SettingsSection title="Download network">
-            <SettingsSwitchRow
-              title="Start or resume downloads on Wi-Fi or Ethernet only"
-              description="Applies to the Vega queue. Active and background transfers continue. External apps use their own rules."
-              value={lanOnly}
-              divider={false}
-              onValueChange={enabled => {
-                settingsStorage.setDownloadLanOnly(enabled);
-                setLanOnly(enabled);
-                const {scheduleQueuedDownloads} = require('../../lib/downloadManager') as typeof import('../../lib/downloadManager');
-                scheduleQueuedDownloads().catch(console.error);
-              }}
-            />
-          </SettingsSection>
           <DownloadLocationPreference primary={colors.primary} />
 
           <DownloadConcurrencyPreference primary={colors.primary} />

@@ -24,10 +24,12 @@ jest.mock('../src/theme/M3PaletteContext', () => ({useM3Colors: () => ({secondar
 jest.mock('../src/components/ui/Text', () => require('react-native').Text);
 jest.mock('../src/components/ui/SettingsSection', () => ({children}: any) => children);
 jest.mock('../src/components/tv', () => ({TVFocusable: require('react-native').View}));
+jest.mock('@expo/vector-icons/MaterialCommunityIcons', () => 'Icon');
 
 it.each([
   'Bottom bar style',
   'Hide glass bar on subpages',
+  'Tab bar labels',
   'Hide downloads tab',
   'Hamburger menu',
   'Continue watching',

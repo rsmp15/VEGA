@@ -1,4 +1,3 @@
-jest.mock('react-native-linear-gradient', () => require('react-native').View);
 jest.mock('../src/lib/zustand/navigationPreferencesStore', () => (select: any) => select({}));
 jest.mock('../src/lib/services/ProviderManager', () => ({}));
 jest.mock('@dr.pogodin/react-native-fs', () => ({}));
@@ -206,6 +205,12 @@ jest.mock('../src/components/RenderProviderFLagIcon', () => ({
   default: () => null,
 }));
 
+jest.mock('@expo/vector-icons', () => ({
+  MaterialCommunityIcons: () => null,
+  Feather: () => null,
+  FontAwesome6: () => null,
+  MaterialIcons: () => null,
+}));
 
 jest.mock('react-native-haptic-feedback', () => ({
   trigger: jest.fn(),

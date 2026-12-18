@@ -269,6 +269,24 @@ export class SettingsStorage {
     mainStorage.setString(SettingsKeys.ACCENT_SOURCE, source);
   }
 
+  /** Discord Rich Presence. Off by default. */
+  isDiscordPresenceEnabled(): boolean {
+    return mainStorage.getBool(SettingsKeys.DISCORD_PRESENCE, false);
+  }
+
+  setDiscordPresenceEnabled(enabled: boolean): void {
+    mainStorage.setBool(SettingsKeys.DISCORD_PRESENCE, enabled);
+  }
+
+  /** Show title, episode, poster, and progress on Discord when enabled. */
+  isDiscordPresenceDetailsEnabled(): boolean {
+    return mainStorage.getBool(SettingsKeys.DISCORD_PRESENCE_DETAILS, true);
+  }
+
+  setDiscordPresenceDetailsEnabled(enabled: boolean): void {
+    mainStorage.setBool(SettingsKeys.DISCORD_PRESENCE_DETAILS, enabled);
+  }
+
   isDynamicInfoAccentEnabled(): boolean {
     return mainStorage.getBool(SettingsKeys.DYNAMIC_INFO_ACCENT, true);
   }
@@ -280,7 +298,6 @@ export class SettingsStorage {
   getLauncherIcon(): 'white' | 'tomato' | 'gray' | 'blue' | 'lavender' {
     const icon = mainStorage.getString(SettingsKeys.LAUNCHER_ICON);
     return icon === 'white' ||
-      icon === 'tomato' ||
       icon === 'gray' ||
       icon === 'blue' ||
       icon === 'lavender'
@@ -295,38 +312,6 @@ export class SettingsStorage {
   }
 
   // UI preferences
-  showPlaybackStats(): boolean {
-    return mainStorage.getBool(SettingsKeys.SHOW_PLAYBACK_STATS, false);
-  }
-
-  setShowPlaybackStats(value: boolean): void {
-    mainStorage.setBool(SettingsKeys.SHOW_PLAYBACK_STATS, value);
-  }
-
-  reduceMotion(): boolean {
-    return mainStorage.getBool(SettingsKeys.REDUCE_MOTION, false);
-  }
-
-  setReduceMotion(value: boolean): void {
-    mainStorage.setBool(SettingsKeys.REDUCE_MOTION, value);
-  }
-
-  hidePlayerStatusBar(): boolean {
-    return mainStorage.getBool(SettingsKeys.HIDE_PLAYER_STATUS_BAR, true);
-  }
-
-  setHidePlayerStatusBar(value: boolean): void {
-    mainStorage.setBool(SettingsKeys.HIDE_PLAYER_STATUS_BAR, value);
-  }
-
-  isDownloadLanOnly(): boolean {
-    return mainStorage.getBool(SettingsKeys.DOWNLOAD_LAN_ONLY, false);
-  }
-
-  setDownloadLanOnly(value: boolean): void {
-    mainStorage.setBool(SettingsKeys.DOWNLOAD_LAN_ONLY, value);
-  }
-
   showTabBarLabels(): boolean {
     return mainStorage.getBool(SettingsKeys.SHOW_TAB_BAR_LABELS, true);
   }

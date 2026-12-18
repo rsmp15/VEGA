@@ -1,4 +1,4 @@
-import AppIcon from '../../../components/ui/AppIcon';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import React from 'react';
 import {Pressable, StyleSheet, View} from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
@@ -111,7 +111,7 @@ const BackgroundStylePicker: React.FC<BackgroundStylePickerProps> = ({
               styles.selectedBadge,
               {backgroundColor: colors.primary},
             ]}>
-            <AppIcon
+            <MaterialCommunityIcons
               name="check"
               size={12}
               color={badgeIconColor}

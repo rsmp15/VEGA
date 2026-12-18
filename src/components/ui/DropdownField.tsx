@@ -1,4 +1,4 @@
-import AppIcon from './AppIcon';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import {
   DropdownMenuItem,
   HorizontalDivider,
@@ -117,7 +117,7 @@ const TVDropdownField = <T,>({
           }}>
           {selectedLabel}
         </RNText>
-        <AppIcon
+        <MaterialCommunityIcons
           name={expanded ? 'menu-up' : 'menu-down'}
           size={24}
           color={colors.primary}
@@ -179,7 +179,7 @@ const TVDropdownField = <T,>({
                   focusBorderColor={tvFocusBorder}
                   onPress={() => setExpanded(false)}
                   style={{padding: 6}}>
-                  <AppIcon
+                  <MaterialCommunityIcons
                     name="close"
                     size={24}
                     color={colors.onSurfaceVariant}
@@ -252,7 +252,7 @@ const TVDropdownField = <T,>({
                             {getLabel(option)}
                           </RNText>
                           {selected && (
-                            <AppIcon
+                            <MaterialCommunityIcons
                               name="check-circle"
                               size={22}
                               color={
@@ -392,7 +392,7 @@ const MobileDropdownField = <T,>({
             }}>
             {selectedLabel}
           </RNText>
-          <AppIcon
+          <MaterialCommunityIcons
             name="menu-down"
             size={22}
             color={colors.primary}
@@ -461,7 +461,7 @@ const MobileDropdownField = <T,>({
                     justifyContent: 'center',
                     width: 24,
                   }}>
-                  <AppIcon
+                  <MaterialCommunityIcons
                     name={expanded ? 'menu-up' : 'menu-down'}
                     size={22}
                     color={colors.primary}

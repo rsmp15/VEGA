@@ -14,6 +14,10 @@ jest.mock('@react-navigation/native', () => ({
   },
 }));
 
+jest.mock('@expo/vector-icons/MaterialCommunityIcons', () => {
+  const {View} = require('react-native');
+  return View;
+});
 
 jest.mock('../src/theme/M3PaletteContext', () => ({
   useM3Colors: () => ({

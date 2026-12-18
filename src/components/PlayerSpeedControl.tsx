@@ -1,7 +1,6 @@
 import React, {forwardRef, useEffect, useState} from 'react';
-import {ScrollView, View} from 'react-native';
-import Text from './ui/Text';
-import AppIcon from './ui/AppIcon';
+import {ScrollView, Text, View} from 'react-native';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import {Host, Slider} from '../platform/controls';
 import {fillMaxWidth} from '../platform/controlModifiers';
 import {
@@ -54,7 +53,7 @@ const PlayerSpeedControl = forwardRef<View, Props>(
         contentContainerStyle={{paddingHorizontal: 8, paddingBottom: 8}}>
         <Text
           style={{
-            color: 'rgba(255,255,255,0.82)',
+            color: 'rgba(255,255,255,0.68)',
             fontSize: 12,
             fontWeight: '700',
             textTransform: 'uppercase',
@@ -69,7 +68,6 @@ const PlayerSpeedControl = forwardRef<View, Props>(
           style={{
             color: 'white',
             fontSize: 22,
-            lineHeight: 28,
             fontWeight: '700',
             textAlign: 'center',
             fontVariant: ['tabular-nums'],
@@ -103,7 +101,7 @@ const PlayerSpeedControl = forwardRef<View, Props>(
               alignItems: 'center',
               justifyContent: 'center',
             }}>
-            <AppIcon
+            <MaterialCommunityIcons
               name="minus"
               size={22}
               color={draft <= MIN ? '#777777' : 'white'}
@@ -169,7 +167,7 @@ const PlayerSpeedControl = forwardRef<View, Props>(
               alignItems: 'center',
               justifyContent: 'center',
             }}>
-            <AppIcon
+            <MaterialCommunityIcons
               name="plus"
               size={22}
               color={draft >= MAX ? '#777777' : 'white'}
@@ -214,7 +212,7 @@ const PlayerSpeedControl = forwardRef<View, Props>(
                 {Number.isInteger(speed) ? speed.toFixed(1) : speed}x
               </Text>
               {speed === 1 && (
-                <Text style={{color: 'rgba(255,255,255,0.82)', fontSize: 10}}>
+                <Text style={{color: 'rgba(255,255,255,0.65)', fontSize: 10}}>
                   Normal
                 </Text>
               )}

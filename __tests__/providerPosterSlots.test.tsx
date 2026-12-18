@@ -2,7 +2,6 @@ jest.mock('react-native-haptic-feedback', () => ({trigger: jest.fn()}));
 jest.mock('../src/lib/storage', () => ({settingsStorage: {isHapticFeedbackEnabled: () => false}}));
 jest.mock('../src/lib/zustand/navigationPreferencesStore', () => (select: any) => select({holdPreviewEnabled: false}));
 import React from 'react';
-import {Dimensions} from 'react-native';
 import renderer, {act} from 'react-test-renderer';
 import Slider from '../src/components/Slider';
 
@@ -17,6 +16,7 @@ jest.mock('../src/theme/M3PaletteContext', () => ({useM3Colors: () => ({})}));
 jest.mock('../src/lib/tv/useTVFocusBorderColor', () => ({useTVFocusBorderColor: () => ''}));
 jest.mock('../src/components/tv', () => ({TVFocusGuide: require('react-native').View, TVFocusable: require('react-native').View}));
 jest.mock('../src/components/ui/Text', () => require('react-native').Text);
+jest.mock('@expo/vector-icons/MaterialCommunityIcons', () => 'Icon');
 jest.mock('../src/components/Skeleton', () => 'Skeleton');
 jest.mock('../src/components/MediaPosterCard', () => {
   const ReactRuntime = require('react');
@@ -40,7 +40,7 @@ jest.mock('react-native-gesture-handler', () => {
   })};
 });
 
-const row = (provider: string, fullArtworkAndTitles?: boolean) => <Slider fullArtworkAndTitles={fullArtworkAndTitles} isLoading={false} title="Movies" filter="movies" providerValue={provider} scrollKey={provider + ':movies'} posts={[0, 1].map(index => ({title: provider + index, image: provider + index + '.jpg', link: provider + index, provider}))} />;
+const row = (provider: string) => <Slider isLoading={false} title="Movies" filter="movies" providerValue={provider} scrollKey={provider + ':movies'} posts={[0, 1].map(index => ({title: provider + index, image: provider + index + '.jpg', link: provider + index, provider}))} />;
 beforeEach(() => {mockListMounts = mockCardMounts = 0; mockNavigate.mockClear(); mockScroll.mockClear();});
 
 it('bounds the phone poster window and routes presses to the newly bound provider/item', () => {
@@ -76,34 +76,4 @@ it('restores each provider row offset after changing its list identity', () => {
   expect(mockScroll).toHaveBeenLastCalledWith({offset: 350, animated: false});
   expect(mockListMounts).toBe(3);
   act(() => tree.unmount());
-});
-
-it('only opts cards and row alignment into full artwork and title wrapping when requested', () => {
-  let tree!: renderer.ReactTestRenderer;
-  act(() => {tree = renderer.create(row('provider-A'));});
-  expect(tree.root.findAllByType('PosterCard').every(card => card.props.fullArtworkAndTitles === false)).toBe(true);
-  act(() => tree.update(row('provider-A', true)));
-  expect(tree.root.findAllByType('PosterCard').every(card => card.props.fullArtworkAndTitles === true)).toBe(true);
-  expect(tree.root.findByType('PosterList').props.contentContainerStyle.alignItems).toBe('flex-start');
-  expect(tree.root.findByType('PosterList').props.contentContainerStyle.paddingVertical).toBe(12);
-  act(() => tree.unmount());
-});
-
-
-it('scales only an explicitly opted-in portrait Home lead shelf to the measured card width', () => {
-  const previousWindow = Dimensions.get('window');
-  const previousScreen = Dimensions.get('screen');
-  let tree!: renderer.ReactTestRenderer;
-  try {
-    Dimensions.set({window: {...previousWindow, width: 393, height: 852},
-      screen: {...previousScreen, width: 393, height: 852}});
-    act(() => {tree = renderer.create(row('fixture', true));});
-    expect(tree.root.findAllByType('PosterCard').map(card => card.props.width)).toEqual([124, 124]);
-    act(() => tree.update(React.cloneElement(row('fixture', true), {homeLead: true})));
-    expect(tree.root.findAllByType('PosterCard').map(card => card.props.width)).toEqual([100, 100]);
-    expect(tree.root.findByType('PosterList').props.contentContainerStyle.paddingVertical).toBe(7);
-  } finally {
-    act(() => tree?.unmount());
-    Dimensions.set({window: previousWindow, screen: previousScreen});
-  }
 });

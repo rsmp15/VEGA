@@ -6,7 +6,6 @@ interface PanRespondersProps {
   isLive?: boolean;
   volumeOffset: number;
   loading: boolean;
-  canStartSeek?: () => boolean;
   seekerPosition: number;
   seek?: (time: number, tolerance?: number) => void;
   seekerWidth: number;
@@ -27,7 +26,6 @@ export const usePanResponders = ({
   isLive = false,
   volumeOffset,
   loading,
-  canStartSeek,
   seekerPosition,
   seek,
   seekerWidth,
@@ -47,7 +45,6 @@ export const usePanResponders = ({
     isLive,
     volumeOffset,
     loading,
-    canStartSeek,
     seekerWidth,
     seek,
     clearControlTimeout,
@@ -67,7 +64,6 @@ export const usePanResponders = ({
     isLive,
     volumeOffset,
     loading,
-    canStartSeek,
     seekerWidth,
     seek,
     clearControlTimeout,
@@ -124,10 +120,8 @@ export const usePanResponders = ({
     });
 
     const seekPanResponder = PanResponder.create({
-      onStartShouldSetPanResponder: () =>
-        propsRef.current.duration > 0 && (propsRef.current.canStartSeek?.() ?? true),
-      onMoveShouldSetPanResponder: () =>
-        propsRef.current.duration > 0 && (propsRef.current.canStartSeek?.() ?? true),
+      onStartShouldSetPanResponder: () => propsRef.current.duration > 0,
+      onMoveShouldSetPanResponder: () => propsRef.current.duration > 0,
       onPanResponderGrant: (evt) => {
         const {
           setSeeking: setSeek,

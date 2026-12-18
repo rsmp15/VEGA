@@ -1,4 +1,4 @@
-import AppIcon from '../../../components/ui/AppIcon';
+import {MaterialCommunityIcons} from '@expo/vector-icons';
 import React, {useEffect, useRef, useState} from 'react';
 import {
   Keyboard,
@@ -144,7 +144,7 @@ export const AddSourceModal: React.FC<AddSourceModalProps> = ({
           borderRadius: 14,
           borderWidth: 1,
         }}>
-        <AppIcon
+        <MaterialCommunityIcons
           name={icon}
           size={18}
           color={
@@ -220,7 +220,7 @@ export const AddSourceModal: React.FC<AddSourceModalProps> = ({
                 backgroundColor: colors.surfaceContainerHighest,
                 borderRadius: 14,
               }}>
-              <AppIcon
+              <MaterialCommunityIcons
                 name="close"
                 size={22}
                 color={colors.onSurfaceVariant}
@@ -330,7 +330,7 @@ export const AddSourceModal: React.FC<AddSourceModalProps> = ({
                     backgroundColor: colors.surfaceContainerHighest,
                     borderRadius: 14,
                   }}>
-                  <AppIcon
+                  <MaterialCommunityIcons
                     name={showToken ? 'eye-off' : 'eye'}
                     size={22}
                     color={colors.onSurfaceVariant}
@@ -367,7 +367,7 @@ export const AddSourceModal: React.FC<AddSourceModalProps> = ({
                 borderWidth: 1,
                 opacity: importingFile ? 0.6 : 1,
               }}>
-              <AppIcon
+              <MaterialCommunityIcons
                 name="file-import-outline"
                 size={18}
                 color={colors.primary}

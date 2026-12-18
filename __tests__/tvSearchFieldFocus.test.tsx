@@ -10,6 +10,7 @@ jest.mock('@react-navigation/native', () => ({useIsFocused: () => true}));
 jest.mock('nativewind/jsx-runtime', () => require('react/jsx-runtime'));
 jest.mock('../src/theme/M3PaletteContext', () => ({useM3Colors: () => ({}), useM3HostTheme: () => ({})}));
 jest.mock('../src/lib/tv/useTVFocusBorderColor', () => ({useTVFocusBorderColor: () => '#fff'}));
+jest.mock('@expo/vector-icons/MaterialCommunityIcons', () => 'Icon');
 jest.mock('@expo/ui/jetpack-compose', () => ({useNativeState: () => ({})}));
 jest.mock('@expo/ui/jetpack-compose/modifiers', () => ({fillMaxWidth: () => ({})}));
 jest.mock('react-native', () => ({

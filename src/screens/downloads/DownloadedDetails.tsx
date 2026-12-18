@@ -1,7 +1,6 @@
-import Text from '../../components/ui/Text';
 import ImportedFileDetails from './components/ImportedFileDetails';
 import DetailsHero from './components/DetailsHero';
-import AppIcon from '../../components/ui/AppIcon';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import type {CompositeScreenProps} from '@react-navigation/native';
 import type {NativeStackScreenProps} from '@react-navigation/native-stack';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
@@ -9,6 +8,7 @@ import {useFocusEffect} from '@react-navigation/native';
 import {
   BackHandler,
   ScrollView,
+  Text,
   View,
   findNodeHandle,
   UIManager,
@@ -203,12 +203,9 @@ const DownloadedFileDetails = ({navigation, route}: DownloadedDetailsProps) => {
       <View
         className="flex-1 items-center justify-center px-6"
         style={{backgroundColor: colors.background}}>
-        <AppIcon name="download-off-outline" size={48} color={colors.onSurfaceVariant} />
         <Text
-          role="titleMediumEmphasized"
-          accessibilityRole="header"
-          className="mt-4 text-center"
-          style={{color: colors.onSurface}}>
+          className="text-center"
+          style={{color: colors.onSurfaceVariant}}>
           This downloaded title is no longer available.
         </Text>
         <TVFocusable
@@ -253,11 +250,16 @@ const DownloadedFileDetails = ({navigation, route}: DownloadedDetailsProps) => {
       candidate => candidate.status === 'completed',
     );
     navigation.navigate('Player', {
+      isAnime: item.isAnime,
+      imdbId: item.imdbId,
+      tmdbId: item.tmdbId,
       episodeList: playableItems.map(candidate => ({
         id: candidate.id,
         title: candidate.episodeName || candidate.title,
         link: candidate.filePath,
         sourceLink: candidate.sourceLink,
+        seasonNumber: candidate.seasonNumber,
+        episodeNumber: candidate.episodeNumber,
         skip: candidate.skip,
       })),
       linkIndex: playableItems.findIndex(candidate => candidate.id === item.id),
@@ -309,7 +311,7 @@ const DownloadedFileDetails = ({navigation, route}: DownloadedDetailsProps) => {
           synopsis={metadata.synopsis}
           subtitleRow={
             <View className="mt-3 flex-row items-center">
-              <AppIcon
+              <MaterialCommunityIcons
                 name="download-circle-outline"
                 size={18}
                 color={colors.primary}

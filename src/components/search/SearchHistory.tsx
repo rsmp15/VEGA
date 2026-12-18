@@ -1,6 +1,6 @@
 import React, {memo, useCallback, useState, useRef, useEffect, useMemo} from 'react';
 import {View, ScrollView, Pressable, findNodeHandle, UIManager} from 'react-native';
-import AppIcon from '../ui/AppIcon';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import {useM3Colors} from '../../theme/M3PaletteContext';
 import AppText from '../ui/Text';
 import Button from '../ui/Button';
@@ -99,7 +99,7 @@ const HistoryRow = memo(
             borderWidth: 2.5,
             borderColor: isFocused ? focusBorderColor : 'transparent',
           }}>
-          <AppIcon
+          <MaterialCommunityIcons
             name="history"
             size={22}
             color={isFocused ? colors.primary : colors.onSurfaceVariant}
@@ -115,6 +115,27 @@ const HistoryRow = memo(
             }}>
             {search}
           </AppText>
+          {!isTV && (
+            <Pressable
+              onPress={handleRemove}
+              hitSlop={12}
+              accessibilityRole="button"
+              accessibilityLabel={`Remove ${search} from recent searches`}
+              style={({pressed}) => ({
+                marginLeft: 8,
+                padding: 4,
+                borderRadius: 16,
+                backgroundColor: pressed
+                  ? colors.surfaceContainerHighest
+                  : 'transparent',
+              })}>
+              <MaterialCommunityIcons
+                name="close"
+                size={20}
+                color={colors.onSurfaceVariant}
+              />
+            </Pressable>
+          )}
         </Pressable>
         {isTV && (
           <Pressable
@@ -145,7 +166,7 @@ const HistoryRow = memo(
               borderWidth: 2.5,
               borderColor: removeFocused ? focusBorderColor : 'transparent',
             }}>
-            <AppIcon
+            <MaterialCommunityIcons
               name="close"
               size={22}
               color={removeFocused ? colors.primary : colors.onSurfaceVariant}
@@ -230,7 +251,7 @@ const SearchHistory: React.FC<SearchHistoryProps> = ({
   }
 
   return (
-    <View style={{flex: 1, paddingHorizontal: 16, paddingTop: isTV ? 16 : 4}}>
+    <View style={{flex: 1, paddingHorizontal: 16, paddingTop: 16}}>
       <View
         style={{
           flexDirection: 'row',
@@ -238,7 +259,7 @@ const SearchHistory: React.FC<SearchHistoryProps> = ({
           justifyContent: 'space-between',
           marginBottom: 12,
         }}>
-        <AppText accessibilityRole="header" role="titleMediumEmphasized" style={{color: colors.onSurface}}>
+        <AppText role="titleMediumEmphasized" style={{color: colors.onSurface}}>
           Recent Searches
         </AppText>
         <Button
@@ -285,45 +306,17 @@ const SearchHistory: React.FC<SearchHistoryProps> = ({
           ref={scrollViewRef}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={{
-            paddingBottom: 20 + floatingTabBarInset,
-            flexDirection: 'row',
-            flexWrap: 'wrap',
-            gap: 8,
-          }}>
-          {visibleHistory.map(item => (
-            <View
-              key={item}
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                maxWidth: '100%',
-                backgroundColor: colors.surfaceContainerHigh,
-                borderRadius: 16,
-              }}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`Search ${item} from history`}
-                onPress={() => handleSelect(item)}
-                style={({pressed}) => ({
-                  minHeight: 44, minWidth: 44, flexShrink: 1, paddingLeft: 14,
-                  justifyContent: 'center', opacity: pressed ? 0.65 : 1,
-                })}>
-                <AppText numberOfLines={2} role="labelLarge" style={{color: colors.onSurface}}>
-                  {item}
-                </AppText>
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`Remove ${item} from recent searches`}
-                onPress={() => handleRemove(item)}
-                style={({pressed}) => ({
-                  width: 44, minHeight: 44, alignItems: 'center',
-                  justifyContent: 'center', opacity: pressed ? 0.65 : 1,
-                })}>
-                <AppIcon name="close" size={16} color={colors.onSurfaceVariant} />
-              </Pressable>
-            </View>
+          contentContainerStyle={{paddingBottom: 20 + floatingTabBarInset}}>
+          {visibleHistory.map((item, index) => (
+            <HistoryRow
+              key={`history-${item}`}
+              search={item}
+              index={index}
+              onPress={handleSelect}
+              onRemove={handleRemove}
+              onItemFocus={handleItemFocus}
+              focusBorderColor={focusBorderColor}
+            />
           ))}
         </ScrollView>
       )}

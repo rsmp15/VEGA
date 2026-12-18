@@ -70,8 +70,6 @@ import {
   setDefaultOverrides,
 } from '../src/lib/storage/defaultOverrides';
 import {mainStorage} from '../src/lib/storage';
-import {SettingsKeys} from '../src/lib/storage/settingsKeys';
-import {resolveHeroLibraryButton} from '../src/theme/cinema';
 import useNavigationPreferencesStore from '../src/lib/zustand/navigationPreferencesStore';
 
 describe('StorageService defaultOverrides', () => {
@@ -207,26 +205,4 @@ describe('StorageService defaultOverrides', () => {
     expect(useNavigationPreferencesStore.getState().showHamburgerMenu).toBe(true);
     expect(useNavigationPreferencesStore.getState().disableDrawer).toBe(false);
   });
-  it('never writes the portrait hero default and retains explicit OFF through storage sync', () => {
-    const store = useNavigationPreferencesStore;
-    const key = SettingsKeys.SHOW_HERO_LIBRARY_BUTTON;
-    mainStorage.clearAll();
-    store.getState().syncFromStorage();
-    const effective = (portrait: boolean) => {
-      const state = store.getState();
-      return resolveHeroLibraryButton(portrait, state.showHeroLibraryButton, state.heroLibraryPreferenceSet);
-    };
-    expect(mainStorage.hasKey(key)).toBe(false);
-    expect(effective(true)).toBe(true);
-    expect(effective(false)).toBe(false);
-
-    store.getState().setShowHeroLibraryButton(false);
-    store.getState().syncFromStorage();
-    expect(mainStorage.hasKey(key)).toBe(true);
-    expect(effective(true)).toBe(false);
-    expect(effective(false)).toBe(false);
-    mainStorage.clearAll();
-    store.getState().syncFromStorage();
-  });
-
 });

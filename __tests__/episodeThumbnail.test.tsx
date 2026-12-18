@@ -1,3 +1,8 @@
+jest.mock('@expo/vector-icons/Ionicons', () => {
+  const ReactMod = require('react');
+  return (props: Record<string, unknown>) =>
+    ReactMod.createElement('Ionicons', props);
+});
 
 jest.mock('../src/lib/tv', () => ({isTV: false}));
 
@@ -10,7 +15,6 @@ import {describe, expect, it} from '@jest/globals';
 import React from 'react';
 import {Image, View} from 'react-native';
 import renderer, {act} from 'react-test-renderer';
-import AppIcon from '../src/components/ui/AppIcon';
 import EpisodeRowContent from '../src/components/EpisodeRowContent';
 import EpisodeThumbnail from '../src/components/EpisodeThumbnail';
 import {fallbackPalette, M3PaletteContext} from '../src/theme/M3PaletteContext';
@@ -37,7 +41,7 @@ describe('EpisodeThumbnail and EpisodeRowContent', () => {
     expect(container.props.style.width).toBe(88);
     expect(container.props.style.height).toBe(56);
     expect(container.props.style.borderRadius).toBe(8);
-    expect(tree.root.findByType(AppIcon).props.name).toBe('play');
+    expect(tree.root.findByType('Ionicons' as any).props.name).toBe('play');
   });
 
   it('renders blurred dimmed show backdrop in mixed season when episode still is missing or fails', () => {
@@ -105,7 +109,7 @@ describe('EpisodeThumbnail and EpisodeRowContent', () => {
     });
 
     expect(tree.root.findAllByType(Image)).toHaveLength(0);
-    expect(tree.root.findByType(AppIcon).props.name).toBe('play');
+    expect(tree.root.findByType('Ionicons' as any).props.name).toBe('play');
 
     act(() => {
       tree.update(
@@ -123,6 +127,6 @@ describe('EpisodeThumbnail and EpisodeRowContent', () => {
       uri: 'file:///data/user/0/com.vega/cache/video-thumbnails/sample.jpg',
     });
     expect(image.props.style).toEqual({height: 56, width: 88});
-    expect(tree.root.findByType(AppIcon).props.name).toBe('play');
+    expect(tree.root.findByType('Ionicons' as any).props.name).toBe('play');
   });
 });

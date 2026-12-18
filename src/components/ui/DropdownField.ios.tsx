@@ -1,4 +1,4 @@
-import AppIcon from './AppIcon';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import React, {useState} from 'react';
 import {Pressable, ScrollView, Text, View, type ViewStyle} from 'react-native';
 import MaterialDialogSurface from './MaterialDialogSurface';
@@ -66,7 +66,7 @@ export default function DropdownField<T>({
           }}>
           {selected === undefined ? placeholder : getLabel(selected)}
         </Text>
-        <AppIcon
+        <MaterialCommunityIcons
           name="chevron-down"
           size={20}
           color={c.onSurfaceVariant}
@@ -127,7 +127,7 @@ export default function DropdownField<T>({
                   {getLabel(option)}
                 </Text>
                 {isSelected ? (
-                  <AppIcon
+                  <MaterialCommunityIcons
                     name="check-circle"
                     size={20}
                     color={c.primary}

@@ -1,5 +1,5 @@
-import AppIcon from '../../../components/ui/AppIcon';
-
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import React from 'react';
 import {ActivityIndicator, View} from 'react-native';
 import {TVFocusable} from '../../../components/tv';
@@ -59,7 +59,7 @@ export const DownloadsSelectionBottomBar: React.FC<DownloadsSelectionBottomBarPr
           shadowRadius: 10,
         }}>
         <View style={{alignItems: 'center', flexDirection: 'row', gap: onExitSelection ? 8 : 16}}>
-          {onExitSelection && <TVFocusable accessibilityRole="button" accessibilityLabel="Exit selection" disabled={isDeleting} onPress={onExitSelection} borderRadius={18} focusScale={1.1} focusBorderColor={focusBorderColor} style={{minWidth: 36, minHeight: 36, alignItems: 'center', justifyContent: 'center'}}><AppIcon name="close" size={24} color={colors.onSurfaceVariant} /></TVFocusable>}
+          {onExitSelection && <TVFocusable accessibilityRole="button" accessibilityLabel="Exit selection" disabled={isDeleting} onPress={onExitSelection} borderRadius={18} focusScale={1.1} focusBorderColor={focusBorderColor} style={{minWidth: 36, minHeight: 36, alignItems: 'center', justifyContent: 'center'}}><MaterialCommunityIcons name="close" size={24} color={colors.onSurfaceVariant} /></TVFocusable>}
           <TVFocusable
             accessibilityRole="button"
             accessibilityLabel="Select all"
@@ -76,7 +76,7 @@ export const DownloadsSelectionBottomBar: React.FC<DownloadsSelectionBottomBarPr
               minWidth: 36,
               padding: 4,
             }}>
-            <AppIcon
+            <MaterialIcons
               name="select-all"
               size={24}
               color={isAllSelected ? colors.primary : colors.onSurfaceVariant}
@@ -98,7 +98,7 @@ export const DownloadsSelectionBottomBar: React.FC<DownloadsSelectionBottomBarPr
               minWidth: 36,
               padding: 4,
             }}>
-            <AppIcon
+            <MaterialCommunityIcons
               name="select-inverse"
               size={24}
               color={colors.onSurfaceVariant}
@@ -136,7 +136,7 @@ export const DownloadsSelectionBottomBar: React.FC<DownloadsSelectionBottomBarPr
             <ActivityIndicator size="small" color={colors.onErrorContainer} />
           ) : (
             <>
-              <AppIcon
+              <MaterialCommunityIcons
                 name="trash-can-outline"
                 size={20}
                 color={

@@ -2,7 +2,7 @@ import {StyleSheet} from 'react-native';
 
 export const styles = StyleSheet.create({
   container: {
-    backgroundColor: 'rgba(5, 9, 16, 0.76)',
+    backgroundColor: 'rgba( 0, 0, 0, 0.5 )',
     position: 'absolute',
     top: 0,
     right: 0,
@@ -16,6 +16,6 @@ export const styles = StyleSheet.create({
   },
   text: {
     backgroundColor: 'transparent',
-    color: '#F4F7FF',
+    color: '#f27474',
   },
 });

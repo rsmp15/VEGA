@@ -1,6 +1,6 @@
 import React from 'react';
 import { Image, Linking, View } from 'react-native';
-import AppIcon from '../../../../components/ui/AppIcon';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import AppText from '../../../../components/ui/Text';
 import { useM3Colors } from '../../../../theme/M3PaletteContext';
 import type { TmdbStoryData } from '../../../../lib/hooks/useTmdbStory';
@@ -68,7 +68,7 @@ export const CastPage: React.FC<CastPageProps> = ({ data, onInteract }) => {
                     justifyContent: 'center',
                     width: '100%',
                   }}>
-                  <AppIcon
+                  <MaterialCommunityIcons
                     name="account"
                     size={64}
                     color={colors.outline}

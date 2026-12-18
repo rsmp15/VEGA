@@ -28,7 +28,6 @@ import {
 } from './ThemeBackdropContext';
 import useAmbientArtworkStore from '../lib/zustand/ambientArtworkStore';
 import useThemeStore from '../lib/zustand/themeStore';
-import GlassControlsProvider from './GlassControlsProvider';
 
 export const FIXED_THEME_PRIMARY = '#E4E4E4';
 
@@ -192,7 +191,7 @@ export const M3ThemeProvider = ({children}: {children: React.ReactNode}) => {
             resolvedScheme={resolvedScheme}
             effectiveAccentSeed={effectiveAccentSeed}
             gradientColors={resolvedBackground.gradientColors}>
-            <GlassControlsProvider>{children}</GlassControlsProvider>
+            {children}
           </AmbientBackdropProvider>
         </View>
       </M3PaletteContext.Provider>

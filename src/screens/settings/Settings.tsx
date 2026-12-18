@@ -1,4 +1,3 @@
-import {isPlayerPhone} from '../../lib/player/statusBar';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import ScreenSafeArea from '../../components/ui/ScreenSafeArea';
 import ProviderAdultBadge from '../../components/ProviderAdultBadge';
@@ -6,7 +5,6 @@ import {useBrowsingProvider, useVisibleInstalledProviders} from '../../lib/hooks
 import {
   View,
   ScrollView,
-  useWindowDimensions,
   findNodeHandle,
   Keyboard,
   Platform,
@@ -54,7 +52,7 @@ function ProviderItemContent({
       </AppText>
       {isSelected && (
         <View style={{position: 'absolute', right: 8, top: 8}}>
-          <AppIcon
+          <MaterialIcons
             name="check-circle"
             size={18}
             color={colors.onSecondaryContainer}
@@ -169,7 +167,7 @@ import {
   NativeStackNavigationProp,
 } from '@react-navigation/native-stack';
 import {SettingsStackParamList, TabStackParamList} from '../../App';
-import AppIcon from '../../components/ui/AppIcon';
+import {MaterialIcons} from '@expo/vector-icons';
 import {
   useFocusEffect,
   useIsFocused,
@@ -181,11 +179,11 @@ import useFollowedShowsStore from '../../lib/zustand/followedShowsStore';
 import {getEpisodeUpdateIntervalLabel} from '../../lib/storage/FollowedShowsStorage';
 import GitHubStarButton from './components/GitHubStarButton';
 import DnsPreference from './components/DnsPreference';
+import {isDiscordPresenceSupported} from '../../lib/discord/discordPresence';
 import Button from '../../components/ui/Button';
 import SearchField, {type SearchFieldRef} from '../../components/ui/SearchField';
 import SettingsRow from '../../components/ui/SettingsRow';
 import SettingsSection from '../../components/ui/SettingsSection';
-import SettingsPageHeading from '../../components/ui/SettingsPageHeading';
 import {useSettingsTopBlur} from '../../components/ui/SettingsTopBlur';
 import AppText from '../../components/ui/Text';
 import {useM3Colors} from '../../theme/M3PaletteContext';
@@ -194,11 +192,6 @@ import {isTV} from '../../lib/tv';
 import {scheduleDeferredRender} from '../../lib/performance/idleWork';
 import {isPlayStoreBuild} from '../../lib/appBuildConfig';
 import {searchSettings} from './settingsSearch';
-import PhoneSettingsDestinations, {
-  PhoneSettingsHeader,
-  usePhoneSettingsChrome,
-} from './components/PhoneSettingsDestinations';
-import {phoneSettingsGeometry} from '../../components/ui/phoneReferenceMetrics';
 import {useFloatingTabBarInset} from '../../components/navigation/FloatingTabBarInsetContext';
 type Props = NativeStackScreenProps<SettingsStackParamList, 'Settings'>;
 
@@ -236,18 +229,20 @@ const Settings = ({navigation}: Props) => {
   const isIOS = Platform.OS === 'ios';
   const isPlayStore = isIOS || isPlayStoreBuild();
   const searching = searchQuery.trim().length > 0;
+  const discordSupported = isDiscordPresenceSupported();
   const results = useMemo(
-    () => (searching ? searchSettings(searchQuery, {compact: isPlayerPhone(), isTV, isPlayStore, isIOS}) : []),
-    [isIOS, isPlayStore, searchQuery, searching],
+    () =>
+      searching
+        ? searchSettings(searchQuery, {isTV, isPlayStore, isIOS}).filter(
+            entry => discordSupported || entry.route !== 'DiscordPresence' || !entry.androidOnly,
+          )
+        : [],
+    [discordSupported, isIOS, isPlayStore, searchQuery, searching],
   );
   const providerManagerRowRef = React.useRef<View>(null);
   const tabNavigation =
     useNavigation<NativeStackNavigationProp<TabStackParamList>>();
   const colors = useM3Colors();
-  const {width, height} = useWindowDimensions();
-  const compactPhone = !isTV && Math.min(width, height) < 600;
-  const chrome = usePhoneSettingsChrome();
-  const phoneInset = phoneSettingsGeometry(width).inset;
   const {top} = useSafeAreaInsets();
   const {onScroll: handleTopBlurScroll, blurElement} = useSettingsTopBlur();
   const floatingTabBarInset = useFloatingTabBarInset();
@@ -339,26 +334,8 @@ const Settings = ({navigation}: Props) => {
     [installedProviders, provider.value, colors, handleProviderSelect],
   );
 
-  const searchInput = (
-    <SearchField
-      ref={searchFieldRef}
-      value={searchQuery}
-      onChangeText={setSearchQuery}
-      onSubmit={saveSearch}
-      onClear={() => {
-        setSearchQuery('');
-        searchFieldRef.current?.blur();
-        setSearchFocused(false);
-        Keyboard.dismiss();
-      }}
-      onFocusChange={setSearchFocused}
-      placeholder="Search settings"
-    />
-  );
-
   return (
-    <ScreenSafeArea className="bg-m3-background" style={compactPhone ? {backgroundColor: chrome.background} : undefined}
-      {...(Platform.OS === 'ios' && !isTV ? {edges: ['left', 'right'] as const} : {})}>
+    <ScreenSafeArea className="bg-m3-background" {...(Platform.OS === 'ios' && !isTV ? {edges: ['left', 'right'] as const} : {})}>
       <TVFocusGuide
         autoFocus={true}
         trapFocusRight={true}
@@ -376,15 +353,19 @@ const Settings = ({navigation}: Props) => {
           onScroll={handleTopBlurScroll}
           scrollEventThrottle={16}
           contentContainerStyle={{
-            paddingTop: (compactPhone ? 7 : 15) + (Platform.OS === 'ios' && !isTV ? top : 0),
+            paddingTop: 15 + (Platform.OS === 'ios' && !isTV ? top : 0),
             paddingBottom: 24 + floatingTabBarInset,
             flexGrow: 1,
           }}>
-          <View style={compactPhone ? {paddingHorizontal: phoneInset} : {paddingHorizontal: 16, paddingVertical: 20}}>
-            {!compactPhone ? <SettingsPageHeading title="Settings" /> : null}
+          <View className="p-5">
+            <AppText
+              role="headlineLargeEmphasized"
+              className="mb-6 text-m3-on-background">
+              Settings
+            </AppText>
 
             {isTV ? (
-              <View style={{flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 14}}>
+              <View style={{flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 20}}>
                 <View style={{flex: 1}}>
                   <SearchField
                     ref={searchFieldRef}
@@ -413,19 +394,27 @@ const Settings = ({navigation}: Props) => {
                       justifyContent: 'center',
                       width: 48,
                     }}>
-                    <AppIcon name="close" size={22} color={colors.onSurfaceVariant} />
+                    <MaterialIcons name="close" size={22} color={colors.onSurfaceVariant} />
                   </TVFocusable>
                 )}
               </View>
-            ) : compactPhone ? (
-              <PhoneSettingsHeader onHome={() => {
-                Keyboard.dismiss();
-                tabNavigation.navigate('HomeStack');
-              }}>
-                {searchInput}
-              </PhoneSettingsHeader>
             ) : (
-              <View style={{marginBottom: 14}}>{searchInput}</View>
+              <View style={{marginBottom: 20}}>
+                <SearchField
+                  ref={searchFieldRef}
+                  value={searchQuery}
+                  onChangeText={setSearchQuery}
+                  onSubmit={saveSearch}
+                  onClear={() => {
+                    setSearchQuery('');
+                    searchFieldRef.current?.blur();
+                    setSearchFocused(false);
+                    Keyboard.dismiss();
+                  }}
+                  onFocusChange={setSearchFocused}
+                  placeholder="Search settings"
+                />
+              </View>
             )}
             {searching ? (
               results.length > 0 ? (
@@ -490,7 +479,6 @@ const Settings = ({navigation}: Props) => {
               </>
             ) : (
               <>
-                {compactPhone ? <PhoneSettingsDestinations navigation={navigation} showAboutUpdates={!isPlayStore} followedShowsHint={followedShowsDescription} /> : null}
                 <View className="mb-6">
                   <AppText
                     role="labelLarge"
@@ -501,7 +489,7 @@ const Settings = ({navigation}: Props) => {
                   <View
                     style={{
                       backgroundColor: colors.surfaceContainerLow,
-                      borderRadius: 16,
+                      borderRadius: 24,
                       height: 116,
                       justifyContent: 'center',
                     }}>
@@ -529,7 +517,6 @@ const Settings = ({navigation}: Props) => {
                     </ScrollView>
                   </View>
                 </View>
-                {!compactPhone ? <>
                 <SettingsSection title="Provider tools">
                   <SettingsRow
                     ref={providerManagerRowRef}
@@ -539,6 +526,28 @@ const Settings = ({navigation}: Props) => {
                     icon="puzzle-outline"
                     divider={false}
                     onPress={() => navigation.navigate('Extensions')}
+                  />
+                </SettingsSection>
+
+                {hideDownloadsTab && (
+                  <SettingsSection title="Downloads">
+                    <SettingsRow
+                      title="Downloads"
+                      description="Manage saved videos and active downloads"
+                      icon="download-circle-outline"
+                      divider={false}
+                      onPress={() => navigation.navigate('DownloadsStack')}
+                    />
+                  </SettingsSection>
+                )}
+
+                <SettingsSection title="Accounts">
+                  <SettingsRow
+                    title="Social & Tracking"
+                    description={discordSupported ? "Trakt, MyAnimeList, AniList and Discord Rich Presence" : "Trakt, MyAnimeList and AniList"}
+                    icon="broadcast"
+                    divider={false}
+                    onPress={() => navigation.navigate('DiscordPresence')}
                   />
                 </SettingsSection>
 
@@ -552,11 +561,19 @@ const Settings = ({navigation}: Props) => {
                   />
                 </SettingsSection>
 
-                <SettingsSection title="Appearance & playback">
+                <SettingsSection title="Network">
+                  {networkReady ? (
+                    <DnsPreference />
+                  ) : (
+                    <View style={{height: 520}} />
+                  )}
+                </SettingsSection>
+
+                <SettingsSection title="Options">
                   <SettingsRow
                     title="Appearance"
                     description="Theme mode, background, colors, and layout"
-                    icon="brush"
+                    icon="palette-outline"
                     onPress={() => navigation.navigate('Appearance')}
                   />
                   <SettingsRow
@@ -565,14 +582,6 @@ const Settings = ({navigation}: Props) => {
                     icon="play-circle-outline"
                     onPress={() => navigation.navigate('PlayerSettings')}
                   />
-                  {hideDownloadsTab && (
-                    <SettingsRow
-                      title="Downloads"
-                      description="Manage saved videos and active downloads"
-                      icon="download-circle-outline"
-                      onPress={() => navigation.navigate('DownloadsStack')}
-                    />
-                  )}
                   <SettingsRow
                     title="Preferences"
                     description="Downloads, search, and app behavior"
@@ -586,28 +595,19 @@ const Settings = ({navigation}: Props) => {
                   <SettingsRow
                     title="Data management"
                     description="Backups, cache, watch progress, and sync"
-                    icon="hard-drive"
+                    icon="database-outline"
                     divider={false}
                     onPress={() => navigation.navigate('DataManagement')}
                   />
                 </SettingsSection>
 
-                </> : null}
-                <SettingsSection title="Network">
-                  {networkReady ? (
-                    <DnsPreference />
-                  ) : (
-                    <View style={{height: 520}} />
-                  )}
-                </SettingsSection>
-
                 <SettingsSection title="Vega">
-                  {!compactPhone ? <SettingsRow
+                  <SettingsRow
                     title={isPlayStore ? 'About Vega' : 'About & updates'}
                     description={isPlayStore ? 'Version and app details' : 'Version, updates, and diagnostics'}
                     icon="information-outline"
                     onPress={() => navigation.navigate('About')}
-                  /> : null}
+                  />
                   <GitHubStarButton primary={colors.primary} />
                 </SettingsSection>
               </>

@@ -1,17 +1,15 @@
-import {isPlayerPhone} from '../../lib/player/statusBar';
 import React, {useCallback, useMemo, useRef, useState} from 'react';
 import {
   Keyboard,
   Pressable,
-  Platform,
   ScrollView,
-  useWindowDimensions,
+  StyleSheet,
   View,
 } from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {NativeStackNavigationProp, NativeStackScreenProps} from '@react-navigation/native-stack';
 import {useNavigation} from '@react-navigation/native';
-import AppIcon from '../../components/ui/AppIcon';
+import {MaterialIcons} from '@expo/vector-icons';
 import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
 import ScreenSafeArea from '../../components/ui/ScreenSafeArea';
 import ProviderAdultBadge from '../../components/ProviderAdultBadge';
@@ -20,7 +18,6 @@ import Button from '../../components/ui/Button';
 import SearchField, {type SearchFieldRef} from '../../components/ui/SearchField';
 import SettingsRow from '../../components/ui/SettingsRow';
 import SettingsSection from '../../components/ui/SettingsSection';
-import SettingsPageHeading from '../../components/ui/SettingsPageHeading';
 import {useSettingsTopBlur} from '../../components/ui/SettingsTopBlur';
 import AppText from '../../components/ui/Text';
 import {useFloatingTabBarInset} from '../../components/navigation/FloatingTabBarInsetContext';
@@ -39,11 +36,6 @@ import {SettingsStackParamList, TabStackParamList} from '../../App';
 import DnsPreference from './components/DnsPreference';
 import GitHubStarButton from './components/GitHubStarButton';
 import {searchSettings} from './settingsSearch';
-import PhoneSettingsDestinations, {
-  PhoneSettingsHeader,
-  usePhoneSettingsChrome,
-} from './components/PhoneSettingsDestinations';
-import {phoneSettingsGeometry} from '../../components/ui/phoneReferenceMetrics';
 
 type Props = NativeStackScreenProps<SettingsStackParamList, 'Settings'>;
 
@@ -63,10 +55,6 @@ const Settings = ({navigation}: Props) => {
   const searchFieldRef = useRef<SearchFieldRef>(null);
 
   const colors = useM3Colors();
-  const {width, height} = useWindowDimensions();
-  const compactPhone = !Platform.isTV && Math.min(width, height) < 600;
-  const chrome = usePhoneSettingsChrome();
-  const phoneInset = phoneSettingsGeometry(width).inset;
   const {top} = useSafeAreaInsets();
   const {onScroll: handleTopBlurScroll, blurElement} = useSettingsTopBlur();
   const floatingTabBarInset = useFloatingTabBarInset();
@@ -93,7 +81,7 @@ const Settings = ({navigation}: Props) => {
   const results = useMemo(
     () =>
       searching
-        ? searchSettings(searchQuery, {compact: isPlayerPhone(), isTV: false, isPlayStore: true, isIOS: true})
+        ? searchSettings(searchQuery, {isTV: false, isPlayStore: true, isIOS: true})
         : [],
     [searchQuery, searching],
   );
@@ -123,26 +111,8 @@ const Settings = ({navigation}: Props) => {
     [setProvider, tabNavigation],
   );
 
-  const searchInput = (
-    <SearchField
-      ref={searchFieldRef}
-      value={searchQuery}
-      onChangeText={setSearchQuery}
-      onSubmit={saveSearch}
-      onClear={() => {
-        setSearchQuery('');
-        searchFieldRef.current?.blur();
-        setSearchFocused(false);
-        Keyboard.dismiss();
-      }}
-      onFocusChange={setSearchFocused}
-      placeholder="Search settings"
-    />
-  );
-
   return (
-    <ScreenSafeArea className="bg-m3-background" edges={['left', 'right']}
-      style={compactPhone ? {backgroundColor: chrome.background} : undefined}>
+    <ScreenSafeArea className="bg-m3-background" edges={['left', 'right']}>
       <ScrollView
         className="h-full w-full"
         showsVerticalScrollIndicator={false}
@@ -152,24 +122,33 @@ const Settings = ({navigation}: Props) => {
         onScroll={handleTopBlurScroll}
         scrollEventThrottle={16}
         contentContainerStyle={{
-          paddingTop: (compactPhone ? 7 : 12) + top,
+          paddingTop: 12 + top,
           paddingBottom: 24 + floatingTabBarInset,
           flexGrow: 1,
         }}>
-        <View style={{paddingHorizontal: compactPhone ? phoneInset : 16, paddingTop: compactPhone ? 0 : 4}}>
-          {compactPhone ? (
-            <PhoneSettingsHeader onHome={() => {
+        <View style={{paddingHorizontal: 16, paddingTop: 4}}>
+          <AppText
+            role="headlineLargeEmphasized"
+            style={{color: colors.onBackground, marginBottom: 14}}>
+            Settings
+          </AppText>
+
+          <View style={{marginBottom: 18}}>
+            <SearchField
+              ref={searchFieldRef}
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+              onSubmit={saveSearch}
+              onClear={() => {
+                setSearchQuery('');
+                searchFieldRef.current?.blur();
+                setSearchFocused(false);
                 Keyboard.dismiss();
-                tabNavigation.navigate('HomeStack');
-              }}>
-              {searchInput}
-            </PhoneSettingsHeader>
-          ) : (
-            <>
-              <SettingsPageHeading title="Settings" />
-              <View style={{marginBottom: 14}}>{searchInput}</View>
-            </>
-          )}
+              }}
+              onFocusChange={setSearchFocused}
+              placeholder="Search settings"
+            />
+          </View>
 
           {searching ? (
             results.length > 0 ? (
@@ -242,8 +221,7 @@ const Settings = ({navigation}: Props) => {
             </>
           ) : (
             <>
-              {compactPhone ? <PhoneSettingsDestinations navigation={navigation} showAboutUpdates={false} followedShowsHint={followedShowsDescription} /> : null}
-              {/* Existing provider selection and Manage action */}
+              {/* Content Provider at the top only, with Manage action in header */}
               <View style={{marginBottom: 22}}>
                 <View
                   style={{
@@ -296,7 +274,7 @@ const Settings = ({navigation}: Props) => {
                               minWidth: 106,
                               height: 46,
                               paddingHorizontal: 14,
-                              borderRadius: 12,
+                              borderRadius: 14,
                               flexDirection: 'row',
                               alignItems: 'center',
                               justifyContent: 'center',
@@ -339,7 +317,7 @@ const Settings = ({navigation}: Props) => {
                             </AppText>
                             {item.adult === true ? <ProviderAdultBadge /> : null}
                             {isSelected ? (
-                              <AppIcon
+                              <MaterialIcons
                                 name="check-circle"
                                 size={16}
                                 color={colors.primary}
@@ -364,8 +342,13 @@ const Settings = ({navigation}: Props) => {
                 </ScrollView>
               </View>
 
-              {!compactPhone ? <>
-              <SettingsSection title="Appearance & playback">
+              <SettingsSection title="Network">
+                <DnsPreference />
+              </SettingsSection>
+
+              <SettingsSection title="Options">
+                <SettingsRow title="Social & Tracking" description="Trakt, MyAnimeList and AniList" icon="broadcast"
+                  onPress={() => navigation.navigate('DiscordPresence')} />
                 <SettingsRow
                   title="Followed shows"
                   description={followedShowsDescription}
@@ -384,7 +367,7 @@ const Settings = ({navigation}: Props) => {
                 <SettingsRow
                   title="Appearance"
                   description="Theme mode, background, colors, and layout"
-                  icon="brush"
+                  icon="palette-outline"
                   trailing={
                     <AppText
                       role="bodyMedium"
@@ -411,7 +394,7 @@ const Settings = ({navigation}: Props) => {
                 <SettingsRow
                   title="Data management"
                   description="Backups, cache, watch progress, and sync"
-                  icon="hard-drive"
+                  icon="database-outline"
                   onPress={() => navigation.navigate('DataManagement')}
                 />
                 <SettingsRow
@@ -423,18 +406,13 @@ const Settings = ({navigation}: Props) => {
                 />
               </SettingsSection>
 
-              </> : null}
-              <SettingsSection title="Network">
-                <DnsPreference />
-              </SettingsSection>
-
               <SettingsSection title="Vega">
-                {!compactPhone ? <SettingsRow
+                <SettingsRow
                   title="About Vega"
                   description="Version and app details"
                   icon="information-outline"
                   onPress={() => navigation.navigate('About')}
-                /> : null}
+                />
                 <GitHubStarButton primary={colors.primary} />
               </SettingsSection>
             </>

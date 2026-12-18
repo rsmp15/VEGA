@@ -1,5 +1,5 @@
-import AppIcon from './ui/AppIcon';
-
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import {useNavigation, type CompositeNavigationProp} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import React, {useCallback, useMemo, useState} from 'react';
@@ -17,7 +17,6 @@ import useDownloadsStore from '../lib/zustand/downloadsStore';
 import useContinueWatchingStore, {
   type ContinueWatchingItem,
 } from '../lib/zustand/continueWatchingStore';
-import {CINEMA_GUTTER, CINEMA_POSTER_RADIUS} from '../theme/cinema';
 import {useM3Colors} from '../theme/M3PaletteContext';
 import MediaPosterCard from './MediaPosterCard';
 import AppText from './ui/Text';
@@ -36,24 +35,20 @@ interface ContinueWatchingCardProps {
   width?: number;
   selected?: boolean;
   selectionMode?: boolean;
-  fullArtworkAndTitles?: boolean;
   onOpen: (item: ContinueWatchingItem) => void;
   onLongPress: (item: ContinueWatchingItem) => void;
 }
 
 const ContinueWatchingCard = ({
   item,
-  width: preferredWidth,
+  width = 124,
   selected = false,
   selectionMode = false,
-  fullArtworkAndTitles = false,
   onOpen,
   onLongPress,
 }: ContinueWatchingCardProps) => {
   const colors = useM3Colors();
-  const wide = !isTV && Boolean(item.background);
-  const poster = wide ? item.background : item.poster || item.background;
-  const width = preferredWidth ?? (wide ? 202 : 124);
+  const poster = item.poster || item.background;
   const episodeTitle =
     item.episodeTitle ||
     (item.episode?.title && item.episode.title !== item.title
@@ -72,11 +67,8 @@ const ContinueWatchingCard = ({
         subtitle={episodeTitle}
         poster={poster}
         width={width}
-        aspectRatio={wide ? 16 / 9 : undefined}
-        borderRadius={isTV ? undefined : CINEMA_POSTER_RADIUS}
         selected={selected}
         selectionMode={selectionMode}
-        fullArtworkAndTitles={fullArtworkAndTitles}
         onPress={() => onOpen(item)}
         onLongPress={() => onLongPress(item)}
       />
@@ -85,7 +77,7 @@ const ContinueWatchingCard = ({
           backgroundColor: colors.surfaceContainerHighest,
           borderRadius: 2,
           height: 3,
-          marginTop: selected ? 4 : 5,
+          marginTop: selected ? 4 : 7,
           overflow: 'hidden',
           width: '100%',
         }}>
@@ -101,10 +93,7 @@ const ContinueWatchingCard = ({
   );
 };
 
-const ContinueWatching = ({
-  localOnly = false,
-  fullArtworkAndTitles = false,
-}: {localOnly?: boolean; fullArtworkAndTitles?: boolean}) => {
+const ContinueWatching = ({localOnly = false}: {localOnly?: boolean}) => {
   const colors = useM3Colors();
   const navigation = useNavigation<
     CompositeNavigationProp<
@@ -276,14 +265,13 @@ const ContinueWatching = ({
   const isAllSelected = items.length > 0 && selectedIds.size === items.length;
 
   return (
-    <View style={{gap: isTV ? 8 : 4, marginTop: isTV ? 26 : 14}}>
+    <View style={{gap: 14, marginTop: 28}}>
       <View
         style={{
           alignItems: 'center',
           flexDirection: 'row',
           justifyContent: 'space-between',
-          paddingHorizontal: CINEMA_GUTTER,
-          gap: 10,
+          paddingHorizontal: 20,
         }}>
         {isSelectionMode ? (
           <View
@@ -300,7 +288,7 @@ const ContinueWatching = ({
                 accessibilityLabel="Exit Continue Watching selection"
                 onPress={handleExitSelection}
                 style={{padding: 6}}>
-                <AppIcon
+                <MaterialCommunityIcons
                   name="close"
                   size={22}
                   color={colors.onBackground}
@@ -311,7 +299,7 @@ const ContinueWatching = ({
                 activeOpacity={0.7}
                 onPress={handleExitSelection}
                 hitSlop={{top: 8, bottom: 8, left: 8, right: 8}}>
-                <AppIcon
+                <MaterialCommunityIcons
                   name="close"
                   size={22}
                   color={colors.onBackground}
@@ -321,16 +309,17 @@ const ContinueWatching = ({
             <AppText
               role="titleLargeEmphasized"
               numberOfLines={1}
-              style={{color: colors.onBackground, flex: 1, ...(!isTV && {fontSize: 19, lineHeight: 25})}}>
+              style={{color: colors.onBackground, flex: 1}}>
               Continue watching
             </AppText>
           </View>
         ) : (
-          <>
-            <AppText accessibilityRole="header" role="titleLargeEmphasized" numberOfLines={1} style={{color: colors.onBackground, flex: 1, ...(!isTV && {fontSize: 19, lineHeight: 25})}}>
-              Continue watching
-            </AppText>
-          </>
+          <AppText
+            role="titleLargeEmphasized"
+            numberOfLines={1}
+            style={{color: colors.onBackground, flex: 1}}>
+            Continue watching
+          </AppText>
         )}
 
         {/* Delete button where the see all button appears in slider */}
@@ -346,7 +335,7 @@ const ContinueWatching = ({
                   justifyContent: 'center',
                   padding: 6,
                 }}>
-                <AppIcon
+                <MaterialIcons
                   name="select-all"
                   size={22}
                   color={
@@ -364,7 +353,7 @@ const ContinueWatching = ({
                   justifyContent: 'center',
                   padding: 6,
                 }}>
-                <AppIcon
+                <MaterialIcons
                   name="select-all"
                   size={22}
                   color={
@@ -387,7 +376,7 @@ const ContinueWatching = ({
                   width: 32,
                   height: 32,
                 }}>
-                <AppIcon
+                <MaterialCommunityIcons
                   name="trash-can-outline"
                   size={18}
                   color={colors.onErrorContainer}
@@ -407,7 +396,7 @@ const ContinueWatching = ({
                   width: 32,
                   height: 32,
                 }}>
-                <AppIcon
+                <MaterialCommunityIcons
                   name="trash-can-outline"
                   size={18}
                   color={colors.onErrorContainer}
@@ -446,8 +435,7 @@ const ContinueWatching = ({
         style={{overflow: 'visible'}}
         contentContainerStyle={{
           paddingVertical: 12,
-          paddingHorizontal: CINEMA_GUTTER,
-          alignItems: fullArtworkAndTitles ? 'flex-start' : undefined,
+          paddingHorizontal: 20,
           overflow: 'visible',
         }}
         ItemSeparatorComponent={() => <View style={{width: 14}} />}
@@ -456,7 +444,6 @@ const ContinueWatching = ({
             item={item}
             selected={selectedIds.has(item.id)}
             selectionMode={isSelectionMode}
-            fullArtworkAndTitles={fullArtworkAndTitles}
             onOpen={handleCardPress}
             onLongPress={handleCardLongPress}
           />

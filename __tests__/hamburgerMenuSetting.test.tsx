@@ -1,4 +1,3 @@
-jest.mock('../src/components/ui/CinemaGlassButton', () => 'CinemaGlassButton');
 import {beforeEach, describe, expect, it, jest} from '@jest/globals';
 import React from 'react';
 import renderer, {act} from 'react-test-renderer';
@@ -22,8 +21,6 @@ jest.mock('../src/lib/storage', () => {
     __mockBoolStorage: boolStore,
     __mockStringStorage: stringStore,
     settingsStorage: {
-      reduceMotion: () => readBool('reduceMotion', false),
-      setReduceMotion: (value: boolean) => boolStore.set('reduceMotion', value),
       showHamburgerMenu: () => readBool('showHamburgerMenu', true),
       setShowHamburgerMenu: (show: boolean) =>
         boolStore.set('showHamburgerMenu', show),
@@ -94,8 +91,11 @@ jest.mock('@react-navigation/native', () => {
   };
 });
 
+jest.mock('@expo/vector-icons/MaterialCommunityIcons', () => {
+  const {View: MockView} = require('react-native');
+  return MockView;
+});
 jest.mock('react-native-haptic-feedback', () => ({trigger: jest.fn()}));
-jest.mock('expo-blur', () => ({BlurView: require('react-native').View}));
 jest.mock('react-native-linear-gradient', () => {
   const {View: MockView} = require('react-native');
   return MockView;
@@ -138,7 +138,6 @@ jest.mock('react-native-reanimated', () => {
     FadeIn: builder,
     FadeInDown: builder,
     runOnJS: (fn: unknown) => fn,
-    useReducedMotion: () => false,
     useAnimatedStyle: () => ({}),
     useSharedValue: (initial: number) => ({
       get: () => initial,
@@ -288,13 +287,13 @@ describe('Hamburger menu setting', () => {
     });
     expect(onOpenDrawer).toHaveBeenCalledTimes(1);
 
-    // Turning off Hamburger menu hides the button and keeps the wordmark opposite Search
+    // Turning off Hamburger menu hides the button and right-aligns Search
     act(() => {
       useNavigationPreferencesStore.getState().setShowHamburgerMenu(false);
     });
     expect(findPressableByLabel(tree, 'Open provider drawer')).toHaveLength(0);
     expect(findPressableByLabel(tree, 'Search in Vega')).toHaveLength(1);
-    expect(findTopBar(tree).props.style.justifyContent).toBe('space-between');
+    expect(findTopBar(tree).props.style.justifyContent).toBe('flex-end');
 
     // Turning it back on while disableDrawer is true on phone still keeps the button hidden
     act(() => {
@@ -303,22 +302,6 @@ describe('Hamburger menu setting', () => {
     });
     expect(findPressableByLabel(tree, 'Open provider drawer')).toHaveLength(0);
 
-    act(() => tree.unmount());
-  });
-
-  it('persists the motion switch through the actual Appearance page and rehydration', () => {
-    let tree!: renderer.ReactTestRenderer;
-    act(() => {
-      tree = renderer.create(<Appearance navigation={{goBack: jest.fn()} as any} route={{} as any} />);
-    });
-    const row = () => tree.root.find(node =>
-      node.props.accessibilityLabel === 'Reduce motion' &&
-      node.props.accessibilityRole === 'switch' && typeof node.props.onPress === 'function');
-    expect(row().props.accessibilityState.checked).toBe(false);
-    act(() => row().props.onPress());
-    expect(mockBoolStorage.get('reduceMotion')).toBe(true);
-    act(() => useNavigationPreferencesStore.getState().syncFromStorage());
-    expect(row().props.accessibilityState.checked).toBe(true);
     act(() => tree.unmount());
   });
 

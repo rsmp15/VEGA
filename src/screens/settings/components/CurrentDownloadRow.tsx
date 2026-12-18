@@ -1,11 +1,10 @@
-import {useAppReducedMotion} from '../../../lib/hooks/useAppReducedMotion';
-import AppIcon from '../../../components/ui/AppIcon';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {Image, View} from 'react-native';
-import Text from '../../../components/ui/Text';
+import {Image, Text, View} from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
+  useReducedMotion,
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
@@ -45,7 +44,7 @@ const statusLabels: Record<DownloadStatus, string> = {
 
 const SWIPE_ACTION_WIDTH = 84;
 
-type SwipeActionIcon = React.ComponentProps<typeof AppIcon>['name'];
+type SwipeActionIcon = React.ComponentProps<typeof MaterialCommunityIcons>['name'];
 
 const renderSwipeAction = (
   icon: SwipeActionIcon,
@@ -71,7 +70,7 @@ const renderSwipeAction = (
       paddingVertical: 16,
       paddingHorizontal: 8,
     }}>
-    <AppIcon name={icon} size={24} color={color} />
+    <MaterialCommunityIcons name={icon} size={24} color={color} />
     <Text
       className="mt-1 text-xs font-medium"
       numberOfLines={1}
@@ -122,7 +121,7 @@ const CurrentDownloadRow = ({
     state => state.details[item.id],
   );
   const [expanded, setExpanded] = useState(false);
-  const reduceMotion = useAppReducedMotion();
+  const reduceMotion = useReducedMotion();
   const chevronProgress = useSharedValue(0);
   const canExpand =
     !!details && (Boolean(details.parts?.length) || item.totalBytes > 0);
@@ -241,7 +240,7 @@ const CurrentDownloadRow = ({
       style={{
         backgroundColor: colors.surfaceContainerHigh,
         borderColor: colors.outlineVariant,
-        borderRadius: 16,
+        borderRadius: 20,
         borderWidth: 1,
       }}>
       <View style={{flexDirection: 'row'}}>
@@ -249,7 +248,7 @@ const CurrentDownloadRow = ({
           className="h-24 w-16 overflow-hidden"
           style={{
             backgroundColor: colors.surfaceContainerHighest,
-            borderRadius: 9,
+            borderRadius: 16,
           }}>
           {item.poster ? (
             <Image
@@ -260,7 +259,7 @@ const CurrentDownloadRow = ({
             />
           ) : (
             <View className="h-full w-full items-center justify-center">
-              <AppIcon
+              <MaterialCommunityIcons
                 name="movie-open-outline"
                 size={26}
                 color={primary}
@@ -269,30 +268,28 @@ const CurrentDownloadRow = ({
           )}
         </View>
         <View className="ml-3 flex-1">
-          <View className={isTV ? "flex-row items-start justify-between gap-2" : "gap-1"}>
+          <View className="flex-row items-start justify-between gap-2">
             <View className="flex-1">
               <Text
-                role="titleMediumEmphasized"
+                className="text-base font-semibold"
                 style={{color: colors.onSurface}}
                 numberOfLines={2}>
                 {item.title}
               </Text>
               <Text
-                role="bodySmall" className="mt-1"
+                className="mt-1 text-xs"
                 style={{color: colors.onSurfaceVariant}}
                 numberOfLines={1}>
                 {getSubtitle(item)}
               </Text>
             </View>
-            <View style={isTV ? {maxWidth: '48%'} : undefined}>
+            <View className="flex-row items-center">
               <Text
-                role="labelMediumEmphasized"
+                className="text-xs font-medium"
                 style={{
                   color: failed ? colors.error : colors.onSurfaceVariant,
                 }}>
-                {item.status === 'queued' && item.waitingForNetwork
-                  ? 'Waiting for Wi-Fi or Ethernet'
-                  : statusLabels[item.status]}
+                {statusLabels[item.status]}
               </Text>
             </View>
           </View>
@@ -303,7 +300,7 @@ const CurrentDownloadRow = ({
               progress={progress}
               color={failed ? colors.error : primary}
             />
-            <View className="mt-2 flex-row flex-wrap justify-between gap-2">
+            <View className="mt-2 flex-row justify-between gap-2">
               <Text
                 className="text-xs"
                 style={{color: colors.onSurfaceVariant}}>
@@ -352,7 +349,7 @@ const CurrentDownloadRow = ({
               : 'Connections'}
           </Text>
           <Animated.View style={chevronStyle}>
-            <AppIcon
+            <MaterialCommunityIcons
               name="chevron-down"
               size={18}
               color={colors.onSurfaceVariant}
@@ -377,7 +374,7 @@ const CurrentDownloadRow = ({
         </Text>
       )}
 
-      <View className="mt-3 flex-row flex-wrap justify-end gap-2">
+      <View className="mt-3 flex-row justify-end gap-2">
         {item.status === 'queued' && (
           <TVFocusable
             testID={`start-now-download-${item.id}`}
@@ -391,12 +388,11 @@ const CurrentDownloadRow = ({
               alignItems: 'center',
               backgroundColor: colors.secondaryContainer,
               borderRadius: 14,
-              minHeight: 44,
               flexDirection: 'row',
               paddingHorizontal: 12,
               paddingVertical: 8,
             }}>
-            <AppIcon
+            <MaterialCommunityIcons
               name="play-circle-outline"
               size={18}
               color={colors.onSecondaryContainer}
@@ -422,12 +418,11 @@ const CurrentDownloadRow = ({
               alignItems: 'center',
               backgroundColor: colors.surfaceContainerHighest,
               borderRadius: 14,
-              minHeight: 44,
               flexDirection: 'row',
               paddingHorizontal: 12,
               paddingVertical: 8,
             }}>
-            <AppIcon name="pause" size={18} color={primary} />
+            <MaterialCommunityIcons name="pause" size={18} color={primary} />
             <Text
               className="ml-1 text-sm font-medium"
               numberOfLines={1}
@@ -449,12 +444,11 @@ const CurrentDownloadRow = ({
               alignItems: 'center',
               backgroundColor: colors.surfaceContainerHighest,
               borderRadius: 14,
-              minHeight: 44,
               flexDirection: 'row',
               paddingHorizontal: 12,
               paddingVertical: 8,
             }}>
-            <AppIcon name="play" size={18} color={primary} />
+            <MaterialCommunityIcons name="play" size={18} color={primary} />
             <Text
               className="ml-1 text-sm font-medium"
               numberOfLines={1}
@@ -475,12 +469,11 @@ const CurrentDownloadRow = ({
               alignItems: 'center',
               backgroundColor: colors.surfaceContainerHighest,
               borderRadius: 14,
-              minHeight: 44,
               flexDirection: 'row',
               paddingHorizontal: 12,
               paddingVertical: 8,
             }}>
-            <AppIcon name="refresh" size={18} color={primary} />
+            <MaterialCommunityIcons name="refresh" size={18} color={primary} />
             <Text
               className="ml-1 text-sm font-medium"
               numberOfLines={1}
@@ -504,12 +497,11 @@ const CurrentDownloadRow = ({
               alignItems: 'center',
               backgroundColor: colors.errorContainer,
               borderRadius: 14,
-              minHeight: 44,
               flexDirection: 'row',
               paddingHorizontal: 12,
               paddingVertical: 8,
             }}>
-            <AppIcon
+            <MaterialCommunityIcons
               name="close"
               size={18}
               color={colors.onErrorContainer}
@@ -548,7 +540,7 @@ const CurrentDownloadRow = ({
       overshootLeft={false}
       overshootRight={false}
       friction={2}
-      containerStyle={{marginBottom: 12, borderRadius: 16, overflow: 'hidden'}}>
+      containerStyle={{marginBottom: 12, borderRadius: 20, overflow: 'hidden'}}>
       {card}
     </Swipeable>
   );

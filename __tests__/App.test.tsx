@@ -23,6 +23,7 @@ jest.mock('../src/screens/settings/PlayerControlSettings', () => 'PlayerControlS
 jest.mock('../src/screens/settings/Appearance', () => 'Appearance');
 jest.mock('../src/screens/settings/DataManagement', () => 'DataManagement');
 jest.mock('../src/screens/settings/FollowedShows', () => 'FollowedShows');
+jest.mock('../src/screens/settings/DiscordPresence', () => 'DiscordPresence');
 jest.mock('../src/screens/downloads/Downloads', () => 'Downloads');
 jest.mock('../src/screens/downloads/DownloadedDetails', () => 'DownloadedDetails');
 jest.mock('../src/screens/settings/SubtitleSettings', () => 'SubtitleSettings');
@@ -39,15 +40,12 @@ jest.mock('@react-navigation/native-stack', () => ({
 jest.mock('@react-navigation/bottom-tabs', () => ({createBottomTabNavigator: () => ({})}));
 jest.mock('react-native-safe-area-context', () => ({SafeAreaProvider: 'SafeAreaProvider'}));
 jest.mock('react-native-gesture-handler', () => ({GestureHandlerRootView: 'GestureRoot'}));
-jest.mock('react-native-reanimated', () => ({
-  useReducedMotion: () => false,
-  ReduceMotion: {Always: 'always', System: 'system'},
-  ReducedMotionConfig: 'MotionConfig',
-}));
+jest.mock('react-native-reanimated', () => ({}));
 jest.mock('react-native-bootsplash', () => ({hide: jest.fn(async () => undefined)}));
 jest.mock('react-native-edge-to-edge', () => ({SystemBars: 'SystemBars'}));
 jest.mock('expo-status-bar', () => ({StatusBar: 'StatusBar'}));
 jest.mock('expo-blur', () => ({BlurTargetView: 'BlurTarget'}));
+jest.mock('@expo/vector-icons/MaterialCommunityIcons', () => 'Icon');
 jest.mock('../src/theme/M3ThemeProvider', () => ({
   M3ThemeProvider: 'ThemeProvider',
   useM3Colors: () => ({background: '#000'}),
@@ -63,20 +61,14 @@ jest.mock('../src/components/TorrentConsentDialog', () => 'TorrentConsentDialog'
 jest.mock('../src/components/ProviderSandboxHost', () => 'ProviderSandboxHost');
 jest.mock('../src/components/navigation/StreamingTabBar', () => 'StreamingTabBar');
 jest.mock('../src/lib/tv', () => ({isTV: false}));
-jest.mock('../src/lib/zustand/navigationPreferencesStore', () =>
-  (select: (state: {reduceMotion: boolean}) => boolean) => select({reduceMotion: true}),
-);
+jest.mock('../src/lib/zustand/navigationPreferencesStore', () => ({}));
 jest.mock('../src/lib/zustand/themeStore', () => ({}));
 jest.mock('../src/lib/zustand/titlePreviewStore', () => ({}));
 jest.mock('../src/lib/zustand/downloadsStore', () => ({
-  persist: {hasHydrated: () => false, onFinishHydration: () => jest.fn()},
+  persist: {hasHydrated: () => false, onFinishHydration: jest.fn()},
 }));
 jest.mock('../src/lib/storage', () => ({
-  settingsStorage: {
-    isTelemetryOptIn: () => false, isOtaUpdatesEnabled: () => false,
-    isAlwaysCastMode: () => false, isPlayerAutoRotateEnabled: () => true,
-    hidePlayerStatusBar: () => false,
-  },
+  settingsStorage: {isTelemetryOptIn: () => false, isOtaUpdatesEnabled: () => false},
   migrateWatchProgressFromCacheStorage: async () => {},
 }));
 jest.mock('../src/lib/services/mandatoryUpdate', () => ({
@@ -116,23 +108,8 @@ it('mounts the root routes, starts update checks and cleans up on unmount', asyn
   let tree!: renderer.ReactTestRenderer;
   try {
     await act(async () => {tree = renderer.create(<App />);});
-    expect(tree.root.findByType('MotionConfig' as any).props.mode).toBe('always');
-    expect(tree.root.findByType('Stack' as any).props.screenOptions.animation).toBe('none');
     const routes = tree.root.findAllByType('Screen' as any);
     expect(routes.map(route => route.props.name)).toEqual(['TabStack', 'Player']);
-    const playerOptions = routes[1].props.options;
-    expect(playerOptions({route: {params: {alwaysCast: true}}})).toMatchObject({
-      statusBarHidden: false, navigationBarHidden: false, autoHideHomeIndicator: false,
-    });
-    const screen = jest.spyOn(require('react-native').Dimensions, 'get');
-    screen.mockReturnValue({width: 390, height: 844, scale: 2, fontScale: 1});
-    try {
-      expect(playerOptions({route: {}})).toMatchObject({
-        statusBarHidden: false, navigationBarHidden: true, autoHideHomeIndicator: true,
-      });
-    } finally {
-      screen.mockRestore();
-    }
     expect(updateProvidersService.startAutomaticUpdateCheck).toHaveBeenCalledTimes(1);
     expect(checkAndEnforceMandatoryUpdate).toHaveBeenCalledTimes(1);
     const {signal} = jest.mocked(checkAndEnforceMandatoryUpdate).mock.calls[0][0];

@@ -1,7 +1,6 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {ScrollView, View, UIManager, findNodeHandle, useWindowDimensions} from 'react-native';
-import Text from './ui/Text';
-import AppIcon from './ui/AppIcon';
+import {ScrollView, Text, View, UIManager, findNodeHandle, useWindowDimensions} from 'react-native';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import {Gesture, GestureDetector} from 'react-native-gesture-handler';
 import Animated, {runOnJS, useAnimatedStyle, useSharedValue} from 'react-native-reanimated';
 import {isTV} from '../lib/tv/constants';
@@ -323,7 +322,7 @@ export default function PlayerControlArrangement({layout, hiddenControls, contro
   const action = (
     title: string,
     onPress: () => void,
-    icon?: React.ComponentProps<typeof AppIcon>['name'],
+    icon?: React.ComponentProps<typeof MaterialCommunityIcons>['name'],
     filled = false,
   ) => {
     const actionContentColor = filled ? readableOnColor(color) : colors.onSurface;
@@ -348,7 +347,7 @@ export default function PlayerControlArrangement({layout, hiddenControls, contro
           borderRadius: 16,
         }}>
         {icon ? (
-          <AppIcon name={icon} size={19} color={actionContentColor} />
+          <MaterialCommunityIcons name={icon} size={19} color={actionContentColor} />
         ) : (
           <Text
             style={{
@@ -369,7 +368,7 @@ export default function PlayerControlArrangement({layout, hiddenControls, contro
               <>
                 <Text
                   numberOfLines={2}
-                  style={{color: colors.onSurfaceVariant, fontSize: 12, marginBottom: 10}}>
+                  style={{color: colors.onSurfaceVariant, fontSize: 11, marginBottom: 10}}>
                   {message}
                 </Text>
                 <View

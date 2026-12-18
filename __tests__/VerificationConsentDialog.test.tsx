@@ -14,6 +14,7 @@ jest.mock('../src/lib/storage/SettingsStorage', () => ({settingsStorage: {
   getVerificationWindowPolicy: () => mockPolicy,
   setVerificationWindowPolicy: (value: string) => {mockPolicy = value;},
 }}));
+jest.mock('@expo/vector-icons/MaterialIcons', () => 'Icon');
 jest.mock('@react-navigation/native', () => ({useFocusEffect: (effect: any) => require('react').useEffect(effect, [effect])}));
 jest.mock('../src/components/ui/Text', () => require('react-native').Text);
 jest.mock('../src/components/ui/SettingsRow', () => 'SettingsRow');
@@ -22,11 +23,8 @@ jest.mock('../src/components/tv', () => ({TVFocusable: 'Button'}));
 
 let tree: renderer.ReactTestRenderer;
 const press = (label: string) => act(() => {
-  const matches = tree.root.findAll(node => typeof node.props.onPress === 'function' &&
-    (node.props.accessibilityLabel === label ||
-     (node.props.accessibilityRole === 'radio' && node.props.accessibilityLabel?.startsWith(label + '. '))));
-  expect(matches.length).toBeGreaterThan(0);
-  matches[0].props.onPress();
+  tree.root.findAllByType(TVFocusable).find(node => node.props.accessibilityLabel === label ||
+    (node.props.accessibilityRole === 'radio' && node.props.accessibilityLabel.startsWith(label + '. ')))!.props.onPress();
 });
 beforeEach(() => {
   mockPolicy = 'ask';

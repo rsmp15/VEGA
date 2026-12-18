@@ -1,6 +1,6 @@
 import React from 'react';
 import { Image, Linking, View } from 'react-native';
-import AppIcon from '../../../../components/ui/AppIcon';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import AppText from '../../../../components/ui/Text';
 import { useM3Colors } from '../../../../theme/M3PaletteContext';
 import type { TmdbStoryData } from '../../../../lib/hooks/useTmdbStory';
@@ -63,7 +63,7 @@ export const RelatedPage: React.FC<RelatedPageProps> = ({
                     justifyContent: 'center',
                     width: '100%',
                   }}>
-                  <AppIcon
+                  <MaterialCommunityIcons
                     name="movie-open-outline"
                     size={64}
                     color={colors.outline}
@@ -85,10 +85,10 @@ export const RelatedPage: React.FC<RelatedPageProps> = ({
                       gap: 4,
                       marginTop: 4,
                     }}>
-                    <AppIcon
+                    <MaterialCommunityIcons
                       name="star"
                       size={14}
-                      color={colors.primary}
+                      color="#f5c518"
                     />
                     <AppText
                       role="labelMediumEmphasized"

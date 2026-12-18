@@ -1,4 +1,3 @@
-import {useAppReducedMotion} from '../../lib/hooks/useAppReducedMotion';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {BlurView} from 'expo-blur';
 import LinearGradient from 'react-native-linear-gradient';
@@ -7,6 +6,7 @@ import Animated, {
   Easing,
   runOnJS,
   useAnimatedStyle,
+  useReducedMotion,
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
@@ -15,7 +15,6 @@ import {
   Keyboard,
   type LayoutChangeEvent,
   Platform,
-  Pressable,
   StyleSheet,
   useWindowDimensions,
   View,
@@ -25,30 +24,21 @@ import {
   GLASS_BAR_BOTTOM_MARGIN,
   GLASS_BAR_HEIGHT_COMPACT,
   GLASS_BAR_HEIGHT_WITH_LABELS,
-  GLASS_SPLIT_BAR_HEIGHT_COMPACT,
   GLASS_BAR_MIN_BOTTOM_INSET,
   GLASS_BAR_PADDING,
 } from './FloatingTabBarInsetContext';
 import {GlassTabBarItem, type GlassTabItem} from './GlassTabBarItem';
-import {AnimatedTabIcon} from './AnimatedTabIcon';
 import {useGlassTabBarGesture} from './useGlassTabBarGesture';
 import {useM3Colors} from '../../theme/M3PaletteContext';
 import {isLightHex} from '../../theme/seeds';
 import {useAmbientBackdrop} from '../../theme/ThemeBackdropContext';
 import useThemeStore from '../../lib/zustand/themeStore';
-import {canUseGlassBackdrop, glassMaterial, withGlassAlpha} from '../../theme/glassMaterial';
 
 export type {GlassTabItem};
 
 interface GlassTabBarProps {
   items: GlassTabItem[];
   selectedIndex: number;
-  groupSelectionVisible?: boolean;
-  standaloneSearch?: {
-    item: GlassTabItem;
-    selected: boolean;
-    onSelect: () => boolean;
-  };
   showLabels: boolean;
   hideOnKeyboard?: boolean;
   hidden?: boolean;
@@ -57,20 +47,27 @@ interface GlassTabBarProps {
 }
 
 const SUBPAGE_TRANSITION_MS = 200;
-const GlassTabBarBackdrop = React.memo(function BarBackdrop({
+const DARK_GLASS_GRADIENT_COLORS = [
+  'rgba(44, 44, 48, 0.46)',
+  'rgba(22, 22, 26, 0.46)',
+];
+const LIGHT_GLASS_GRADIENT_COLORS = [
+  'rgba(255, 255, 255, 0.78)',
+  'rgba(242, 242, 247, 0.74)',
+];
+
+const GlassTabBarBackdrop = React.memo(function GlassTabBarBackdrop({
   blurActive,
   blurTarget,
   isLight,
   blurStrength,
   gradientColors,
-  materialEnabled,
 }: {
   blurActive: boolean;
   blurTarget?: View;
   isLight: boolean;
   blurStrength: number;
-  gradientColors: readonly [string, string];
-  materialEnabled: boolean;
+  gradientColors?: readonly [string, string];
 }) {
   const blurTargetRef = useMemo(
     () => (blurTarget ? {current: blurTarget} : undefined),
@@ -85,22 +82,27 @@ const GlassTabBarBackdrop = React.memo(function BarBackdrop({
           tint={isLight ? 'systemChromeMaterialLight' : 'systemChromeMaterialDark'}
           intensity={Math.max(1, blurStrength)}
           blurReductionFactor={3.5}
-          blurMethod={blurTarget ? 'dimezisBlurViewSdk31Plus' : undefined}
+          blurMethod={blurTarget ? 'dimezisBlurView' : undefined}
           blurTarget={blurTargetRef}
         />
       )}
-      {materialEnabled ? (
-        <LinearGradient colors={[...gradientColors]} style={StyleSheet.absoluteFill} />
-      ) : null}
+      <LinearGradient
+        colors={
+          gradientColors
+            ? [...gradientColors]
+            : isLight
+              ? LIGHT_GLASS_GRADIENT_COLORS
+              : DARK_GLASS_GRADIENT_COLORS
+        }
+        style={StyleSheet.absoluteFill}
+      />
     </View>
   );
 });
 
-export const GlassTabBar = React.memo(function GlassBar({
+export const GlassTabBar = React.memo(function GlassTabBar({
   items,
   selectedIndex,
-  groupSelectionVisible = true,
-  standaloneSearch,
   showLabels,
   hideOnKeyboard = false,
   hidden = false,
@@ -110,26 +112,20 @@ export const GlassTabBar = React.memo(function GlassBar({
   const colors = useM3Colors();
   const isLight = isLightHex(colors.background);
   const blurSetting = useThemeStore(state => state.blurEnabled);
-  const glassIntensity = useThemeStore(state => state.glassIntensity);
+  const blurStrength = useThemeStore(state => state.blurStrength);
   const ambientBackdrop = useAmbientBackdrop();
-  // Dark phones may opt into real blur. Android 9–11 and light/TV layouts
-  // keep the contrast veil without the cost of an older blur pipeline.
-  const blurSupported = canUseGlassBackdrop(Platform.OS, Platform.Version, false);
-  const material = glassMaterial(glassIntensity, !isLight, blurSetting && !isLight && blurSupported);
-  const backdropGradientColors = useMemo<readonly [string, string]>(
+  const backdropGradientColors = useMemo<readonly [string, string] | undefined>(
     () =>
       ambientBackdrop
-        ? [
-            withGlassAlpha(ambientBackdrop.glassSurface, material.tint),
-            withGlassAlpha(ambientBackdrop.glassSurfaceBottom, Math.min(1, material.tint + 0.07)),
-          ]
-        : [material.top, material.bottom],
-    [ambientBackdrop, material.bottom, material.tint, material.top],
+        ? [ambientBackdrop.glassSurface, ambientBackdrop.glassSurfaceBottom]
+        : undefined,
+    [ambientBackdrop],
   );
-  const useBlur = material.blur > 0;
+  // Blur is opt-in and never used in light mode; otherwise the bar is plain translucent glass.
+  const useBlur = blurSetting && !isLight && blurStrength > 0;
   const insets = useSafeAreaInsets();
   const {width: windowWidth} = useWindowDimensions();
-  const reducedMotion = Boolean(useAppReducedMotion());
+  const reducedMotion = Boolean(useReducedMotion());
   const rtl = I18nManager.isRTL;
   const [keyboardVisible, setKeyboardVisible] = useState(false);
   const [blurActive, setBlurActive] = useState(!hidden);
@@ -213,7 +209,6 @@ export const GlassTabBar = React.memo(function GlassBar({
     useGlassTabBarGesture({
       itemCount: items.length,
       selectedIndex,
-      selectionVisible: groupSelectionVisible,
       reducedMotion,
       rtl,
       hidden,
@@ -233,20 +228,11 @@ export const GlassTabBar = React.memo(function GlassBar({
 
   const pillHeight = showLabels
     ? GLASS_BAR_HEIGHT_WITH_LABELS
-    : standaloneSearch ? GLASS_SPLIT_BAR_HEIGHT_COMPACT : GLASS_BAR_HEIGHT_COMPACT;
+    : GLASS_BAR_HEIGHT_COMPACT;
   const pillRadius = pillHeight / 2;
-  const selectionRadius = showLabels ? 28 : standaloneSearch ? 25 : 22;
+  const selectionRadius = showLabels ? 28 : 22;
   const compactText = items.length >= 5;
-  const selectionFill = material.enabled
-    ? ambientBackdrop
-      ? withGlassAlpha(ambientBackdrop.glassSelection, material.intensity === 3 ? 0.23 : 0.16)
-      : material.selection
-    : colors.surfaceContainerHighest;
-  const sidePadding = standaloneSearch ? Math.max(14, Math.min(24, Math.round(windowWidth * 0.051))) : 16;
-  const paddingLeft = Math.max(insets.left, sidePadding);
-  const paddingRight = Math.max(insets.right, sidePadding);
-  const splitWidth = Math.max(0, Math.min(500, windowWidth - paddingLeft - paddingRight));
-  const searchGap = 8;
+  const sidePadding = 16;
   const tabWidth =
     barWidth > 0
       ? Math.max(0, barWidth - GLASS_BAR_PADDING * 2) /
@@ -264,137 +250,85 @@ export const GlassTabBar = React.memo(function GlassBar({
           paddingBottom:
             Math.max(insets.bottom, GLASS_BAR_MIN_BOTTOM_INSET) +
             GLASS_BAR_BOTTOM_MARGIN,
-          paddingLeft,
-          paddingRight,
+          paddingLeft: Math.max(insets.left, sidePadding),
+          paddingRight: Math.max(insets.right, sidePadding),
         },
         subpageStyle,
       ]}>
-      <View style={[styles.barRow, standaloneSearch && {width: splitWidth, gap: searchGap}]}>
-        <View
-          style={[
-            styles.shadowShell,
-            isLight && styles.lightShadowShell,
-            {
-              borderRadius: pillRadius,
-              width: standaloneSearch
-                ? Math.max(0, splitWidth - pillHeight - searchGap)
-                : items.length * 68 + GLASS_BAR_PADDING * 2,
-            },
-          ]}>
-          <GestureDetector gesture={gesture}>
-            <View
-              onLayout={onBarLayout}
+      <View
+        style={[
+          styles.shadowShell,
+          isLight && styles.lightShadowShell,
+          {
+            borderRadius: pillRadius,
+            width: items.length * 68 + GLASS_BAR_PADDING * 2,
+          },
+        ]}>
+        <GestureDetector gesture={gesture}>
+          <View
+            onLayout={onBarLayout}
+            style={[
+              styles.glassBar,
+              isLight && styles.lightGlassBar,
+              ambientBackdrop && {borderColor: ambientBackdrop.glassBorder},
+              {
+                height: pillHeight,
+                borderRadius: pillRadius,
+                paddingHorizontal: GLASS_BAR_PADDING,
+                backgroundColor:
+                  useBlur && (Platform.OS === 'ios' || blurTarget)
+                    ? 'transparent'
+                    : ambientBackdrop
+                      ? ambientBackdrop.glassSurface
+                      : isLight
+                        ? 'rgba(248, 248, 250, 0.92)'
+                        : 'rgba(22, 22, 26, 0.88)',
+              },
+            ]}>
+            <GlassTabBarBackdrop
+              blurStrength={blurStrength}
+              blurActive={useBlur && blurActive}
+              blurTarget={blurTarget}
+              isLight={isLight}
+              gradientColors={backdropGradientColors}
+            />
+            <Animated.View
+              pointerEvents="none"
               style={[
-                styles.glassBar,
-                isLight && styles.lightGlassBar,
-                {
-                  height: pillHeight,
-                  borderRadius: pillRadius,
-                  paddingHorizontal: GLASS_BAR_PADDING,
-                  borderColor: material.enabled ? material.rim : colors.outlineVariant,
-                  backgroundColor: material.enabled ? 'transparent' : colors.surfaceContainer,
+                styles.glassSelection,
+                isLight && styles.lightGlassSelection,
+                ambientBackdrop && {
+                  backgroundColor: ambientBackdrop.glassSelection,
+                  borderColor: ambientBackdrop.glassSelectionBorder,
                 },
+                {width: tabWidth, borderRadius: selectionRadius},
+                lens,
               ]}>
-              <GlassTabBarBackdrop
-                blurStrength={material.blur}
-                blurActive={useBlur && blurActive}
-                blurTarget={blurTarget}
-                isLight={isLight}
-                gradientColors={backdropGradientColors}
-                materialEnabled={material.enabled}
-              />
               <Animated.View
                 pointerEvents="none"
                 style={[
-                  styles.glassSelection,
-                  isLight && styles.lightGlassSelection,
-                  {
-                    width: tabWidth,
-                    borderRadius: selectionRadius,
-                    backgroundColor: selectionFill,
-                    borderColor: material.enabled ? material.rim : colors.outlineVariant,
-                  },
-                  lens,
-                ]}>
-                <Animated.View
-                  pointerEvents="none"
-                  style={[
-                    StyleSheet.absoluteFill,
-                    styles.glassSelectionHighlight,
-                    isLight && styles.lightGlassSelectionHighlight,
-                    {
-                      borderRadius: selectionRadius,
-                      backgroundColor: material.selectionHighlight,
-                      borderColor: material.rim,
-                    },
-                    pressHighlight,
-                  ]}
-                />
-              </Animated.View>
-              {items.map((item, index) => (
-                <GlassTabBarItem
-                  key={item.key}
-                  item={item}
-                  index={index}
-                  isFocused={groupSelectionVisible && index === selectedIndex}
-                  groupSelectionVisible={groupSelectionVisible}
-                  showLabels={showLabels}
-                  compactText={compactText}
-                  reducedMotion={reducedMotion}
-                  position={position}
-                  onSelect={onSelect}
-                />
-              ))}
-            </View>
-          </GestureDetector>
-        </View>
-        {standaloneSearch ? (
-          <View
-            style={[styles.shadowShell, isLight && styles.lightShadowShell,
-              {width: pillHeight, height: pillHeight, borderRadius: pillRadius}]}>
-            <Pressable
-              testID="standalone-search-tab"
-              accessibilityRole="tab"
-              accessibilityLabel={standaloneSearch.item.accessibilityLabel || standaloneSearch.item.label}
-              accessibilityState={{selected: standaloneSearch.selected}}
-              onPress={standaloneSearch.onSelect}
-              style={({pressed}) => [styles.searchCircle,
-                {
-                  borderRadius: pillRadius,
-                  borderColor: material.enabled ? material.rim : colors.outlineVariant,
-                  backgroundColor: material.enabled ? 'transparent' : colors.surfaceContainer,
-                  opacity: pressed ? 0.78 : 1,
-                },
-              ]}>
-              <GlassTabBarBackdrop
-                blurStrength={material.blur}
-                blurActive={useBlur && blurActive}
-                blurTarget={blurTarget}
-                isLight={isLight}
-                gradientColors={backdropGradientColors}
-                materialEnabled={material.enabled}
+                  StyleSheet.absoluteFill,
+                  styles.glassSelectionHighlight,
+                  isLight && styles.lightGlassSelectionHighlight,
+                  {borderRadius: selectionRadius},
+                  pressHighlight,
+                ]}
               />
-              {standaloneSearch.selected ? (
-                <View pointerEvents="none" style={[
-                  styles.searchSelection,
-                  {
-                    borderRadius: selectionRadius,
-                    backgroundColor: selectionFill,
-                    borderColor: material.enabled ? material.rim : colors.outlineVariant,
-                  },
-                ]} />
-              ) : null}
-              <AnimatedTabIcon
-                name={standaloneSearch.item.icon}
-                active={standaloneSearch.selected}
-                color={standaloneSearch.selected
-                  ? isLight ? '#174A83' : '#BDDBFF'
-                  : isLight ? '#141820' : '#F4F7FF'}
-                size={24}
+            </Animated.View>
+            {items.map((item, index) => (
+              <GlassTabBarItem
+                key={item.key}
+                item={item}
+                index={index}
+                isFocused={index === selectedIndex}
+                showLabels={showLabels}
+                compactText={compactText}
+                position={position}
+                onSelect={onSelect}
               />
-            </Pressable>
+            ))}
           </View>
-        ) : null}
+        </GestureDetector>
       </View>
     </Animated.View>
   );
@@ -408,17 +342,6 @@ const styles = StyleSheet.create({
     bottom: 0,
     backgroundColor: 'transparent',
     zIndex: 20,
-  },
-  barRow: {flexDirection: 'row', alignItems: 'center', alignSelf: 'center', maxWidth: '100%'},
-  searchCircle: {
-    flex: 1, alignItems: 'center', justifyContent: 'center', overflow: 'hidden',
-    borderWidth: StyleSheet.hairlineWidth,
-  },
-  searchSelection: {
-    position: 'absolute',
-    top: GLASS_BAR_PADDING, right: GLASS_BAR_PADDING,
-    bottom: GLASS_BAR_PADDING, left: GLASS_BAR_PADDING,
-    borderWidth: StyleSheet.hairlineWidth,
   },
   shadowShell: {
     maxWidth: '100%',

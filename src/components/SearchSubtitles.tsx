@@ -16,7 +16,7 @@ import {
 } from 'react-native';
 import {Toast} from '../platform/feedback';
 import {SafeAreaView} from 'react-native-safe-area-context';
-import AppIcon from './ui/AppIcon';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import React, {useEffect, useRef, useState} from 'react';
 import {TextTrackType} from 'react-native-video';
 import DropdownField from './ui/DropdownField';
@@ -307,7 +307,7 @@ const SearchSubtitles = ({
 
                 }}
                 onPress={() => setSearchModalVisible(false)}>
-                <AppIcon name="arrow-back" size={25} color={colors.onSurface} />
+                <MaterialIcons name="arrow-back" size={25} color={colors.onSurface} />
               </Pressable>
               <View className="ml-3" style={{flex: 1, minWidth: 0}}>
                 <AppText className="text-xl font-bold" style={{color: colors.onSurface}}>
@@ -325,7 +325,7 @@ const SearchSubtitles = ({
               keyboardDismissMode="on-drag"
               contentContainerStyle={{flexGrow: 1, paddingBottom: 24}}>
             <View
-              className="rounded-2xl p-3"
+              className="rounded-3xl p-3"
               style={{
                 backgroundColor: colors.surfaceContainerLow,
                 borderColor: colors.outlineVariant,
@@ -418,7 +418,7 @@ const SearchSubtitles = ({
                   {loading ? (
                     <ActivityIndicator size="small" color={colors.onSurfaceVariant} />
                   ) : (
-                    <AppIcon name="search" size={24}
+                    <MaterialIcons name="search" size={24}
                       color={!searchQuery.trim() ? colors.onSurfaceVariant : colors.onPrimary} />
                   )}
                   <AppText role="labelLarge" style={{fontWeight: '700',
@@ -476,7 +476,7 @@ const SearchSubtitles = ({
                     </View>
                     <View className="min-w-0 flex-1">
                       <AppText
-                        role="titleMediumEmphasized"
+                        className="text-base font-semibold"
                         style={{color: colors.onSurface}}
                         numberOfLines={1}>
                         {result?.MovieName?.trim() || 'Untitled subtitle'}
@@ -515,19 +515,19 @@ const SearchSubtitles = ({
                         )}
                       </View>
                     )}
-                    <AppIcon name="add" size={22} color={primary} />
+                    <MaterialIcons name="add" size={22} color={primary} />
                   </Pressable>
                 ))
               )}
               {searchResults.length === 0 && !loading && (
                 <View className="w-full h-full justify-center items-center">
-                  <AppIcon
+                  <MaterialIcons
                     name={error ? 'error-outline' : 'subtitles'}
                     size={38}
                     color={error ? colors.error : colors.onSurfaceVariant}
                   />
                   <AppText
-                    accessibilityRole="header" role="titleMediumEmphasized" className="mt-3"
+                    className="mt-3 text-base font-semibold"
                     style={{
                       color: error ? colors.error : colors.onSurfaceVariant,
                     }}>

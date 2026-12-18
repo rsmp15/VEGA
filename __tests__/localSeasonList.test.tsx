@@ -13,6 +13,7 @@ jest.mock('@react-navigation/native', () => {
   };
 });
 
+jest.mock('@expo/vector-icons/MaterialCommunityIcons', () => 'Icon');
 jest.mock('../src/lib/tv', () => ({isTV: false}));
 jest.mock('../src/lib/tv/useTVRemote', () => ({useTVRemote: jest.fn()}));
 jest.mock('../src/lib/tv/useTVFocusBorderColor', () => ({
@@ -113,7 +114,7 @@ describe('LocalSeasonList', () => {
     mockFocusCallbacks.length = 0;
   });
 
-  it('dims watched rows gently and restores full contrast on focus', () => {
+  it('dims watched episodes to opacity 0.6 and leaves unwatched at opacity 1', () => {
     mockProgress.set('content://ep/1', {position: 1, duration: 1});
     mockProgress.set('content://ep/2', {position: 20, duration: 100});
 
@@ -128,13 +129,8 @@ describe('LocalSeasonList', () => {
     expect(rows).toHaveLength(2);
     expect(rows[0].props.isCompleted).toBe(true);
     expect(rows[1].props.isCompleted).toBe(false);
-    expect(rows[0].findAllByType(View)[0].props.style.opacity).toBe(0.86);
+    expect(rows[0].findAllByType(View)[0].props.style.opacity).toBe(0.6);
     expect(rows[1].findAllByType(View)[0].props.style.opacity).toBe(1);
-    const play = rows[0].findAllByType(View).find(node => node.props.onFocus);
-    act(() => { play!.props.onFocus(); });
-    expect(rows[0].findAllByType(View)[0].props.style.opacity).toBe(1);
-    act(() => { play!.props.onBlur(); });
-    expect(rows[0].findAllByType(View)[0].props.style.opacity).toBe(0.86);
 
     act(() => tree.unmount());
   });
@@ -160,7 +156,7 @@ describe('LocalSeasonList', () => {
     });
 
     expect(getRows()[0].props.isCompleted).toBe(true);
-    expect(getRows()[0].findAllByType(View)[0].props.style.opacity).toBe(0.86);
+    expect(getRows()[0].findAllByType(View)[0].props.style.opacity).toBe(0.6);
     expect(getRows()[1].findAllByType(View)[0].props.style.opacity).toBe(1);
     expect(flatList().props.extraData).not.toBe(initialExtraData);
 
@@ -171,7 +167,7 @@ describe('LocalSeasonList', () => {
     });
 
     expect(getRows()[1].props.isCompleted).toBe(true);
-    expect(getRows()[1].findAllByType(View)[0].props.style.opacity).toBe(0.86);
+    expect(getRows()[1].findAllByType(View)[0].props.style.opacity).toBe(0.6);
     expect(flatList().props.extraData).not.toBe(afterSubExtraData);
 
     act(() => tree.unmount());

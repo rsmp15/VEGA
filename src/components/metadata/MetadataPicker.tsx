@@ -175,7 +175,7 @@ export function MetadataPicker({
       style={{flex: 1, gap: 16}}>
       <View style={{flexDirection: 'row', alignItems: 'center', gap: 12}}>
         <ImportAction label="Back" onPress={onBack} preferredFocus />
-        <AppText accessibilityRole="header" role="titleLargeEmphasized" style={{color: colors.onSurface, flex: 1}}>
+        <AppText role="titleLarge" style={{color: colors.onSurface, flex: 1}}>
           Choose movie or series
         </AppText>
       </View>
@@ -266,7 +266,7 @@ export function MetadataPicker({
                   />
                 )}
                 <View style={{flex: 1, gap: 4}}>
-                  <AppText role="titleMediumEmphasized" style={{color: colors.onSurface}}>
+                  <AppText role="titleMedium" style={{color: colors.onSurface}}>
                     {item.title}
                   </AppText>
                   <AppText style={{color: colors.onSurfaceVariant}}>

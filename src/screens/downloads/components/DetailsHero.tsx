@@ -1,8 +1,7 @@
 import React, {useState} from 'react';
-import {Image, View} from 'react-native';
-import Text from '../../../components/ui/Text';
+import {Image, Text, View} from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import AppIcon from '../../../components/ui/AppIcon';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {useM3Colors} from '../../../theme/M3PaletteContext';
 import {isTV} from '../../../lib/tv';
@@ -114,7 +113,7 @@ export default function DetailsHero({
             marginTop: isTV ? 24 : insets.top + 12,
             width: 48,
           }}>
-          <AppIcon
+          <MaterialCommunityIcons
             name="arrow-left"
             size={26}
             color="#FFFFFF"
@@ -128,8 +127,7 @@ export default function DetailsHero({
             onTitleLayout?.(height);
           }}>
           <Text
-            accessibilityRole="header"
-            role="headlineLargeEmphasized"
+            className="text-3xl font-bold capitalize"
             style={{color: colors.onBackground}}>
             {title}
           </Text>
@@ -139,16 +137,14 @@ export default function DetailsHero({
 
       {synopsis ? (
         <View className="px-5 pt-3" style={{backgroundColor: colors.background}}>
-          <View className="mb-4">
+          <View className="mb-7">
             <Text
-              accessibilityRole="header"
-              role="titleLargeEmphasized"
-              className="mb-2"
+              className="mb-2 text-xl font-bold"
               style={{color: colors.onBackground}}>
               Synopsis
             </Text>
             <Text
-              role="bodyLarge"
+              className="text-base leading-6"
               style={{color: colors.onSurfaceVariant}}>
               {synopsis.length > 240 && !readMore
                 ? `${synopsis.slice(0, 240)}...`
@@ -165,8 +161,7 @@ export default function DetailsHero({
                 focusScale={1.05}
                 focusBorderColor={focusBorderColor}
                 style={{
-                  minHeight: 44,
-                  justifyContent: 'center',
+                  paddingVertical: 6,
                   paddingHorizontal: 4,
                   alignSelf: 'flex-start',
                 }}>

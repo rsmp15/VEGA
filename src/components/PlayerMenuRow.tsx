@@ -1,7 +1,6 @@
-import AppIcon from './ui/AppIcon';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import React, {useState} from 'react';
-import {Pressable, TouchableOpacity, View} from 'react-native';
-import Text from './ui/Text';
+import {Pressable, Text, TouchableOpacity, View} from 'react-native';
 import {useTVFocusBorderColor} from '../lib/tv/useTVFocusBorderColor';
 import {isTV} from '../lib/tv/constants';
 
@@ -12,7 +11,7 @@ type PlayerMenuRowProps = {
   tags?: string[];
   selected?: boolean;
   accentColor: string;
-  icon?: string;
+  icon?: keyof typeof MaterialIcons.glyphMap;
   hasTVPreferredFocus?: boolean;
   onTVFocus?: () => void;
   onPress: () => void;
@@ -52,7 +51,7 @@ const PlayerMenuRow = React.forwardRef<View, PlayerMenuRowProps>(({
             justifyContent: 'center',
             marginRight: 12,
           }}>
-          <AppIcon
+          <MaterialIcons
             name={icon}
             size={19}
             color={selected ? accentColor : 'rgba(255,255,255,0.85)'}
@@ -61,7 +60,7 @@ const PlayerMenuRow = React.forwardRef<View, PlayerMenuRowProps>(({
       )}
       <View className="min-w-0 flex-1">
         <Text
-          role="titleMediumEmphasized" className="text-white"
+          className="text-[15px] font-semibold text-white"
           numberOfLines={1}>
           {title}
         </Text>
@@ -81,14 +80,14 @@ const PlayerMenuRow = React.forwardRef<View, PlayerMenuRowProps>(({
         )}
         {!!detail && (
           <Text
-            className="mt-0.5 text-xs text-white/80"
+            className="mt-0.5 text-xs text-white/60"
             numberOfLines={1}>
             {detail}
           </Text>
         )}
       </View>
       {selected && (
-        <AppIcon
+        <MaterialIcons
           name="check-circle"
           size={20}
           color={accentColor}
@@ -104,7 +103,7 @@ const PlayerMenuRow = React.forwardRef<View, PlayerMenuRowProps>(({
         activeOpacity={0.72}
         accessibilityRole="button"
         accessibilityState={{selected}}
-        className="mx-1 my-1 min-h-12 flex-row items-center rounded-xl px-3 py-2.5"
+        className="mx-1 my-1 min-h-12 flex-row items-center rounded-2xl px-3 py-2.5"
         style={{
           backgroundColor: selected
             ? 'rgba(255,255,255,0.11)'
@@ -131,7 +130,7 @@ const PlayerMenuRow = React.forwardRef<View, PlayerMenuRowProps>(({
         onTVFocus?.();
       }}
       onBlur={() => setTvFocused(false)}
-      className="mx-1 my-1 min-h-12 flex-row items-center rounded-xl px-3 py-2.5"
+      className="mx-1 my-1 min-h-12 flex-row items-center rounded-2xl px-3 py-2.5"
       style={{
         backgroundColor: 'rgba(255,255,255,0.05)',
         borderWidth: tvFocused ? 2.5 : 1,

@@ -1,7 +1,6 @@
 import React, {useMemo, useState} from 'react';
-import AppIcon from '../../../components/ui/AppIcon';
-import {View} from 'react-native';
-import Text from '../../../components/ui/Text';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import {Text, View} from 'react-native';
 import {
   cancelDownload,
   pauseDownload,
@@ -102,12 +101,11 @@ const CurrentDownloadsSection = ({
   };
 
   return (
-    <View className="mb-4">
+    <View className="mb-5">
       <View className="mb-3">
         <View className="flex-row items-center justify-between">
           <Text
-            role="titleMediumEmphasized"
-            accessibilityRole="header"
+            className="text-xl font-bold"
             style={{color: colors.onBackground}}>
             Current Downloads
           </Text>
@@ -143,7 +141,7 @@ const CurrentDownloadsSection = ({
               focusScale={1.05}
               focusBorderColor={focusBorderColor}
               style={pillStyle}>
-              <AppIcon
+              <MaterialCommunityIcons
                 name="play"
                 size={16}
                 color={colors.primary}
@@ -169,7 +167,7 @@ const CurrentDownloadsSection = ({
               focusScale={1.05}
               focusBorderColor={focusBorderColor}
               style={pillStyle}>
-              <AppIcon
+              <MaterialCommunityIcons
                 name="pause"
                 size={16}
                 color={colors.primary}
@@ -190,7 +188,7 @@ const CurrentDownloadsSection = ({
             focusScale={1.05}
             focusBorderColor={focusBorderColor}
             style={pillStyle}>
-            <AppIcon
+            <MaterialCommunityIcons
               name="sort"
               size={16}
               color={colors.primary}
@@ -201,7 +199,7 @@ const CurrentDownloadsSection = ({
               style={{color: colors.onSurface}}>
               {currentSortOption.label}
             </Text>
-            <AppIcon
+            <MaterialCommunityIcons
               name="chevron-down"
               size={16}
               color={colors.onSurfaceVariant}

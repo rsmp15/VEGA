@@ -1,11 +1,6 @@
-import {Keyboard, Pressable, ScrollView, View, StyleSheet} from 'react-native';
-import AppIcon from '../components/ui/AppIcon';
+import {Pressable, ScrollView, View, StyleSheet} from 'react-native';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import Slider from '../components/Slider';
-import useNavigationPreferencesStore from '../lib/zustand/navigationPreferencesStore';
-import type {SearchGridItem} from '../lib/search/searchGridData';
-import type {PreviewStart} from '../components/search/SearchPosterGrid';
-import ProviderFilterGrid from '../components/search/ProviderFilterGrid';
-import type {Post} from '../lib/providers/types';
 import useTitlePreviewStore from '../lib/zustand/titlePreviewStore';
 import ScreenSafeArea from '../components/ui/ScreenSafeArea';
 import React, {useEffect, useState, useRef, useCallback, useMemo} from 'react';
@@ -22,8 +17,6 @@ import SearchField from '../components/ui/SearchField';
 import {TVFocusGuide, TVFocusable} from '../components/tv';
 import {isTV} from '../lib/tv';
 import {useM3Colors} from '../theme/M3PaletteContext';
-import {isLightHex} from '../theme/seeds';
-import CinemaGlass from '../components/ui/CinemaGlass';
 import {runProviderSearches} from '../lib/search/runProviderSearches';
 import type {ProviderExtension} from '../lib/storage/extensionStorage';
 import {useFloatingTabBarInset} from '../components/navigation/FloatingTabBarInsetContext';
@@ -32,7 +25,7 @@ type Props = NativeStackScreenProps<SearchStackParamList, 'SearchResults'>;
 
 interface SearchPageData {
   title: string;
-  Posts: Post[];
+  Posts: any[];
   filter: string;
   providerValue: string;
   value: string;
@@ -51,7 +44,6 @@ const activeFirst = (providers: ProviderExtension[]) => {
 const SearchResults = ({route, navigation}: Props): React.ReactElement => {
   const holdPreviewActive = useTitlePreviewStore(state => state.activePreview?.dismissOnRelease === true);
   const colors = useM3Colors();
-  const holdEnabled = useNavigationPreferencesStore(state => state.holdPreviewEnabled ?? true);
   const floatingTabBarInset = useFloatingTabBarInset();
   const storeProviders = useVisibleInstalledProviders();
   // Reordering providers in the drawer makes a new array with the same
@@ -62,14 +54,12 @@ const SearchResults = ({route, navigation}: Props): React.ReactElement => {
   const [emptyResults, setEmptyResults] = useState<SearchPageData[]>([]);
   const [showEmptyResults, setShowEmptyResults] = useState(false);
   const [editQuery, setEditQuery] = useState(route.params.filter);
-  const canSearchAgain = Boolean(editQuery.trim() && editQuery.trim() !== route.params.filter);
 
   useEffect(() => setEditQuery(route.params.filter), [route.params.filter]);
 
   const submitEditedSearch = useCallback(() => {
     const query = editQuery.trim();
     if (query && query !== route.params.filter) {
-      if (!isTV) Keyboard.dismiss();
       navigation.setParams({filter: query});
     }
   }, [editQuery, navigation, route.params.filter]);
@@ -229,7 +219,7 @@ const SearchResults = ({route, navigation}: Props): React.ReactElement => {
   );
 
   const searchSliders = useMemo(
-    () => isTV ? searchData.map((item, index) => renderSlider(item, index, false)) : [],
+    () => searchData.map((item, index) => renderSlider(item, index, false)),
     [searchData, renderSlider],
   );
 
@@ -247,73 +237,10 @@ const SearchResults = ({route, navigation}: Props): React.ReactElement => {
   const EmptyResultsButton = isTV ? TVFocusable : Pressable;
   const emptyCount = emptyResults.length + failed.length;
 
-  const chooseResult = useCallback(({post, provider}: SearchGridItem) => {
-    navigation.navigate('Info', {link: post.link, provider, poster: post.image});
-  }, [navigation]);
-  const startPreview = useCallback<PreviewStart>((item, preview) => (
-    useTitlePreviewStore.getState().showPreview({
-      preview,
-      dismissOnRelease: useNavigationPreferencesStore.getState().holdPreviewOnlyWhileHolding,
-      onOpenDetails: () => chooseResult(item),
-    })
-  ), [chooseResult]);
-  const releasePreview = useCallback((session: number) => {
-    const store = useTitlePreviewStore.getState();
-    if (store.activePreview?.dismissOnRelease) store.dismissPreview(session);
-  }, []);
-
-  if (!isTV) {
-    return (
-      <ScreenSafeArea className="flex-1" style={{backgroundColor: isLightHex(colors.background) ? colors.background : '#15161D'}}>
-        <ProviderFilterGrid
-          key={route.params.filter}
-          groups={searchData}
-          editQuery={editQuery}
-          setEditQuery={setEditQuery}
-          onSubmit={submitEditedSearch}
-          onBack={navigation.goBack}
-          onChoose={chooseResult}
-          onPreview={holdEnabled ? startPreview : undefined}
-          onRelease={releasePreview}
-          onOpenSource={providerValue => navigation.navigate('ScrollList', {filter: route.params.filter, providerValue, isSearch: true})}
-          scrollEnabled={!holdPreviewActive}
-          bottom={floatingTabBarInset + 24}
-          tail={<>
-            {!isAllLoaded && <View style={{alignItems: 'center', padding: 16}}><LoadingIndicator size={28} /></View>}
-            {isAllLoaded && searchData.length === 0 && (
-              <AppText role="titleMediumEmphasized" style={{color: colors.onSurfaceVariant, textAlign: 'center', marginVertical: 20}}>
-                {failed.length > 0 && failed.length === loading.length ? 'Could not search for' : 'No results found for'} "{route.params.filter}"
-              </AppText>
-            )}
-            {isAllLoaded && failed.length > 0 && (
-              <>
-                <AppText role="bodySmall" style={{color: colors.onSurfaceVariant, marginBottom: 8}}>
-                  {failed.length === 1 ? '1 source failed to search.' : `${failed.length} sources failed to search.`}
-                </AppText>
-                <Button variant="tonal" compact onPress={retryFailed}>{`Retry failed (${failed.length})`}</Button>
-              </>
-            )}
-            {emptyCount > 0 && (
-              <Pressable accessibilityRole="button" accessibilityLabel={showEmptyResults ? 'Hide empty results' : 'Show empty results'}
-                accessibilityState={{expanded: showEmptyResults}} onPress={() => setShowEmptyResults(previous => !previous)}
-                style={{minHeight: 44, justifyContent: 'center', paddingHorizontal: 10}}>
-                <AppText role="labelLarge" style={{color: colors.primary}}>
-                  {showEmptyResults ? 'Hide empty results' : 'Show empty results'} ({emptyCount})
-                </AppText>
-              </Pressable>
-            )}
-            {showEmptyResults && <>{emptySliders}{failedSliders}</>}
-          </>}
-        />
-      </ScreenSafeArea>
-    );
-  }
-
   return (
     <ScreenSafeArea className="h-full w-full bg-m3-background">
-      <ScrollView keyboardShouldPersistTaps="handled" scrollEnabled={!holdPreviewActive} showsVerticalScrollIndicator={false}>
-        <View style={[styles.header, !isTV && {borderColor: colors.outlineVariant, backgroundColor: colors.surfaceContainerHigh}]}>
-          {!isTV && <CinemaGlass dark={!isLightHex(colors.background)} />}
+      <ScrollView scrollEnabled={!holdPreviewActive} showsVerticalScrollIndicator={false}>
+        <View className="mt-6 px-4 flex flex-row items-center gap-x-3">
           {isTV ? (
             <TVFocusable
               accessibilityLabel="Go back"
@@ -323,26 +250,25 @@ const SearchResults = ({route, navigation}: Props): React.ReactElement => {
               borderRadius={12}
               style={styles.tvBackButton}
               onPress={() => navigation.goBack()}>
-              <AppIcon name="arrow-left" size={30} color={colors.primary} />
+              <MaterialCommunityIcons name="arrow-left" size={30} color={colors.primary} />
             </TVFocusable>
           ) : (
             <IconButton
-              glass
               icon="arrow-left"
               label="Back"
               onPress={() => navigation.goBack()}
             />
           )}
-          <View style={styles.queryTitle}>
-            {!isTV && (
-              <AppText role="labelSmallEmphasized" style={{color: colors.onSurfaceVariant, letterSpacing: 1.1}}>
-                SEARCH RESULTS
-              </AppText>
-            )}
-            <AppText accessibilityRole="header" role={isTV ? "headlineMediumEmphasized" : "titleLargeEmphasized"} numberOfLines={2} style={{color: colors.onSurface}}>
-              {route?.params?.filter}
+          <AppText
+            role="headlineMediumEmphasized"
+            className="flex-1 text-m3-on-background"
+            numberOfLines={1}>
+            <AppText
+              role="headlineMediumEmphasized"
+              style={{color: colors.primary}}>
+              "{route?.params?.filter}"
             </AppText>
-          </View>
+          </AppText>
           {!isAllLoaded && (
             <View className="flex justify-center items-center h-12">
               <LoadingIndicator size={28} />
@@ -350,18 +276,17 @@ const SearchResults = ({route, navigation}: Props): React.ReactElement => {
           )}
         </View>
 
-        <View style={isTV ? styles.tvEditRow : styles.mobileEditRow}>
-          <View style={{flex: 1}}>
-            <SearchField
-              value={editQuery}
-              onChangeText={setEditQuery}
-              onClear={() => setEditQuery('')}
-              onSubmit={submitEditedSearch}
-              placeholder="Edit search"
-              hasTVPreferredFocus={false}
-            />
-          </View>
-          {isTV ? (
+        {isTV && (
+          <View style={styles.tvEditRow}>
+            <View style={{flex: 1}}>
+              <SearchField
+                value={editQuery}
+                onChangeText={setEditQuery}
+                onSubmit={submitEditedSearch}
+                placeholder="Edit search"
+                hasTVPreferredFocus={false}
+              />
+            </View>
             <TVFocusable
               accessibilityLabel="Search again"
               accessibilityRole="button"
@@ -369,20 +294,11 @@ const SearchResults = ({route, navigation}: Props): React.ReactElement => {
               borderRadius={12}
               style={[styles.tvSearchButton, {backgroundColor: colors.primaryContainer}]}
               onPress={submitEditedSearch}>
-              <AppIcon name="magnify" size={26} color={colors.onPrimaryContainer} />
+              <MaterialCommunityIcons name="magnify" size={26} color={colors.onPrimaryContainer} />
               <AppText role="titleMedium" style={{color: colors.onPrimaryContainer}}>Search</AppText>
             </TVFocusable>
-          ) : (
-            <IconButton
-              glass
-              icon="arrow-right"
-              label="Search again"
-              filled
-              disabled={!canSearchAgain}
-              onPress={submitEditedSearch}
-            />
-          )}
-        </View>
+          </View>
+        )}
 
         {isAllLoaded && failed.length > 0 && (
           <View className="px-4 mt-4">
@@ -405,7 +321,7 @@ const SearchResults = ({route, navigation}: Props): React.ReactElement => {
               <AppText role="labelLarge" style={{flex: 1, color: colors.primary}}>
                 {showEmptyResults ? 'Hide empty results' : 'Show empty results'} ({emptyCount})
               </AppText>
-              <AppIcon name={showEmptyResults ? 'chevron-up' : 'chevron-down'}
+              <MaterialCommunityIcons name={showEmptyResults ? 'chevron-up' : 'chevron-down'}
                 size={24} color={colors.primary} />
             </EmptyResultsButton>
           )}
@@ -445,25 +361,6 @@ const SearchResults = ({route, navigation}: Props): React.ReactElement => {
 export default SearchResults;
 
 const styles = StyleSheet.create({
-  header: {
-    alignItems: 'center',
-    borderRadius: 16,
-    borderWidth: isTV ? 0 : StyleSheet.hairlineWidth,
-    flexDirection: 'row',
-    gap: 8,
-    marginHorizontal: 16,
-    marginTop: 16,
-    overflow: 'hidden',
-    padding: 5,
-  },
-  queryTitle: {flex: 1, minWidth: 0, gap: 2},
-  mobileEditRow: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: 6,
-    marginHorizontal: 16,
-    marginTop: 10,
-  },
   tvBackButton: {
     width: 64,
     height: 64,

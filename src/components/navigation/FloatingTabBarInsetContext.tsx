@@ -2,8 +2,6 @@ import React from 'react';
 
 export const GLASS_BAR_HEIGHT_WITH_LABELS = 64;
 export const GLASS_BAR_HEIGHT_COMPACT = 52;
-/** The split phone bar's capsule and round Search share this height. */
-export const GLASS_SPLIT_BAR_HEIGHT_COMPACT = 58;
 export const GLASS_BAR_BOTTOM_MARGIN = 6;
 export const GLASS_BAR_MIN_BOTTOM_INSET = 10;
 export const GLASS_BAR_PADDING = 4;
@@ -11,11 +9,10 @@ export const GLASS_BAR_PADDING = 4;
 export function getGlassTabBarClearance(
   bottomInset: number,
   showLabels = true,
-  split = false,
 ): number {
   const barHeight = showLabels
     ? GLASS_BAR_HEIGHT_WITH_LABELS
-    : split ? GLASS_SPLIT_BAR_HEIGHT_COMPACT : GLASS_BAR_HEIGHT_COMPACT;
+    : GLASS_BAR_HEIGHT_COMPACT;
   return (
     barHeight +
     Math.max(bottomInset, GLASS_BAR_MIN_BOTTOM_INSET) +

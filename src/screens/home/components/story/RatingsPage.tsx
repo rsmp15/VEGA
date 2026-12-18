@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
-import AppIcon from '../../../../components/ui/AppIcon';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import AppText from '../../../../components/ui/Text';
 import { useM3Colors } from '../../../../theme/M3PaletteContext';
 import type { TmdbStoryData } from '../../../../lib/hooks/useTmdbStory';
@@ -45,7 +45,7 @@ export const RatingsPage: React.FC<RatingsPageProps> = ({
               gap: 12,
               marginBottom: 16,
             }}>
-            <AppIcon name="star" size={38} color={colors.primary} />
+            <MaterialCommunityIcons name="star" size={38} color="#f5c518" />
             <View>
               <View
                 style={{ alignItems: 'baseline', flexDirection: 'row', gap: 4 }}>
@@ -155,7 +155,7 @@ export const RatingsPage: React.FC<RatingsPageProps> = ({
                 flexDirection: 'row',
                 gap: 4,
               }}>
-              <AppIcon name="star" size={16} color={colors.primary} />
+              <MaterialCommunityIcons name="star" size={16} color="#f5c518" />
               <AppText
                 role="labelLargeEmphasized"
                 style={{ color: colors.onSurface }}>

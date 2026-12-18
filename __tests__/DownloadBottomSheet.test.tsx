@@ -70,6 +70,10 @@ jest.mock('react-native-video', () => ({
   TextTrackType: {VTT: 'text/vtt'},
 }));
 
+jest.mock('@expo/vector-icons/MaterialCommunityIcons', () => {
+  const {View} = require('react-native');
+  return View;
+});
 
 jest.mock('../src/theme/M3PaletteContext', () => ({
   useM3Colors: () => ({

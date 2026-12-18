@@ -1,13 +1,10 @@
-import {useAppReducedMotion} from '../lib/hooks/useAppReducedMotion';
-import {Image, View, FlatList, Keyboard, StyleSheet} from 'react-native';
+import {View, FlatList, Keyboard} from 'react-native';
 import React, {useState, useEffect, useCallback, memo, useRef} from 'react';
 import {useNavigation} from '@react-navigation/native';
 import type {BottomTabNavigationProp} from '@react-navigation/bottom-tabs';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {SearchStackParamList, TabStackParamList} from '../App';
-import AppIcon from '../components/ui/AppIcon';
-import StateAccentMotion from '../components/motion/StateAccentMotion';
-import CenteredStateViewport from '../components/motion/CenteredStateViewport';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import {MMKV} from '../lib/Mmkv';
 import ScreenSafeArea from '../components/ui/ScreenSafeArea';
 import Animated, {FadeInDown} from 'react-native-reanimated';
@@ -17,19 +14,10 @@ import {fetchIMDbSuggestions, type IMDbSuggestion} from '../lib/services/imdbSug
 import {sanitizeSearchQuery} from '../lib/utils/helpers';
 import SearchSuggestions from '../components/search/SearchSuggestions';
 import SearchHistory from '../components/search/SearchHistory';
-import SearchDiscoveryGrid from '../components/search/SearchDiscoveryGrid';
-import TitleMatchTypeFilters, {
-  TITLE_MATCH_TYPES,
-  titleMatchType,
-  type TitleMatchFilter,
-} from '../components/search/TitleMatchTypeFilters';
 import IconButton from '../components/ui/IconButton';
 import AppText from '../components/ui/Text';
-import GlassSearchField from '../components/search/GlassSearchField';
-import type {SearchFieldRef} from '../components/ui/SearchField';
+import SearchField, {type SearchFieldRef} from '../components/ui/SearchField';
 import {useM3Colors} from '../theme/M3PaletteContext';
-import {isLightHex} from '../theme/seeds';
-import CinemaGlass from '../components/ui/CinemaGlass';
 import {TVFocusable, TVFocusGuide} from '../components/tv';
 import {isTV} from '../lib/tv';
 import {useFloatingTabBarInset} from '../components/navigation/FloatingTabBarInsetContext';
@@ -42,8 +30,6 @@ const MAX_HISTORY_ITEMS = 30; // Maximum number of history items to store
 const SearchResultItem = memo(
   ({item, onPress}: {item: OMDBResult; onPress: (title: string) => void}) => {
     const colors = useM3Colors();
-    const [failedPoster, setFailedPoster] = useState<string>();
-    const showPoster = !isTV && item.Poster?.startsWith('https://') && item.Poster !== failedPoster;
     const handlePress = useCallback(() => {
       onPress(item.Title);
     }, [item.Title, onPress]);
@@ -63,7 +49,7 @@ const SearchResultItem = memo(
           style={{
             backgroundColor: colors.surfaceContainerLow,
             borderRadius: 20,
-            padding: isTV ? 14 : 9,
+            padding: 14,
           }}>
           <View style={{alignItems: 'center', flexDirection: 'row'}}>
             <View
@@ -71,23 +57,16 @@ const SearchResultItem = memo(
                 alignItems: 'center',
                 backgroundColor: colors.secondaryContainer,
                 borderRadius: 16,
-                height: showPoster ? 64 : 44,
+                height: 44,
                 justifyContent: 'center',
                 marginRight: 14,
                 width: 44,
               }}>
-              {showPoster ? (
-                <Image
-                  accessible={false}
-                  source={{uri: item.Poster}}
-                  style={{width: 44, height: 64, borderRadius: 8}}
-                  onError={() => setFailedPoster(item.Poster)}
-                />
-              ) : <AppIcon
+              <MaterialCommunityIcons
                 name={item.Type === 'series' ? 'television' : 'movie-open'}
                 size={22}
                 color={colors.onSecondaryContainer}
-              />}
+              />
             </View>
             <View style={{flex: 1}}>
               <AppText
@@ -98,17 +77,10 @@ const SearchResultItem = memo(
               <AppText
                 role="bodySmall"
                 style={{color: colors.onSurfaceVariant, marginTop: 2}}>
-                {item.Type === 'series'
-                  ? 'TV Show'
-                  : item.Type === 'episode'
-                    ? 'Episode'
-                    : item.Type === 'movie'
-                      ? 'Movie'
-                      : 'Title'}{' '}
-                • {item.Year}
+                {item.Type === 'series' ? 'TV Show' : 'Movie'} • {item.Year}
               </AppText>
             </View>
-            <AppIcon
+            <MaterialCommunityIcons
               name="arrow-top-right"
               size={20}
               color={colors.onSurfaceVariant}
@@ -123,17 +95,14 @@ const SearchResultItem = memo(
 
 
 const HeaderContainer = isTV ? View : Animated.View;
+const AnimatedContainer = Animated.View;
 
 const Search = () => {
   const colors = useM3Colors();
-  const reduceMotion = useAppReducedMotion();
-  const darkGlass = !isLightHex(colors.background);
   const floatingTabBarInset = useFloatingTabBarInset();
   const navigation =
     useNavigation<NativeStackNavigationProp<SearchStackParamList>>();
   const [searchText, setSearchText] = useState('');
-  const [searchFieldFocused, setSearchFieldFocused] = useState(false);
-  const showFreshSearchAccent = !searchFieldFocused && !searchText.trim();
   const [searchFieldNode, setSearchFieldNode] = useState<number | null>(null);
   const [clearBtnNode, setClearBtnNode] = useState<number | null>(null);
   const [firstItemNode, setFirstItemNode] = useState<number | null>(null);
@@ -141,12 +110,7 @@ const Search = () => {
   const [searchHistory, setSearchHistory] = useState<string[]>(
     MMKV.getArray<string>('searchHistory') || [],
   );
-  const [titleMatches, setTitleMatches] = useState<{
-    query: string;
-    items: OMDBResult[];
-  }>();
-  const [matchFilter, setMatchFilter] = useState<TitleMatchFilter | null>(null);
-  const [firstFilterNode, setFirstFilterNode] = useState<number | null>(null);
+  const [searchResults, setSearchResults] = useState<OMDBResult[]>([]);
   const searchFieldRef = useRef<SearchFieldRef>(null);
   const focusAfterTabResetRef = useRef(false);
   const focusAfterHistoryDeleteRef = useRef(false);
@@ -229,6 +193,7 @@ const Search = () => {
     let cancelled = false;
     const timer = setTimeout(async () => {
       if (searchText.length >= 2) {
+        setSearchResults([]); // Clear previous results
         const results = await searchOMDB(searchText);
         if (cancelled) {
           return;
@@ -247,15 +212,10 @@ const Search = () => {
           }, [] as OMDBResult[]);
 
           // Limit the number of results to prevent excessive animations
-          setTitleMatches({
-            query: searchText,
-            items: uniqueResults.slice(0, MAX_VISIBLE_RESULTS),
-          });
-        } else {
-          setTitleMatches(undefined);
+          setSearchResults(uniqueResults.slice(0, MAX_VISIBLE_RESULTS));
         }
       } else {
-        setTitleMatches(undefined);
+        setSearchResults([]);
       }
     }, 300);
     return () => {
@@ -266,15 +226,11 @@ const Search = () => {
 
   const handleTextChange = useCallback((text: string) => {
     suppressSuggestionsRef.current = false;
-    setMatchFilter(null);
-    setFirstFilterNode(null);
     setSearchText(text);
   }, []);
 
   const handleClear = useCallback(() => {
     suppressSuggestionsRef.current = false;
-    setMatchFilter(null);
-    setFirstFilterNode(null);
     setSearchText('');
     setSuggestions([]);
   }, []);
@@ -286,7 +242,6 @@ const Search = () => {
       setSuggestions([]);
       const trimmed = text.trim();
       if (trimmed) {
-        setMatchFilter(null);
         // Save to search history
         const prevSearches = MMKV.getArray<string>('searchHistory') || [];
         if (!prevSearches.includes(trimmed)) {
@@ -320,8 +275,8 @@ const Search = () => {
 
   // Fill the field for editing; suggestions refresh for the new text.
   const handleFillSuggestion = useCallback((title: string) => {
-    handleTextChange(sanitizeSearchQuery(title));
-  }, [handleTextChange]);
+    setSearchText(sanitizeSearchQuery(title));
+  }, []);
 
   const removeHistoryItem = useCallback(
     (search: string) => {
@@ -347,7 +302,6 @@ const Search = () => {
 
   const handleResultPress = useCallback(
     (title: string) => {
-      setMatchFilter(null);
       // Save to search history
       const prevSearches = MMKV.getArray<string>('searchHistory') || [];
       if (!prevSearches.includes(title)) {
@@ -378,78 +332,30 @@ const Search = () => {
     [],
   );
 
-  // Provider results have no type/genre contract. These controls narrow only
-  // the already-loaded title matches, never the subsequent provider search.
-  const searchResults =
-    titleMatches?.query === searchText ? titleMatches.items : [];
-  const hasSuggestions =
-    searchText.trim().length >= 2 && suggestions.length > 0;
-  const matchTypes = TITLE_MATCH_TYPES.filter(type =>
-    searchResults.some(item => titleMatchType(item.Type) === type),
-  );
-  const showMatchFilters = matchTypes.length > 0;
-  const effectiveMatchFilter =
-    matchFilter ?? (hasSuggestions ? 'suggestions' : 'all');
   const showSuggestions =
-    hasSuggestions && (!showMatchFilters || effectiveMatchFilter === 'suggestions');
-  const visibleMatches = titleMatchType(effectiveMatchFilter)
-    ? searchResults.filter(item => item.Type === effectiveMatchFilter)
-    : searchResults;
+    searchText.trim().length >= 2 && suggestions.length > 0;
 
-  const historyOrPrompt = searchHistory.length > 0 ? (
-    <View style={{flex: 1}}>
-      <SearchHistory history={searchHistory} onSelectSearch={handleSearch}
-        onRemoveSearch={removeHistoryItem} onClearHistory={clearHistory}
-        searchFieldNodeHandle={searchFieldNode} onFirstItemNodeHandle={setFirstItemNode} />
-    </View>
-  ) : (
-    <CenteredStateViewport centered={!isTV} bottomClearance={searchFieldFocused ? 0 : floatingTabBarInset}>
-      <View style={isTV ? styles.tvEmpty : styles.phoneEmpty}>
-        {isTV ? (
-          <View style={[styles.tvEmptyIcon, {borderColor: colors.outlineVariant, backgroundColor: colors.surfaceContainerHigh}]}>
-            <CinemaGlass dark={darkGlass} />
-            <AppIcon name="magnify" size={32} color={colors.onSurface} />
-          </View>
-        ) : (
-          <StateAccentMotion accent="search" size={42} color={colors.primary}
-            enabled={showFreshSearchAccent} compact={!showFreshSearchAccent}>
-            <AppIcon name="magnify" size={42} color={colors.onSurface} />
-          </StateAccentMotion>
-        )}
-        <AppText role="bodyLarge" className="text-center text-m3-on-surface">Search by title</AppText>
-        <AppText role="bodyMedium" className="mt-1 text-center text-m3-on-surface-variant">
-          Find movies, series and anime across your installed providers.
-        </AppText>
-      </View>
-    </CenteredStateViewport>
-  );
-  const showDiscovery = !isTV && !searchText.trim() && !searchFieldFocused;
   return (
-    <ScreenSafeArea className="flex-1 bg-m3-background" style={!isTV && darkGlass ? styles.black : undefined}>
+    <ScreenSafeArea className="flex-1 bg-m3-background">
       {/* Title Section */}
       <HeaderContainer
-        {...(!isTV && !reduceMotion ? {entering: FadeInDown.duration(300)} : {})}
-        style={isTV ? styles.tvHeader : [styles.phoneHeader, darkGlass && styles.black]}>
-        {isTV ? (
-          <AppText role="bodyLarge" style={{color: colors.onSurfaceVariant, marginBottom: 18}}>
-            Search across all providers
-          </AppText>
-        ) : (
-          <AppText accessibilityRole="header" role="headlineLargeEmphasized"
-            style={{color: colors.onSurface, marginBottom: 16}}>Search</AppText>
-        )}
-        <View className="flex-row items-center space-x-3" style={{marginBottom: isTV ? 12 : 22}}>
+        {...(!isTV ? {entering: FadeInDown.duration(300)} : {})}
+        className="px-4 pt-5">
+        <AppText
+          role="bodyLarge"
+          style={{color: colors.onSurfaceVariant, marginBottom: 18}}>
+          Search across all providers
+        </AppText>
+        <View className="flex-row items-center space-x-3 mb-3">
           <View className="flex-1">
-            <GlassSearchField
+            <SearchField
               ref={searchFieldRef}
-              presentation={!isTV ? 'apple' : undefined}
               value={searchText}
-              onFocusChange={isTV ? undefined : setSearchFieldFocused}
               onChangeText={handleTextChange}
               onSubmit={handleSearch}
               onClear={handleClear}
-              placeholder="Search movies, series and anime"
-              nextFocusDown={showMatchFilters ? firstFilterNode : firstItemNode}
+              placeholder="Search anime..."
+              nextFocusDown={firstItemNode}
               nextFocusRight={isTV && searchText.length > 0 ? clearBtnNode : undefined}
               onNodeHandle={setSearchFieldNode}
             />
@@ -461,25 +367,15 @@ const Search = () => {
               onPress={handleClear}
               size={18}
               nextFocusLeft={searchFieldNode}
-              nextFocusDown={showMatchFilters ? firstFilterNode : firstItemNode}
+              nextFocusDown={firstItemNode}
               onNodeHandle={setClearBtnNode}
             />
           )}
         </View>
-        {showMatchFilters && (
-          <TitleMatchTypeFilters
-            types={matchTypes}
-            showSuggestions={hasSuggestions}
-            selection={effectiveMatchFilter}
-            onSelect={setMatchFilter}
-            searchFieldNode={searchFieldNode}
-            onFirstChipNode={setFirstFilterNode}
-          />
-        )}
       </HeaderContainer>
 
       {/* Search Content */}
-      <View className="flex-1" style={!isTV && darkGlass ? styles.black : undefined}>
+      <View className="flex-1">
         <View className="flex-1">
           {showSuggestions ? (
             <View style={{flex: 1}}>
@@ -487,14 +383,14 @@ const Search = () => {
                 suggestions={suggestions}
                 onSelectSuggestion={handleSelectSuggestion}
                 onFillSuggestion={handleFillSuggestion}
-                searchFieldNodeHandle={showMatchFilters ? firstFilterNode : searchFieldNode}
+                searchFieldNodeHandle={searchFieldNode}
                 onFirstItemNodeHandle={setFirstItemNode}
               />
             </View>
           ) : searchResults.length > 0 ? (
             <TVFocusGuide trapFocusLeft={true} trapFocusRight={true} autoFocus={false} style={{flex: 1}}>
               <FlatList
-                data={visibleMatches}
+                data={searchResults}
                 keyExtractor={searchResultKeyExtractor}
                 renderItem={renderSearchResult}
                 contentContainerStyle={{paddingTop: 4, paddingBottom: 16 + floatingTabBarInset}}
@@ -507,31 +403,45 @@ const Search = () => {
                 keyboardShouldPersistTaps="handled"
               />
             </TVFocusGuide>
-          ) : showDiscovery ? (
-            <SearchDiscoveryGrid fallback={historyOrPrompt} bottom={floatingTabBarInset + 16} />
-          ) : historyOrPrompt}
+          ) : searchHistory.length > 0 ? (
+            <View style={{flex: 1}}>
+              <SearchHistory
+                history={searchHistory}
+                onSelectSearch={handleSearch}
+                onRemoveSearch={removeHistoryItem}
+                onClearHistory={clearHistory}
+                searchFieldNodeHandle={searchFieldNode}
+                onFirstItemNodeHandle={setFirstItemNode}
+              />
+            </View>
+          ) : (
+            // Empty State - Only show when no history and no results
+            <AnimatedContainer
+              entering={FadeInDown.duration(300)}
+              className="items-center justify-center flex-1 px-8">
+              <View className="mb-5 rounded-[28px] bg-m3-secondary-container p-7">
+                <MaterialCommunityIcons
+                  name="magnify"
+                  size={32}
+                  color={colors.onSecondaryContainer}
+                />
+              </View>
+              <AppText
+                role="bodyLarge"
+                className="text-center text-m3-on-surface">
+                Your next watch starts here
+              </AppText>
+              <AppText
+                role="bodyMedium"
+                className="mt-1 text-center text-m3-on-surface-variant">
+                Search by title, then browse every provider in one place
+              </AppText>
+            </AnimatedContainer>
+          )}
         </View>
       </View>
     </ScreenSafeArea>
   );
 };
-
-const styles = StyleSheet.create({
-  black: {backgroundColor: '#000000'},
-  phoneHeader: {paddingHorizontal: 20, paddingTop: 9},
-  tvHeader: {paddingHorizontal: 16, paddingTop: 20},
-  phoneEmpty: {alignItems: 'center', justifyContent: 'center'},
-  tvEmpty: {flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32},
-  tvEmptyIcon: {
-    alignItems: 'center',
-    borderRadius: 26,
-    borderWidth: StyleSheet.hairlineWidth,
-    justifyContent: 'center',
-    marginBottom: 17,
-    overflow: 'hidden',
-    minHeight: 74,
-    minWidth: 74,
-  },
-});
 
 export default Search;

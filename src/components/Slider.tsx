@@ -1,5 +1,5 @@
-import AppIcon from './ui/AppIcon';
-import {StyleSheet, useWindowDimensions, View} from 'react-native';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import {useWindowDimensions, View} from 'react-native';
 import {FlatList} from 'react-native-gesture-handler';
 import React, {
   memo,
@@ -31,7 +31,6 @@ import {TVFocusable, TVFocusGuide} from './tv';
 import {useTVFocusBorderColor} from '../lib/tv/useTVFocusBorderColor';
 
 import AppText from './ui/Text';
-import {CINEMA_GUTTER, CINEMA_POSTER_RADIUS, homeLeadPosterWidth} from '../theme/cinema';
 import {beginUIInteraction, endUIInteraction} from '../lib/performance/idleWork';
 
 const SKELETON_CARD_SPAN = 136;
@@ -43,7 +42,7 @@ const saveRowOffset = (key: string, offset: number) => {
   if (rowOffsets.size > 120) rowOffsets.delete(rowOffsets.keys().next().value!);
 };
 
-const SliderSeparator = () => <View style={{width: isTV ? 14 : 10}} />;
+const SliderSeparator = () => <View style={{width: 14}} />;
 
 // One memoized cell per post, so the press handler stays stable and
 // MediaPosterCard skips re-rendering when the list re-renders.
@@ -54,21 +53,15 @@ const SliderPosterItem = memo(
     onPressItem,
     onPreviewStart,
     onPreviewRelease,
-    fullArtworkAndTitles,
-    leadPosterWidth,
   }: {
     item: Post;
     enableHoldPreview: boolean;
     onPressItem: (item: Post) => void;
     onPreviewStart: (item: Post, preview: ResolvedPostPreview) => number;
     onPreviewRelease: (sessionId: number) => void;
-    fullArtworkAndTitles: boolean;
-    leadPosterWidth?: number;
   }) => {
     const ratio = parseAspectRatio(item.aspectRatio, 2 / 3);
-    const cardWidth = leadPosterWidth
-      ? Math.round(leadPosterWidth * (ratio > 1.2 ? 1.76 : ratio > 0.85 ? 1.15 : 1))
-      : ratio > 1.2 ? 220 : ratio > 0.85 ? 150 : 124;
+    const cardWidth = ratio > 1.2 ? 220 : ratio > 0.85 ? 150 : 124;
     const preview = useMemo(
       () => (enableHoldPreview ? resolvePostPreview(item) : null),
       [enableHoldPreview, item],
@@ -110,9 +103,8 @@ const SliderPosterItem = memo(
         poster={item.image}
         width={cardWidth}
         aspectRatio={item.aspectRatio}
-        borderRadius={item.borderRadius ?? (isTV ? undefined : CINEMA_POSTER_RADIUS)}
+        borderRadius={item.borderRadius}
         cornerTag={item.cornerTag || item.tag}
-        fullArtworkAndTitles={fullArtworkAndTitles}
         onPress={handlePress}
         onLongPress={preview ? handleLongPress : undefined}
         onTouchRelease={preview ? handleTouchRelease : undefined}
@@ -132,8 +124,6 @@ const Slider = ({
   error,
   deferPosts = false,
   enableHoldPreview = false,
-  fullArtworkAndTitles = false,
-  homeLead = false,
 }: {
   isLoading: boolean;
   title: string;
@@ -145,8 +135,6 @@ const Slider = ({
   error?: string;
   deferPosts?: boolean;
   enableHoldPreview?: boolean;
-  fullArtworkAndTitles?: boolean;
-  homeLead?: boolean;
 }): React.ReactElement => {
   // Explicit row providers must not subscribe recycled/offscreen rows to the
   // global selection change before Home supplies their new data.
@@ -190,8 +178,6 @@ const Slider = ({
   }, []);
   const uniquePosts = useMemo(() => deduplicatePosts(posts), [posts]);
   const {width: windowWidth} = useWindowDimensions();
-  const fittedLead = homeLead && !isTV;
-  const leadPosterWidth = fittedLead ? homeLeadPosterWidth(windowWidth) : undefined;
   // Cards that fit on screen, plus one. The skeleton row clips overflow, so
   // more are never seen; the post row renders this many before measuring.
   const skeletonCount = Math.min(
@@ -263,8 +249,6 @@ const Slider = ({
         onPressItem={handleItemPress}
         onPreviewStart={handlePreviewStart}
         onPreviewRelease={handlePreviewRelease}
-        fullArtworkAndTitles={fullArtworkAndTitles}
-        leadPosterWidth={leadPosterWidth}
       />
     ),
     [
@@ -272,8 +256,6 @@ const Slider = ({
       handlePreviewRelease,
       handlePreviewStart,
       holdPreviewEnabled,
-      fullArtworkAndTitles,
-      leadPosterWidth,
     ],
   );
 
@@ -289,22 +271,20 @@ const Slider = ({
   return (
     <TVFocusGuide
       autoFocus={false}
-      style={{gap: isTV ? 8 : 4, marginTop: isTV ? 26 : fittedLead ? 8 : 14, overflow: 'visible'}}>
+      style={{gap: 14, marginTop: 28, overflow: 'visible'}}>
       <View
         style={{
           alignItems: 'center',
           flexDirection: 'row',
-          justifyContent: fittedLead ? 'flex-start' : 'space-between',
-          paddingHorizontal: CINEMA_GUTTER,
-          gap: fittedLead ? 3 : 10,
+          justifyContent: 'space-between',
+          paddingHorizontal: 20,
         }}>
         <AppText
-          accessibilityRole="header"
           role="titleLargeEmphasized"
           style={{
             color: colors.onBackground,
-            ...(!isTV && {fontSize: 19, lineHeight: 25}),
-            ...(fittedLead ? {flexShrink: 1} : {flex: 1}),
+            flex: 1,
+            marginRight: 12,
             minWidth: 0,
           }}
           numberOfLines={1}>
@@ -320,16 +300,14 @@ const Slider = ({
             focusBorderColor={focusBorderColor}
             style={{
               alignItems: 'center',
-              backgroundColor: isTV ? colors.surfaceContainerHigh : 'transparent',
+              backgroundColor: colors.surfaceContainerHigh,
               borderRadius: 18,
-              borderColor: colors.outlineVariant,
-              borderWidth: isTV ? StyleSheet.hairlineWidth : 0,
               flexShrink: 0,
               justifyContent: 'center',
-              minHeight: 44,
+              minHeight: 36,
               // The chevron glyph has ~6dp of empty space on its right, so
               // less right padding makes both sides look even.
-              paddingLeft: fittedLead ? 2 : 14,
+              paddingLeft: 14,
               paddingRight: 8,
             }}>
             <View
@@ -337,17 +315,18 @@ const Slider = ({
                 alignItems: 'center',
                 flexDirection: 'row',
                 flexWrap: 'nowrap',
-                minHeight: 24,
+                height: 24,
                 justifyContent: 'center',
               }}>
-              {!fittedLead ? (
-                <AppText role="labelLargeEmphasized" numberOfLines={1} style={{color: colors.primary, marginRight: 2}}>
-                  See all
-                </AppText>
-              ) : null}
-              <AppIcon
+              <AppText
+                role="labelLargeEmphasized"
+                numberOfLines={1}
+                style={{color: colors.primary, marginRight: 2}}>
+                See all
+              </AppText>
+              <MaterialCommunityIcons
                 name="chevron-right"
-                color={fittedLead ? colors.onSurfaceVariant : colors.primary}
+                color={colors.primary}
                 size={18}
               />
             </View>
@@ -357,7 +336,7 @@ const Slider = ({
       {deferPosts ? (
         // One static placeholder instead of mounting animated skeletons and
         // native text/image cells for every incoming row in the same commit.
-        <View accessibilityLabel={title + ' loading'} style={{height: 243, marginHorizontal: CINEMA_GUTTER, borderRadius: CINEMA_POSTER_RADIUS, backgroundColor: colors.surfaceContainerHigh}} />
+        <View accessibilityLabel={title + ' loading'} style={{height: 243, marginHorizontal: 20, borderRadius: 18, backgroundColor: colors.surfaceContainerHigh}} />
       ) : isLoading ? (
         <View className="flex flex-row gap-2 overflow-hidden">
           {Array.from({length: skeletonCount}).map((_, index) => (
@@ -365,8 +344,8 @@ const Slider = ({
               className="gap-2 flex mb-3 justify-center"
               style={{marginLeft: index === 0 ? 18 : 0, marginRight: 12}}
               key={index}>
-              <SkeletonLoader height={leadPosterWidth ? Math.round(leadPosterWidth * 1.5) : 186} width={leadPosterWidth ?? 124} />
-              <SkeletonLoader height={14} width={leadPosterWidth ? leadPosterWidth - 10 : 110} />
+              <SkeletonLoader height={186} width={124} />
+              <SkeletonLoader height={14} width={110} />
             </View>
           ))}
         </View>
@@ -395,9 +374,8 @@ const Slider = ({
           horizontal
           style={{overflow: 'visible'}}
           contentContainerStyle={{
-            paddingVertical: fittedLead ? 7 : 12,
-            paddingHorizontal: CINEMA_GUTTER,
-            alignItems: fullArtworkAndTitles ? 'flex-start' : undefined,
+            paddingVertical: 12,
+            paddingHorizontal: 20,
             overflow: 'visible',
           }}
           ItemSeparatorComponent={SliderSeparator}
@@ -411,7 +389,7 @@ const Slider = ({
           removeClippedSubviews={false}
           ListFooterComponent={
             !isLoading && error ? (
-              <View className="flex flex-row w-full justify-center min-h-12 items-center">
+              <View className="flex flex-row w-96 justify-center h-10 items-center">
                 <AppText
                   role="bodyMedium"
                   className="text-center text-m3-error">
@@ -419,7 +397,7 @@ const Slider = ({
                 </AppText>
               </View>
             ) : !isLoading && posts.length === 0 ? (
-              <View className="flex flex-row w-full justify-center min-h-12 items-center">
+              <View className="flex flex-row w-96 justify-center h-10 items-center">
                 <AppText
                   role="bodyMedium"
                   className="text-center text-m3-on-surface-variant">
@@ -460,7 +438,7 @@ const Slider = ({
                       justifyContent: 'center',
                       marginBottom: 10,
                     }}>
-                    <AppIcon
+                    <MaterialCommunityIcons
                       name="arrow-right"
                       color={colors.primary}
                       size={26}

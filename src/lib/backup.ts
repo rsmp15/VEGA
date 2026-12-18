@@ -60,10 +60,6 @@ const THEME_ACCENT_KEYS = new Set<string>([
 const BACKUP_SETTINGS: Record<string, SettingType> = {
   [SettingsKeys.PRIMARY_COLOR]: 'string',
   [SettingsKeys.IS_CUSTOM_THEME]: 'bool',
-  [SettingsKeys.SHOW_PLAYBACK_STATS]: 'bool',
-  [SettingsKeys.REDUCE_MOTION]: 'bool',
-  [SettingsKeys.HIDE_PLAYER_STATUS_BAR]: 'bool',
-  [SettingsKeys.DOWNLOAD_LAN_ONLY]: 'bool',
   [SettingsKeys.SHOW_TAB_BAR_LABELS]: 'bool',
   [SettingsKeys.GLASS_TAB_BAR]: 'bool',
   [SettingsKeys.HIDE_GLASS_TAB_BAR_IN_SUBPAGES]: 'bool',

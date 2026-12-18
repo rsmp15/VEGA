@@ -15,6 +15,7 @@ const mockGesture = {
 let mockFinishAnimation: ((finished: boolean) => void) | undefined;
 let mockHapticsEnabled = false;
 
+jest.mock('@expo/vector-icons/MaterialCommunityIcons', () => 'Icon');
 jest.mock('../src/components/ui/Text', () => require('react-native').Text);
 jest.mock('../src/theme/M3PaletteContext', () => ({useM3Colors: () => ({})}));
 jest.mock('../src/lib/storage', () => ({

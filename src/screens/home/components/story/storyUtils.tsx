@@ -1,11 +1,11 @@
 import React from 'react';
 import { View } from 'react-native';
-import AppIcon from '../../../../components/ui/AppIcon';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import AppText from '../../../../components/ui/Text';
 import { useM3Colors } from '../../../../theme/M3PaletteContext';
 
 export interface StoryPage {
-  icon: React.ComponentProps<typeof AppIcon>['name'];
+  icon: React.ComponentProps<typeof MaterialCommunityIcons>['name'];
   key: string;
   title: string;
 }
@@ -83,7 +83,7 @@ export const SectionHeading = ({
   icon,
   title,
 }: {
-  icon: React.ComponentProps<typeof AppIcon>['name'];
+  icon: React.ComponentProps<typeof MaterialCommunityIcons>['name'];
   title: string;
 }) => {
   const colors = useM3Colors();
@@ -96,8 +96,8 @@ export const SectionHeading = ({
         gap: 10,
         marginBottom: 18,
       }}>
-      <AppIcon name={icon} size={26} color={colors.primary} />
-      <AppText accessibilityRole="header" role="titleLargeEmphasized" style={{ color: colors.onBackground }}>
+      <MaterialCommunityIcons name={icon} size={26} color={colors.primary} />
+      <AppText role="titleLargeEmphasized" style={{ color: colors.onBackground }}>
         {title}
       </AppText>
     </View>

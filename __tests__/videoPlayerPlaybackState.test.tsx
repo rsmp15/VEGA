@@ -1,4 +1,3 @@
-import AppIcon from '../src/components/ui/AppIcon';
 jest.mock('../src/components/media-console/VideoSurface', () => {
   const ReactMod = require('react');
   return {
@@ -9,7 +8,7 @@ jest.mock('../src/components/media-console/VideoSurface', () => {
           seek: jest.fn(),
           pause: jest.fn(),
           resume: jest.fn(),
-        }), []);
+        }));
         return ReactMod.createElement('AnimatedVideo', props);
       },
     ),
@@ -68,6 +67,11 @@ jest.mock('react-native-svg', () => {
   };
 });
 
+jest.mock('@expo/vector-icons/MaterialIcons', () => {
+  const ReactMod = require('react');
+  return (props: Record<string, unknown>) =>
+    ReactMod.createElement('MaterialIcon', props);
+});
 
 jest.mock('react-native-haptic-feedback', () => {
   const trigger = jest.fn();
@@ -204,7 +208,7 @@ describe('PlayPause button appearance', () => {
       );
     });
 
-    const icon = tree.root.findByType(AppIcon);
+    const icon = tree.root.findByType('MaterialIcon' as any);
     expect(icon.props.name).toBe('play-arrow');
     expect(icon.props.size).toBe(70);
     expect(icon.props.color).toBe('rgba(255,255,255,1)');
@@ -230,7 +234,7 @@ describe('PlayPause button appearance', () => {
       );
     });
 
-    const pauseIcon = tree.root.findByType(AppIcon);
+    const pauseIcon = tree.root.findByType('MaterialIcon' as any);
     expect(pauseIcon.props.name).toBe('pause');
     expect(pauseIcon.props.size).toBe(84);
 
@@ -260,151 +264,6 @@ describe('VideoPlayer playback state sync', () => {
     };
     return {tree, video, gestures, load};
   };
-
-  const getBottom = (tree: renderer.ReactTestRenderer) =>
-    tree.root.findByType('MockBottomControls' as any);
-
-  const prepareSurface = (
-    props: Record<string, unknown> = {},
-    currentTime = 30,
-  ) => {
-    const videoRef = {current: {seek: jest.fn()}};
-    const player = mountPlayer({showControls: false, videoRef, ...props});
-    const seek = videoRef.current.seek;
-    player.load(currentTime, 120);
-    const bottom = () => getBottom(player.tree);
-    if (bottom().props.setSeekerWidth) act(() => bottom().props.setSeekerWidth(240));
-    return {...player, bottom, seek};
-  };
-
-  it('reveals the existing timeline, previews through progress events, and seeks exactly once at release', () => {
-    const {tree, video, gestures, bottom, seek} = prepareSurface();
-    try {
-      expect(gestures().props.surfaceScrubEnabled).toBe(true);
-      expect(bottom().props.showControls).toBe(false);
-      act(() => {
-        gestures().props.onSurfaceScrubStart(1);
-        gestures().props.onSurfaceScrubUpdate(1, 0.5);
-      });
-      expect(bottom().props.surfaceSeeking).toBe(true);
-      expect(bottom().props.showControls).toBe(false);
-      expect(bottom().props.seekPreviewTime).toBe(45);
-      expect(bottom().props.seekerFillWidth).toBe(90);
-      expect(video().props.paused).toBe(true);
-      act(() => video().props.onProgress({currentTime: 31, playableDuration: 120}));
-      expect(bottom().props.seekPreviewTime).toBe(45);
-      expect(seek).not.toHaveBeenCalled();
-
-      act(() => {
-        gestures().props.onSurfaceScrubFinish(1, 0.6);
-        gestures().props.onSurfaceScrubFinish(1, 0.7);
-      });
-      expect(seek).toHaveBeenCalledTimes(1);
-      expect(seek).toHaveBeenLastCalledWith(48, 100);
-      expect(bottom().props.surfaceSeeking).toBe(false);
-      expect(video().props.paused).toBe(false);
-    } finally {
-      act(() => tree.unmount());
-    }
-  });
-
-  it('cancels to playback without seeking, clamps at zero, and keeps an initially paused file paused', () => {
-    const {tree, video, gestures, bottom, seek} = prepareSurface({paused: true, source: {uri: 'file:///sample.mp4'}}, 8);
-    try {
-      act(() => {
-        gestures().props.onSurfaceScrubStart(1);
-        gestures().props.onSurfaceScrubUpdate(1, -1);
-      });
-      expect(bottom().props.seekPreviewTime).toBe(0);
-      expect(bottom().props.seekerFillWidth).toBe(0);
-      act(() => gestures().props.onSurfaceScrubFinish(1, null));
-      expect(bottom().props.currentTime).toBe(8);
-      expect(bottom().props.seekerFillWidth).toBe(16);
-      expect(seek).not.toHaveBeenCalled();
-      expect(video().props.paused).toBe(true);
-      act(() => {
-        gestures().props.onSurfaceScrubStart(2);
-        gestures().props.onSurfaceScrubFinish(2, -1);
-      });
-      expect(seek).toHaveBeenCalledWith(0, 100);
-      expect(video().props.paused).toBe(true);
-    } finally {
-      act(() => tree.unmount());
-    }
-  });
-
-  it.each([
-    ['swipe setting off', {disableGesture: true}],
-    ['cast transition or a sibling sheet', {disableSurfaceScrub: true}],
-    ['editor', {playbackSuspended: true}],
-    ['seekbar disabled', {disableSeekbar: true}],
-  ])('ignores the video surface when %s', (_name, props) => {
-    const {tree, gestures, bottom, seek} = prepareSurface(props);
-    try {
-      expect(gestures().props.surfaceScrubEnabled).toBe(false);
-      act(() => {
-        gestures().props.onSurfaceScrubStart(1);
-        gestures().props.onSurfaceScrubUpdate(1, 1);
-        gestures().props.onSurfaceScrubFinish(1, 1);
-      });
-      expect(bottom().props.surfaceSeeking).toBe(false);
-      expect(seek).not.toHaveBeenCalled();
-    } finally {
-      act(() => tree.unmount());
-    }
-  });
-
-  it('removes input when locked and rejects an in-flight release after the route hides controls', () => {
-    const {tree, gestures, seek} = prepareSurface();
-    try {
-      const finish = gestures().props.onSurfaceScrubFinish;
-      act(() => gestures().props.onSurfaceScrubStart(10));
-      act(() => tree.update(<VideoPlayer source={{uri: 'https://example.com/video.mp4'}} hideAllControlls />));
-      expect(tree.root.findAllByType('MockGestures' as any)).toHaveLength(0);
-      act(() => finish(10, 1));
-      expect(seek).not.toHaveBeenCalled();
-    } finally {
-      act(() => tree.unmount());
-    }
-  });
-
-  it('ignores a late native release after the player starts loading another item', () => {
-    const {tree, video, bottom, gestures, seek} = prepareSurface();
-    try {
-      act(() => {
-        gestures().props.onSurfaceScrubStart(1);
-        gestures().props.onSurfaceScrubUpdate(1, 0.5);
-      });
-      const finish = gestures().props.onSurfaceScrubFinish;
-      act(() => video().props.onLoadStart({}));
-      act(() => finish(1, 0.75));
-      expect(bottom().props.surfaceSeeking).toBe(false);
-      expect(seek).not.toHaveBeenCalled();
-    } finally {
-      act(() => tree.unmount());
-    }
-  });
-
-  it('never enables touch scrubbing on TV', () => {
-    const tv = jest.spyOn(Platform, 'isTV', 'get').mockReturnValue(true);
-    const {tree, gestures} = prepareSurface();
-    try {
-      expect(gestures().props.surfaceScrubEnabled).toBe(false);
-    } finally {
-      act(() => tree.unmount());
-      tv.mockRestore();
-    }
-  });
-
-  it('keeps the standalone timeline adjustable when swipe gestures are off', () => {
-    const {tree, bottom, seek} = prepareSurface({disableGesture: true}, 20);
-    try {
-      act(() => bottom().props.onAccessibilitySeek(1));
-      expect(seek).toHaveBeenCalledWith(35, 100);
-    } finally {
-      act(() => tree.unmount());
-    }
-  });
 
   it('stays playing when ExoPlayer emits playbackRate=0 right before onBuffer(true)', () => {
     const {tree, video, load} = mountPlayer();

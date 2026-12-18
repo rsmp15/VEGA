@@ -1,6 +1,6 @@
 import React, {useState} from 'react';
 import {ScrollView, View, useWindowDimensions} from 'react-native';
-import AppIcon from './ui/AppIcon';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import {useWafStore} from '../lib/zustand/wafStore';
 import {useVerificationConsentStore} from '../lib/zustand/verificationConsentStore';
 import {useM3Colors} from '../theme/M3PaletteContext';
@@ -18,7 +18,7 @@ const ConsentContent = ({request}: {request: Request}) => {
   return (
     <MaterialDialogSurface visible onDismiss={() => request.finish(false)}>
       <ScrollView style={{maxHeight: height * 0.5}}>
-        <AppIcon name="open-in-new" size={26} color={colors.primary} />
+        <MaterialIcons name="open-in-new" size={26} color={colors.primary} />
         <AppText role="titleLarge" style={{color: colors.onSurface, marginTop: 12}}>
           Open provider website?
         </AppText>
@@ -38,7 +38,7 @@ const ConsentContent = ({request}: {request: Request}) => {
       <TVFocusable accessibilityRole="checkbox" accessibilityLabel="Remember my choice" accessibilityState={{checked: remember}}
         registerScreenFocus={false} borderRadius={12} onPress={() => setRemember(value => !value)}
         style={{flexDirection: 'row', alignItems: 'center', paddingVertical: 12, gap: 10, marginVertical: 8}}>
-        <AppIcon name={remember ? 'check-box' : 'check-box-outline-blank'} size={24} color={colors.primary} />
+        <MaterialIcons name={remember ? 'check-box' : 'check-box-outline-blank'} size={24} color={colors.primary} />
         <AppText role="bodyMedium" style={{color: colors.onSurface}}>Remember my choice</AppText>
       </TVFocusable>
       <View style={{flexDirection: 'row', justifyContent: 'flex-end', gap: 12}}>

@@ -1,6 +1,6 @@
 import React, {useState} from 'react';
 import {ScrollView, View} from 'react-native';
-import AppIcon from '../../../components/ui/AppIcon';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import useLocalContentStore from '../../../lib/zustand/localContentStore';
 import {useM3Colors} from '../../../theme/M3PaletteContext';
@@ -58,7 +58,7 @@ export default function ImportedFileDetails({
                 justifyContent: 'center',
                 marginBottom: 16,
               }}>
-              <AppIcon
+              <MaterialCommunityIcons
                 name="arrow-left"
                 size={26}
                 color={colors.onSurface}

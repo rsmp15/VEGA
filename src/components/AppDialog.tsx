@@ -1,5 +1,5 @@
 import {fillMaxWidth, padding} from '@expo/ui/jetpack-compose/modifiers';
-import AppIcon from './ui/AppIcon';
+import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {
   AlertDialog,
   Column,
@@ -106,7 +106,7 @@ const AppDialogCompose = ({
       accessibilityState={{checked}}
       registerScreenFocus={false}
       style={{alignItems: 'center', flexDirection: 'row', gap: 8, minHeight: 48}}>
-      <AppIcon
+      <MaterialCommunityIcons
         name={checked ? 'checkbox-marked' : 'checkbox-blank-outline'}
         size={24}
         color={checked ? colors.primary : colors.onSurfaceVariant}
@@ -143,7 +143,7 @@ const AppDialogCompose = ({
                   justifyContent: 'flex-start',
                   width: 280,
                 }}>
-                <AppIcon
+                <MaterialCommunityIcons
                   name={appearance.icon}
                   size={22}
                   color={iconColor}

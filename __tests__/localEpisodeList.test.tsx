@@ -1,3 +1,5 @@
+jest.mock('@expo/vector-icons/Ionicons', () => 'Ionicons');
+jest.mock('@expo/vector-icons/Feather', () => 'Feather');
 jest.mock('../src/lib/externalApps', () => ({openExternalApp: jest.fn().mockResolvedValue(null)}));
 import React from 'react';
 import {FlatList} from 'react-native';
@@ -20,6 +22,7 @@ jest.mock('@react-navigation/native', () => ({
 jest.mock('expo-intent-launcher', () => ({
   startActivityAsync: (...args: any[]) => mockExternal(...args),
 }));
+jest.mock('@expo/vector-icons/MaterialCommunityIcons', () => 'Icon');
 jest.mock('../src/theme/M3PaletteContext', () => ({
   useM3Colors: () => ({primary: '#fff', onSurface: '#fff'}),
 }));

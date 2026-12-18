@@ -1,4 +1,4 @@
-import AppIcon from './ui/AppIcon';
+import {MaterialCommunityIcons} from '@expo/vector-icons';
 import React from 'react';
 import {ActivityIndicator, Modal, ScrollView, Text as ReactNativeText, View} from 'react-native';
 import Markdown, {MarkdownIt} from 'react-native-markdown-display';
@@ -40,7 +40,7 @@ export interface AppDialogProps {
 export const variantStyles: Record<
   AppDialogVariant,
   {
-    icon: React.ComponentProps<typeof AppIcon>['name'];
+    icon: React.ComponentProps<typeof MaterialCommunityIcons>['name'];
     colorRole: 'primary' | 'tertiary' | 'secondary' | 'error';
   }
 > = {
@@ -100,7 +100,7 @@ const AppDialogModal = ({
       accessibilityState={{checked}}
       registerScreenFocus={false}
       style={{alignItems: 'center', flexDirection: 'row', gap: 8, minHeight: 48}}>
-      <AppIcon
+      <MaterialCommunityIcons
         name={checked ? 'checkbox-marked' : 'checkbox-blank-outline'}
         size={24}
         color={checked ? colors.primary : colors.onSurfaceVariant}
@@ -152,10 +152,10 @@ const AppDialogModal = ({
           style={{
             backgroundColor: colors.surfaceContainerHigh,
             borderColor: colors.outlineVariant,
-            borderRadius: 20,
+            borderRadius: 24,
             borderWidth: 1,
             maxWidth: 540,
-            padding: 20,
+            padding: 24,
             width: '100%',
           }}>
           <View
@@ -164,19 +164,17 @@ const AppDialogModal = ({
               flexDirection: 'row',
               marginBottom: 16,
             }}>
-            <AppIcon
+            <MaterialCommunityIcons
               name={appearance.icon}
               size={24}
               color={iconColor}
             />
             <ReactNativeText
               testID="app-dialog-title"
-              accessibilityRole="header"
               style={{
                 color: colors.onSurface,
                 flex: 1,
-                fontSize: 21,
-                lineHeight: 27,
+                fontSize: 20,
                 fontWeight: '700',
                 marginLeft: 10,
               }}>

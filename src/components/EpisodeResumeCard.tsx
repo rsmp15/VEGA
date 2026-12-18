@@ -1,6 +1,6 @@
 import React from 'react';
 import {ScrollView, View} from 'react-native';
-import AppIcon from './ui/AppIcon';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import {useM3Colors} from '../theme/M3PaletteContext';
 import {useTVFocusBorderColor} from '../lib/tv/useTVFocusBorderColor';
 import {EpisodeRange} from '../lib/utils/episodeRanges';
@@ -72,21 +72,21 @@ export const EpisodeResumeCard = React.forwardRef<
           paddingHorizontal: 18,
           paddingVertical: 14,
         }}>
-        <AppIcon
+        <Ionicons
           name={target.mode === 'next' ? 'play-skip-forward' : 'play'}
           size={26}
           color={colors.onPrimary}
         />
         <View style={{flex: 1}}>
           <Text
-            role="titleMediumEmphasized"
+            role="titleMedium"
             style={{color: colors.onPrimary, fontWeight: '700'}}>
             {HEADINGS[target.mode]}
           </Text>
           <Text
             role="bodyMedium"
             numberOfLines={1}
-            style={{color: colors.onPrimary, opacity: 0.94}}>
+            style={{color: colors.onPrimary, opacity: 0.85}}>
             {details}
           </Text>
         </View>

@@ -1,4 +1,3 @@
-import AppIcon from '../src/components/ui/AppIcon';
 jest.mock('react-native', () => {
   const rn = jest.requireActual('react-native');
   Object.defineProperty(rn, 'findNodeHandle', {
@@ -70,6 +69,16 @@ jest.mock('../src/lib/tv/useTVFocusBorderColor', () => ({
   useTVFocusBorderColor: () => '#FFFFFF',
 }));
 
+jest.mock('@expo/vector-icons/MaterialCommunityIcons', () => {
+  const ReactMod = require('react');
+  return (props: Record<string, unknown>) =>
+    ReactMod.createElement('MaterialCommunityIcon', props);
+});
+jest.mock('@expo/vector-icons/MaterialIcons', () => {
+  const ReactMod = require('react');
+  return (props: Record<string, unknown>) =>
+    ReactMod.createElement('MaterialIcon', props);
+});
 
 jest.mock('@expo/ui/jetpack-compose', () => {
   const ReactMod = require('react');
@@ -388,7 +397,7 @@ describe('Settings Light Mode compatibility', () => {
     expect(tokenStyle.backgroundColor).toBe(lightPalette.surfaceContainerHigh);
     expect(tokenStyle.borderColor).toBe(lightPalette.outlineVariant);
 
-    const audioIcon = audioToken.findByType(AppIcon);
+    const audioIcon = audioToken.findByType('MaterialCommunityIcon' as any);
     expect(audioIcon.props.color).toBe('#141418');
     act(() => arrangeTree.unmount());
   });

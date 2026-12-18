@@ -350,7 +350,6 @@ export const useHeroRotation = (
   posts: Post[],
   providerValue: string,
   paused: boolean,
-  reduceMotion = false,
 ) => {
   const queryClient = useQueryClient();
   const linksKey = posts.map(post => post.link).join('\n');
@@ -411,12 +410,12 @@ export const useHeroRotation = (
 
   // The timer restarts on every change, so a swipe gets the full interval.
   useEffect(() => {
-    if (paused || reduceMotion || readyLinks.length < 2) {
+    if (paused || readyLinks.length < 2) {
       return;
     }
     const timer = setTimeout(() => step(1), HERO_ROTATE_MS);
     return () => clearTimeout(timer);
-  }, [paused, reduceMotion, readyLinks.length, step, index]);
+  }, [paused, readyLinks.length, step, index]);
 
   const activeIndex = index < posts.length ? index : 0;
   return {

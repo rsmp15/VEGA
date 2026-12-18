@@ -1,4 +1,4 @@
-import AppIcon from '../../../components/ui/AppIcon';
+import {MaterialCommunityIcons} from '@expo/vector-icons';
 import React from 'react';
 import {ActivityIndicator, Text, View} from 'react-native';
 import {useM3Colors} from '../../../theme/M3PaletteContext';
@@ -67,7 +67,7 @@ export const ProviderStatusBadge = ({
         backgroundColor: containerColor,
         borderRadius: 16,
       }}>
-      <AppIcon
+      <MaterialCommunityIcons
         name={icon}
         size={status === 'untested' ? 9 : 16}
         color={contentColor}
@@ -90,7 +90,7 @@ export const MetadataChip = ({
   label,
   capitalize = true,
 }: {
-  icon: React.ComponentProps<typeof AppIcon>['name'];
+  icon: React.ComponentProps<typeof MaterialCommunityIcons>['name'];
   label: string;
   capitalize?: boolean;
 }) => {
@@ -108,7 +108,7 @@ export const MetadataChip = ({
         backgroundColor: colors.surfaceContainerHighest,
         borderRadius: 10,
       }}>
-      <AppIcon
+      <MaterialCommunityIcons
         name={icon}
         size={15}
         color={colors.onSurfaceVariant}
@@ -159,7 +159,7 @@ export const DeprecatedProviderChip = ({
         backgroundColor: colors.errorContainer,
         borderRadius: 12,
       }}>
-      <AppIcon
+      <MaterialCommunityIcons
         name="information"
         size={18}
         color={colors.onErrorContainer}
@@ -175,7 +175,7 @@ export const DeprecatedProviderChip = ({
         numberOfLines={1}>
         Deprecated · removed by its author
       </Text>
-      <AppIcon
+      <MaterialCommunityIcons
         name="chevron-right"
         size={18}
         color={colors.onErrorContainer}

@@ -40,7 +40,6 @@ interface SeekbarProps {
   toggleTimer: () => void;
   resetControlTimeout: () => void;
   seeking: boolean;
-  onAccessibilitySeek?: (direction: -1 | 1) => void;
   previewTime: number;
   thumbnailUri: string | null;
   thumbnailLoading: boolean;
@@ -69,7 +68,6 @@ export const Seekbar = ({
   toggleTimer,
   resetControlTimeout,
   seeking,
-  onAccessibilitySeek,
   previewTime,
   thumbnailUri,
   thumbnailLoading,
@@ -97,10 +95,6 @@ export const Seekbar = ({
   );
   const live = timeline?.isLive === true;
   const canSeek = timeline?.canSeek ?? duration > 0;
-  const canAdjust = canSeek && !Platform.isTV && Boolean(onAccessibilitySeek);
-  const accessibilityTime = formatTime({
-    duration, time, showDuration: false, showHours, showTimeRemaining: false,
-  });
   const timestampStyle = {
     color: controlForegroundColor(controlOpacity),
     fontSize: 12 * controlScale,
@@ -155,17 +149,6 @@ export const Seekbar = ({
         }}
         collapsable={false}
         {...(canSeek ? seekerPanHandlers : {})}
-        {...(canAdjust ? {
-          accessible: true,
-          accessibilityRole: 'adjustable',
-          accessibilityLabel: 'Playback position',
-          accessibilityValue: {min: 0, max: Math.round(duration), now: Math.round(time ?? 0), text: accessibilityTime},
-          accessibilityActions: [{name: 'increment'}, {name: 'decrement'}],
-          onAccessibilityAction: ({nativeEvent}: import('react-native').AccessibilityActionEvent) => {
-            if (nativeEvent.actionName === 'increment') onAccessibilitySeek?.(1);
-            if (nativeEvent.actionName === 'decrement') onAccessibilitySeek?.(-1);
-          },
-        } as const : {})}
         pointerEvents={canSeek ? 'auto' : 'none'}>
         {seeking && trackWidth > 0 ? (
           <View

@@ -40,6 +40,7 @@ jest.mock('../src/lib/hooks/useHomePageData', () => ({
 jest.mock('../src/lib/tv', () => ({isTV: false}));
 jest.mock('../src/lib/tv/useTVFocusBorderColor', () => ({useTVFocusBorderColor: () => '#fff'}));
 jest.mock('../src/theme/M3PaletteContext', () => ({useM3Colors: () => ({})}));
+jest.mock('@expo/vector-icons/MaterialCommunityIcons', () => 'Icon');
 jest.mock('../src/components/tv', () => ({TVFocusGuide: 'TVFocusGuide'}));
 jest.mock('../src/components/ManagedEpisodeSelectionBar', () => 'SelectionBar');
 jest.mock('../src/components/AppDialog', () => 'Dialog');

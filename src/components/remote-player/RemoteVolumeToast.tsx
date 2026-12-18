@@ -1,4 +1,4 @@
-import AppIcon from '../ui/AppIcon';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import React, {useEffect, useRef, useState} from 'react';
 import {Animated, DeviceEventEmitter, View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -65,7 +65,7 @@ export const RemoteVolumeToast: React.FC = () => {
         style={{
           alignItems: 'center',
           backgroundColor: colors.surfaceContainerHigh,
-          borderRadius: 18,
+          borderRadius: 28,
           elevation: 6,
           flexDirection: 'row',
           gap: 12,
@@ -73,7 +73,7 @@ export const RemoteVolumeToast: React.FC = () => {
           paddingVertical: 10,
           width: 260,
         }}>
-        <AppIcon
+        <MaterialCommunityIcons
           name={percent === 0 ? 'volume-off' : percent < 50 ? 'volume-medium' : 'volume-high'}
           size={22}
           color={colors.primary}
@@ -95,7 +95,7 @@ export const RemoteVolumeToast: React.FC = () => {
           />
         </View>
         <AppText
-          role="labelLargeEmphasized"
+          role="labelLarge"
           style={{color: colors.onSurface, textAlign: 'right', width: 40}}>
           {percent}%
         </AppText>

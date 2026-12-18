@@ -4,6 +4,7 @@ import {Pressable} from 'react-native';
 import RemovableSubtitleRow from '../src/components/RemovableSubtitleRow';
 import {TVFocusable} from '../src/components/tv';
 
+jest.mock('@expo/vector-icons/MaterialIcons', () => 'Icon');
 jest.mock('../src/components/tv', () => ({TVFocusable: 'FocusButton'}));
 
 it('offers an independent, accessible remove button without selecting the subtitle', () => {

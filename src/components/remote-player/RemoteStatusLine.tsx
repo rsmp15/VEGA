@@ -1,4 +1,4 @@
-import AppIcon from '../ui/AppIcon';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import React from 'react';
 import {ActivityIndicator, View} from 'react-native';
 import AppText from '../ui/Text';
@@ -46,7 +46,7 @@ export const RemoteStatusLine: React.FC<RemoteStatusLineProps> = ({
   if (errorMessage || status === 'error') {
     content = (
       <View style={{alignItems: 'center', flexDirection: 'row', gap: 8}}>
-        <AppIcon name="alert-circle-outline" size={18} color={colors.error} />
+        <MaterialCommunityIcons name="alert-circle-outline" size={18} color={colors.error} />
         <AppText
           role="bodyMedium"
           numberOfLines={2}
@@ -59,7 +59,7 @@ export const RemoteStatusLine: React.FC<RemoteStatusLineProps> = ({
     content = (
       <View style={{alignItems: 'center', flexDirection: 'row', gap: 10}}>
         <ActivityIndicator size="small" color={colors.primary} />
-        <AppText role="labelLargeEmphasized" numberOfLines={1} style={{color: colors.primary}}>
+        <AppText role="labelLarge" numberOfLines={1} style={{color: colors.primary}}>
           {preparingSubtitle ? 'Preparing subtitles…' : preparingText || (seeking ? 'Seeking…' : 'Buffering…')}
         </AppText>
       </View>
@@ -83,7 +83,7 @@ export const RemoteStatusLine: React.FC<RemoteStatusLineProps> = ({
             ? 'Finished'
             : `Playing on ${connectedDevice.name}`;
     content = (
-      <AppText role="labelLargeEmphasized" numberOfLines={1} style={{color: colors.primary}}>
+      <AppText role="labelLarge" numberOfLines={1} style={{color: colors.primary}}>
         {text}
       </AppText>
     );
@@ -102,7 +102,7 @@ export const RemoteStatusLine: React.FC<RemoteStatusLineProps> = ({
       }}>
       {!!detailText && (
         <AppText
-          role="labelMedium"
+          role="labelSmall"
           numberOfLines={1}
           style={{color: colors.onSurfaceVariant, marginBottom: 8}}>
           {detailText}

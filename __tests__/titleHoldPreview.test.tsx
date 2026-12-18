@@ -93,6 +93,7 @@ jest.mock('react-native-reanimated', () => {
 });
 
 jest.mock('expo-blur', () => ({BlurView: 'BlurView'}));
+jest.mock('@expo/vector-icons/MaterialCommunityIcons', () => 'MaterialCommunityIcons');
 jest.mock('../src/lib/tv/constants', () => ({
   isTV: false,
   TV_FOCUS_BORDER_WIDTH: 2,

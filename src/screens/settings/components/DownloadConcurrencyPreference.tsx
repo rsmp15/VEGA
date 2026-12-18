@@ -4,7 +4,7 @@ import {fillMaxWidth} from '../../../platform/controlModifiers';
 import React, {useCallback, useRef, useState} from 'react';
 import {View, findNodeHandle, Platform} from 'react-native';
 import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
-import AppIcon from '../../../components/ui/AppIcon';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import Surface from '../../../components/ui/Surface';
 import AppText from '../../../components/ui/Text';
 import {updateDownloadConcurrency} from '../../../lib/downloadManager';
@@ -134,7 +134,7 @@ const DownloadConcurrencyPreference = ({
                     alignItems: 'center',
                     justifyContent: 'center',
                   }}>
-                  <AppIcon
+                  <MaterialCommunityIcons
                     name="minus"
                     size={24}
                     color={colors.onSurface}
@@ -179,7 +179,7 @@ const DownloadConcurrencyPreference = ({
                     alignItems: 'center',
                     justifyContent: 'center',
                   }}>
-                  <AppIcon
+                  <MaterialCommunityIcons
                     name="plus"
                     size={24}
                     color={colors.onSurface}

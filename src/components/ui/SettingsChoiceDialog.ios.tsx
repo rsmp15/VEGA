@@ -1,11 +1,9 @@
 import React from 'react';
 import {Pressable, ScrollView, StyleSheet, useWindowDimensions, View} from 'react-native';
-import AppIcon from './AppIcon';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import {useM3Colors} from '../../theme/M3PaletteContext';
 import MaterialDialogSurface from './MaterialDialogSurface';
 import AppText from './Text';
-import {settingsType} from './settingsTypography';
-import SettingsPressMotion from './SettingsPressMotion';
 
 type Props<T extends string> = {
   title: string;
@@ -46,31 +44,35 @@ export default function SettingsChoiceDialog<T extends string>({
               accessibilityState={{checked}}
               onPress={() => onSelect(choice.value)}
               style={({pressed}) => ({
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 12,
+                paddingHorizontal: 14,
+                paddingVertical: 12,
                 backgroundColor: pressed
                   ? colors.surfaceContainerHighest
-                  : checked ? colors.secondaryContainer : 'transparent',
+                  : 'transparent',
               })}>
-              {({pressed}) => (
-                <SettingsPressMotion pressed={pressed} style={styles.option}>
-                  <View style={{flex: 1}}>
-                    <AppText
-                      role="bodyLarge"
-                      style={[settingsType.rowTitle, {color: checked ? colors.primary : colors.onSurface}]}>
-                      {choice.label}
-                    </AppText>
-                    {choice.description ? (
-                      <AppText
-                        role="bodySmall"
-                        style={[settingsType.rowSubtitle, {color: colors.onSurfaceVariant, marginTop: 2}]}>
-                        {choice.description}
-                      </AppText>
-                    ) : null}
-                  </View>
-                  {checked ? (
-                    <AppIcon name="check" size={20} color={colors.primary} accessible={false} />
-                  ) : null}
-                </SettingsPressMotion>
-              )}
+              <View style={{flex: 1}}>
+                <AppText
+                  role="bodyLarge"
+                  style={{
+                    color: checked ? colors.primary : colors.onSurface,
+                    fontWeight: checked ? '600' : '400',
+                  }}>
+                  {choice.label}
+                </AppText>
+                {choice.description ? (
+                  <AppText
+                    role="bodySmall"
+                    style={{color: colors.onSurfaceVariant, marginTop: 2}}>
+                    {choice.description}
+                  </AppText>
+                ) : null}
+              </View>
+              {checked ? (
+                <MaterialIcons name="check" size={20} color={colors.primary} />
+              ) : null}
             </Pressable>
             {index < choices.length - 1 ? (
               <View
@@ -96,7 +98,7 @@ export default function SettingsChoiceDialog<T extends string>({
           justifyContent: 'space-between',
           marginBottom: 14,
         }}>
-        <AppText role="titleLarge" style={[settingsType.dialogTitle, {color: colors.onSurface}]}>
+        <AppText role="titleLarge" style={{color: colors.onSurface}}>
           {title}
         </AppText>
         <Pressable accessibilityRole="button" onPress={onDismiss} hitSlop={8}>
@@ -117,14 +119,3 @@ export default function SettingsChoiceDialog<T extends string>({
     </MaterialDialogSurface>
   );
 }
-
-const styles = StyleSheet.create({
-  option: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    minHeight: 52,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-  },
-});

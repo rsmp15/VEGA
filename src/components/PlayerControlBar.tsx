@@ -9,8 +9,8 @@ import {
   ViewStyle,
   findNodeHandle,
 } from 'react-native';
-import AppIcon from './ui/AppIcon';
-
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import {isTV} from '../lib/tv/constants';
 import {readableOnColor} from '../theme/seeds';
 import TVFocusPressable from './tv/TVFocusPressable';
@@ -79,14 +79,14 @@ export function PlayerControlIcon({
   return (
     <View style={{width: size, height: size, flexShrink: 0, alignItems: 'center', justifyContent: 'center'}}>
       {control.materialIcon ? (
-        <AppIcon
+        <MaterialIcons
           name={control.icon as any}
           size={size}
           style={{transform: [{scale: glyphScale}]}}
           color={color}
         />
       ) : (
-        <AppIcon
+        <MaterialCommunityIcons
           name={control.icon as any}
           size={size}
           style={{transform: [{scale: glyphScale}]}}

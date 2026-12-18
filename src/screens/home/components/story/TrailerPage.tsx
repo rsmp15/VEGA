@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Linking, View } from 'react-native';
-import AppIcon from '../../../../components/ui/AppIcon';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { WebView } from 'react-native-webview';
 import AppText from '../../../../components/ui/Text';
 import { useM3Colors } from '../../../../theme/M3PaletteContext';
@@ -126,7 +126,7 @@ export const TrailerPage: React.FC<TrailerPageProps> = ({
                 justifyContent: 'center',
                 width: 36,
               }}>
-              <AppIcon
+              <MaterialCommunityIcons
                 name="chevron-left"
                 size={22}
                 color={colors.onSurface}
@@ -151,7 +151,7 @@ export const TrailerPage: React.FC<TrailerPageProps> = ({
                 justifyContent: 'center',
                 width: 36,
               }}>
-              <AppIcon
+              <MaterialCommunityIcons
                 name="chevron-right"
                 size={22}
                 color={colors.onSurface}
@@ -194,7 +194,7 @@ export const TrailerPage: React.FC<TrailerPageProps> = ({
               flex: 1,
               justifyContent: 'center',
             }}>
-            <AppIcon
+            <MaterialCommunityIcons
               name="play-circle-outline"
               size={72}
               color={colors.primary}
@@ -232,7 +232,7 @@ export const TrailerPage: React.FC<TrailerPageProps> = ({
               paddingHorizontal: 22,
               paddingVertical: 14,
             }}>
-            <AppIcon
+            <MaterialCommunityIcons
               name={activeVideo?.youtubeKey ? 'youtube' : 'play-circle-outline'}
               size={22}
               color={activeVideo?.youtubeKey ? '#ff3b30' : colors.primary}

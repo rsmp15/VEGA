@@ -67,37 +67,6 @@ describe('theme store', () => {
     mockStorageValues.clear();
   });
 
-  it('persists a discrete glass finish across restarts without changing the blur safety switch', () => {
-    const {useThemeStore} = loadStores();
-    expect(useThemeStore.getState().glassIntensity).toBe(2);
-    useThemeStore.getState().setBlurEnabled(true);
-    useThemeStore.getState().setGlassIntensity(0);
-    const persisted = loadStores().useThemeStore.getState();
-    expect(persisted.glassIntensity).toBe(0);
-    expect(persisted.blurEnabled).toBe(true);
-  });
-
-  it.each([[10, 1], [60, 2], [100, 3]])('migrates legacy blur strength %i to the closest finish', (blurStrength, expected) => {
-    mockStorageValues.set('theme-storage', JSON.stringify({state: {blurStrength, blurEnabled: true}, version: 0}));
-    const state = loadStores().useThemeStore.getState();
-    expect(state.glassIntensity).toBe(expected);
-    expect(state.blurEnabled).toBe(true);
-  });
-
-  it('does not reactivate live blur when migrating a zero-strength legacy finish', () => {
-    mockStorageValues.set('theme-storage', JSON.stringify({state: {blurStrength: 0, blurEnabled: true}, version: 0}));
-    const state = loadStores().useThemeStore.getState();
-    expect(state.glassIntensity).toBe(1);
-    expect(state.blurEnabled).toBe(false);
-  });
-
-  it('honors a migrated finish and independent blur choice over stale legacy strength', () => {
-    mockStorageValues.set('theme-storage', JSON.stringify({state: {glassIntensity: 3, blurStrength: 0, blurEnabled: true}, version: 0}));
-    const state = loadStores().useThemeStore.getState();
-    expect(state.glassIntensity).toBe(3);
-    expect(state.blurEnabled).toBe(true);
-  });
-
   it('keeps the selected provider after changing the accent color', () => {
     const first = loadStores();
     first.useContentStore.getState().setProvider(provider);

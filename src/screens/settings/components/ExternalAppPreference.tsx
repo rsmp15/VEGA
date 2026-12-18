@@ -1,4 +1,4 @@
-import AppIcon from '../../../components/ui/AppIcon';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import {useFocusEffect} from '@react-navigation/native';
 import React, {useCallback, useState} from 'react';
 import {Image, ScrollView, View} from 'react-native';
@@ -72,7 +72,7 @@ export default function ExternalAppPreference({kind}: {kind: ExternalAppKind}) {
               style={{width: 28, height: 28}}
             />
           ) : selected === 'ask' ? (
-            <AppIcon name="apps" size={28} color={colors.onSurfaceVariant} />
+            <MaterialCommunityIcons name="apps" size={28} color={colors.onSurfaceVariant} />
           ) : null}
           <AppText style={{color: colors.onSurfaceVariant}}>
             {current?.name || selected}
@@ -115,7 +115,7 @@ export default function ExternalAppPreference({kind}: {kind: ExternalAppKind}) {
                   style={{width: 32, height: 32}}
                 />
               ) : (
-                <AppIcon name="apps" size={32} color={colors.onSurfaceVariant} />
+                <MaterialCommunityIcons name="apps" size={32} color={colors.onSurfaceVariant} />
               )}
               <AppText
                 style={{

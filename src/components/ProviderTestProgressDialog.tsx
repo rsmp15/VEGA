@@ -1,4 +1,4 @@
-import AppIcon from './ui/AppIcon';
+import {MaterialCommunityIcons} from '@expo/vector-icons';
 import React from 'react';
 import {ActivityIndicator, Text, TouchableOpacity, View} from 'react-native';
 import type {
@@ -105,7 +105,7 @@ const ProviderTestProgressDialog = ({
               width: 36,
             }}
             onPress={onClose}>
-            <AppIcon
+            <MaterialCommunityIcons
               name="close"
               size={20}
               color={colors.onSurfaceVariant}
@@ -125,7 +125,7 @@ const ProviderTestProgressDialog = ({
               width: 36,
             }}
             onPress={onClose}>
-            <AppIcon
+            <MaterialCommunityIcons
               name="close"
               size={20}
               color={colors.onSurfaceVariant}
@@ -150,7 +150,7 @@ const ProviderTestProgressDialog = ({
                 {status === 'running' ? (
                   <ActivityIndicator size="small" color={colors.primary} />
                 ) : (
-                  <AppIcon
+                  <MaterialCommunityIcons
                     name={
                       status === 'completed'
                         ? 'check-circle'

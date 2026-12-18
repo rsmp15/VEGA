@@ -1,17 +1,14 @@
 import {SettingsSearchAnchor} from './SettingsSearchTarget';
-import type {AppIconName} from './AppIcon';
-import {SettingsRowChevron, SettingsRowGlyph, SettingsRowRule} from './SettingsRowChrome';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import React, {ReactNode} from 'react';
-import {Pressable, View} from 'react-native';
+import {Pressable, StyleSheet, View} from 'react-native';
 import {useM3Colors} from '../../theme/M3PaletteContext';
 import AppText from './Text';
-import {settingsType} from './settingsTypography';
-import SettingsPressMotion from './SettingsPressMotion';
 
 interface SettingsRowProps {
   title: string;
   description?: string;
-  icon?: AppIconName;
+  icon?: React.ComponentProps<typeof MaterialCommunityIcons>['name'];
   onPress?: () => void;
   onFocus?: () => void;
   trailing?: ReactNode;
@@ -32,40 +29,79 @@ const SettingsRow = React.forwardRef<View, SettingsRowProps>(
     ref,
   ) => {
     const colors = useM3Colors();
-    const leadingIcon = icon ?? (onPress ? 'tune-variant' : undefined);
 
     const content = (
       <SettingsSearchAnchor label={title}>
         <View>
           <View
             style={{
-              minHeight: 52,
+              minHeight: 50,
               flexDirection: 'row',
               alignItems: 'center',
-              paddingHorizontal: 16,
-              paddingVertical: 12,
+              paddingHorizontal: 14,
+              paddingVertical: 10,
             }}>
-            {leadingIcon ? <SettingsRowGlyph name={leadingIcon} /> : null}
-            <View style={{flex: 1, marginEnd: 12}}>
-              <AppText role="titleMedium" className="text-m3-on-surface" style={settingsType.rowTitle}>
+            {icon ? (
+              <View
+                style={{
+                  width: 30,
+                  height: 30,
+                  borderRadius: 7,
+                  marginRight: 12,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: colors.secondaryContainer,
+                }}>
+                <MaterialCommunityIcons
+                  name={icon}
+                  size={18}
+                  color={colors.onSecondaryContainer}
+                  pointerEvents="none"
+                />
+              </View>
+            ) : null}
+            <View style={{flex: 1, marginRight: 10}}>
+              <AppText role="bodyLarge" className="text-m3-on-surface">
                 {title}
               </AppText>
               {description ? (
                 <AppText
                   role="bodySmall"
-                  className="mt-0.5 text-m3-on-surface-variant" style={settingsType.rowSubtitle}>
+                  className="mt-0.5 text-m3-on-surface-variant">
                   {description}
                 </AppText>
               ) : null}
             </View>
-            {trailing || onPress ? (
+            {trailing ? (
               <View style={{flexDirection: 'row', alignItems: 'center', gap: 6}}>
                 {trailing}
-                {onPress ? <SettingsRowChevron /> : null}
+                {onPress ? (
+                  <MaterialCommunityIcons
+                    name="chevron-right"
+                    size={20}
+                    color={colors.onSurfaceVariant}
+                    pointerEvents="none"
+                  />
+                ) : null}
               </View>
+            ) : onPress ? (
+              <MaterialCommunityIcons
+                name="chevron-right"
+                size={20}
+                color={colors.onSurfaceVariant}
+                pointerEvents="none"
+              />
             ) : null}
           </View>
-          {divider ? <SettingsRowRule withGlyph={!!leadingIcon} /> : null}
+          {divider ? (
+            <View
+              style={{
+                height: StyleSheet.hairlineWidth,
+                marginLeft: icon ? 56 : 14,
+                backgroundColor: colors.outlineVariant,
+              }}
+            />
+          ) : null}
         </View>
       </SettingsSearchAnchor>
     );
@@ -84,7 +120,7 @@ const SettingsRow = React.forwardRef<View, SettingsRowProps>(
             ? colors.surfaceContainerHighest
             : 'transparent',
         })}>
-        {({pressed}) => <SettingsPressMotion pressed={pressed}>{content}</SettingsPressMotion>}
+        {content}
       </Pressable>
     );
   },

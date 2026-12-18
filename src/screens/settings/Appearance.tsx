@@ -1,6 +1,6 @@
 import {SettingsSearchScrollView} from '../../components/ui/SettingsSearchTarget';
 import {useFocusEffect} from '@react-navigation/native';
-import AppIcon from '../../components/ui/AppIcon';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import type {NativeStackScreenProps} from '@react-navigation/native-stack';
 import React, {useCallback, useState} from 'react';
 import {BackHandler, View} from 'react-native';
@@ -13,7 +13,6 @@ import SettingsSection from '../../components/ui/SettingsSection';
 import SettingsSwitchRow from '../../components/ui/SettingsSwitchRow';
 import {useSettingsTopBlur} from '../../components/ui/SettingsTopBlur';
 import AppText from '../../components/ui/Text';
-import {settingsType} from '../../components/ui/settingsTypography';
 import {useM3Colors} from '../../theme/M3PaletteContext';
 import {useThemeBackdrop} from '../../theme/ThemeBackdropContext';
 import {TVFocusable, TVFocusGuide} from '../../components/tv';
@@ -37,8 +36,12 @@ const Appearance = ({navigation}: Props) => {
   const floatingTabBarInset = useFloatingTabBarInset();
   const {topInset, onScroll: handleTopBlurScroll, blurElement} = useSettingsTopBlur();
   const [showBottomBarStyles, setShowBottomBarStyles] = useState(false);
-  const reduceMotion = useNavigationPreferencesStore(state => state.reduceMotion);
-  const setReduceMotion = useNavigationPreferencesStore(state => state.setReduceMotion);
+  const showTabBarLabels = useNavigationPreferencesStore(
+    state => state.showTabBarLabels,
+  );
+  const setShowTabBarLabels = useNavigationPreferencesStore(
+    state => state.setShowTabBarLabels,
+  );
   const showHamburgerMenu = useNavigationPreferencesStore(
     state => state.showHamburgerMenu,
   );
@@ -107,34 +110,23 @@ const Appearance = ({navigation}: Props) => {
               marginRight: 10,
               width: 44,
             }}>
-            <AppIcon
+            <MaterialCommunityIcons
               name="arrow-left"
               size={28}
               color={colors.onBackground}
             />
           </TVFocusable>
           <AppText
-            accessibilityRole="header" role={isTV ? 'headlineLargeEmphasized' : 'headlineMediumEmphasized'}
-            style={[!isTV && settingsType.subpageTitle, {flexShrink: 1, color: colors.onBackground}]}>
+            role="headlineLargeEmphasized"
+            style={{color: colors.onBackground}}>
             Appearance
           </AppText>
         </View>
         <AppearancePreference />
-        <SettingsSection title="Motion">
-          <SettingsSwitchRow
-            title="Reduce motion"
-            icon="motion"
-            description="Limit transitions and stop automatic Home rotation. System Reduce Motion always applies."
-            value={reduceMotion}
-            onValueChange={setReduceMotion}
-            divider={false}
-          />
-        </SettingsSection>
         <SettingsSection title="Navigation">
           {!isTV && (
             <SettingsRow
               title="Bottom bar style"
-              icon="view-dashboard-outline"
               description={glassTabBar ? 'Glass' : 'Material'}
               onPress={() => setShowBottomBarStyles(true)}
             />
@@ -142,15 +134,19 @@ const Appearance = ({navigation}: Props) => {
           {!isTV && glassTabBar && (
             <SettingsSwitchRow
               title="Hide glass bar on subpages"
-              icon="eye-off-outline"
               description="Hide the floating Glass bar on detail and settings pages"
               value={hideGlassTabBarInSubpages}
               onValueChange={setHideGlassTabBarInSubpages}
             />
           )}
           <SettingsSwitchRow
+            title="Tab bar labels"
+            description="Show destination names below navigation icons"
+            value={showTabBarLabels}
+            onValueChange={setShowTabBarLabels}
+          />
+          <SettingsSwitchRow
             title="Hide downloads tab"
-            icon="download-circle-outline"
             description="Move Downloads from the tab bar to Settings"
             value={hideDownloadsTab}
             onValueChange={setHideDownloadsTab}
@@ -160,14 +156,12 @@ const Appearance = ({navigation}: Props) => {
         <SettingsSection title="Home">
           <SettingsSwitchRow
             title="Hamburger menu"
-            icon="menu"
             description="Show the provider menu button on Home"
             value={showHamburgerMenu}
             onValueChange={setShowHamburgerMenu}
           />
           <SettingsSwitchRow
             title="Continue watching"
-            icon="history"
             description="Show the Continue watching row on Home. Playback positions are still saved."
             value={showContinueWatching}
             onValueChange={setShowContinueWatching}

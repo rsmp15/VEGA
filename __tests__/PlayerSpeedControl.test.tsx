@@ -8,6 +8,7 @@ jest.mock('@expo/ui/jetpack-compose', () => ({Host: 'Host', Slider: 'Slider'}));
 jest.mock('@expo/ui/jetpack-compose/modifiers', () => ({
   fillMaxWidth: () => ({}),
 }));
+jest.mock('@expo/vector-icons/MaterialCommunityIcons', () => 'Icon');
 jest.mock('../src/lib/tv', () => ({isTV: false}));
 jest.mock('../src/lib/storage/StorageService', () => ({mainStorage: {}}));
 jest.mock('../src/lib/downloadLocation', () => ({}));

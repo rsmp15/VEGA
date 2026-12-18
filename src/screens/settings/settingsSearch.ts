@@ -8,7 +8,6 @@ type SearchEntry = {
   keywords?: string;
   standalone?: boolean;
   phoneOnly?: boolean;
-  compactOnly?: boolean;
   androidOnly?: boolean;
 };
 
@@ -28,15 +27,30 @@ const ANDROID_ONLY_PLAYER_SETTINGS = new Set([
 ]);
 
 const entries: SearchEntry[] = [
-  {label: 'Reduce motion', page: 'Appearance', route: 'Appearance', keywords: 'accessibility animations transitions carousel rotation'},
-  {label: 'Show playback stats', page: 'Player settings', route: 'PlayerSettings', keywords: 'nerd statistics diagnostics resolution dimensions quality bitrate'},
-  {label: 'Hide status bar in player', page: 'Player settings', route: 'PlayerSettings', keywords: 'clock battery fullscreen immersive', phoneOnly: true, compactOnly: true},
-  {label: 'Start or resume downloads on Wi-Fi or Ethernet only', page: 'Preferences', route: 'Preferences', keywords: 'wifi cellular mobile data offline network download queue'},
-
   {label: 'DNS', page: 'Network', route: 'Settings', keywords: 'dns over https doh network', androidOnly: true},
   {label: 'Route torrents via WARP', page: 'Network', route: 'Settings', keywords: 'warp torrent p2p socks5 vpn proxy network', androidOnly: true},
   {label: 'Torrent WARP kill switch', page: 'Network', route: 'Settings', keywords: 'warp torrent kill switch leak ip vpn p2p block pause network', androidOnly: true},
   {label: 'Provider Manager', page: 'Provider tools', route: 'Extensions', keywords: 'extensions install sources repositories'},
+  ...['Automatic tracking', 'Require per-title opt-in', 'Confirm guessed episodes'].map(
+    (label): SearchEntry => ({label, page: 'Social & Tracking', route: 'DiscordPresence', keywords: 'trakt anilist myanimelist mal anime tracking'}),
+  ),
+  {label: 'Social & Tracking', page: 'Social & Tracking', route: 'DiscordPresence', keywords: 'trakt anilist myanimelist mal anime tracking scrobble account login ratings history'},
+  {
+    label: 'Discord Presence',
+    page: 'Social & Tracking',
+    route: 'DiscordPresence',
+    keywords: 'discord rich presence rpc activity status watching',
+    androidOnly: true,
+  },
+  ...['Discord activity', "Show what I'm watching"].map(
+    (label): SearchEntry => ({
+      label,
+      page: 'Social & Tracking',
+      route: 'DiscordPresence',
+      keywords: 'discord rich presence rpc activity status watching nsfw',
+      androidOnly: true,
+    }),
+  ),
   {label: 'Followed shows', page: 'Updates', route: 'FollowedShows', keywords: 'subscribe follow episode notifications bell schedule'},
   ...['Automatic updates', 'Custom schedule', 'Check on Wi-Fi only', 'Check now', 'Last background check',
     'Unfollow when removed from Library', 'Unfollow when removed from Continue Watching'].map(
@@ -73,10 +87,9 @@ const entries: SearchEntry[] = [
       androidOnly: label === 'Launcher icon',
     }),
   ),
-  ...['Hide downloads tab', 'Hamburger menu', 'Continue watching'].map(
+  ...['Tab bar labels', 'Hide downloads tab', 'Hamburger menu', 'Continue watching'].map(
     (label): SearchEntry => ({label, page: 'Appearance', route: 'Appearance'}),
   ),
-  {label: 'Glass intensity', page: 'Appearance', route: 'Appearance', keywords: 'glass blur effects tint opacity translucency transparent transparency intensity balance strength'},
   {label: 'Bottom bar style', page: 'Appearance', route: 'Appearance', keywords: 'ios glass material navigation style', phoneOnly: true},
   {label: 'Hide glass bar on subpages', page: 'Appearance', route: 'Appearance', keywords: 'glass bottom bar navigation hide subpages detail pages', phoneOnly: true},
   ...['Preferences', 'Auto update providers', 'Hide NSFW providers', 'Hide NSFW from Continue Watching', 'Provider verification windows', 'Haptic feedback',
@@ -151,7 +164,7 @@ const entries: SearchEntry[] = [
 
 export function searchSettings(
   query: string,
-  platform: {isTV: boolean; isPlayStore: boolean; isIOS?: boolean; compact?: boolean},
+  platform: {isTV: boolean; isPlayStore: boolean; isIOS?: boolean},
 ) {
   const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
   if (!terms.length) return [];
@@ -159,7 +172,6 @@ export function searchSettings(
   return entries
     .filter(
       entry =>
-        !(entry.compactOnly && platform.compact === false) &&
         !(entry.phoneOnly && platform.isTV) &&
         !(entry.standalone && platform.isPlayStore) &&
         !(entry.androidOnly && platform.isIOS),

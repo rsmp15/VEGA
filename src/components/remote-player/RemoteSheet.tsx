@@ -1,4 +1,4 @@
-import AppIcon from '../ui/AppIcon';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import BottomSheet, {
   BottomSheetBackdrop,
   BottomSheetScrollView,
@@ -75,7 +75,7 @@ export const RemoteSheet: React.FC<RemoteSheetProps> = ({
               paddingBottom: 8,
               paddingTop: 4,
             }}>
-            <AppText accessibilityRole="header" role="titleLargeEmphasized" style={{color: colors.onSurface}}>
+            <AppText role="titleLarge" style={{color: colors.onSurface}}>
               {title}
             </AppText>
             {headerRight}
@@ -94,7 +94,7 @@ interface RemoteSheetOptionProps {
   title: string;
   supportingText?: string;
   selected?: boolean;
-  icon?: React.ComponentProps<typeof AppIcon>['name'];
+  icon?: React.ComponentProps<typeof MaterialCommunityIcons>['name'];
   thumbnail?: string;
   thumbnailPlaceholder?: boolean;
   onPress: () => void;
@@ -150,26 +150,26 @@ export const RemoteSheetOption: React.FC<RemoteSheetOptionProps> = ({
         />
       ) : thumbnailPlaceholder ? (
         <View style={{backgroundColor: colors.surfaceContainerHighest, borderRadius: 8, height: 40, width: 64, alignItems: 'center', justifyContent: 'center'}}>
-          <AppIcon name={icon || 'play-circle'} size={28} color={supportingColor} />
+          <MaterialCommunityIcons name={icon || 'play-circle'} size={28} color={supportingColor} />
         </View>
       ) : icon ? (
-        <AppIcon name={icon} size={22} color={supportingColor} />
+        <MaterialCommunityIcons name={icon} size={22} color={supportingColor} />
       ) : null}
       <View style={{flex: 1, minWidth: 0}}>
-        <AppText role="titleMedium" numberOfLines={2} style={{color: contentColor}}>
+        <AppText role="bodyLarge" numberOfLines={1} style={{color: contentColor}}>
           {title}
         </AppText>
         {!!supportingText && (
           <AppText
             role="bodyMedium"
             numberOfLines={1}
-            style={{color: supportingColor, opacity: selected ? 0.94 : 1}}>
+            style={{color: supportingColor, opacity: selected ? 0.8 : 1}}>
             {supportingText}
           </AppText>
         )}
       </View>
       {selected && (
-        <AppIcon name="check" size={22} color={contentColor} />
+        <MaterialCommunityIcons name="check" size={22} color={contentColor} />
       )}
     </Pressable>
   );
@@ -190,7 +190,7 @@ export const RemoteSheetSectionLabel: React.FC<{text: string}> = ({text}) => {
   const colors = useM3Colors();
   return (
     <AppText
-      accessibilityRole="header" role="labelLargeEmphasized"
+      role="labelLarge"
       style={{color: colors.primary, paddingHorizontal: 16, paddingBottom: 8, paddingTop: 16}}>
       {text}
     </AppText>

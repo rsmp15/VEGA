@@ -1,4 +1,4 @@
-import AppIcon from '../ui/AppIcon';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import React, {useEffect, useState} from 'react';
 import {Image, View} from 'react-native';
 import AppText from '../ui/Text';
@@ -24,8 +24,6 @@ export const RemoteMediaCard: React.FC<RemoteMediaCardProps> = ({
   const audioTracks = useRemoteStore(state => state.audioTracks);
   const activeAudioTrackId = useRemoteStore(state => state.activeAudioTrackId);
   const [artworkSize, setArtworkSize] = useState<{uri: string; ratio: number} | null>(null);
-  const [failedPoster, setFailedPoster] = useState<string>();
-  const hasPoster = !!poster && poster !== failedPoster;
   const [availableSize, setAvailableSize] = useState({width: 0, height: 0});
 
   useEffect(() => {
@@ -63,7 +61,7 @@ export const RemoteMediaCard: React.FC<RemoteMediaCardProps> = ({
             alignItems: 'center',
             aspectRatio,
             backgroundColor: colors.surfaceContainerHigh,
-            borderRadius: 16,
+            borderRadius: 28,
             height: artworkHeight,
             justifyContent: 'center',
             maxHeight: 420,
@@ -72,20 +70,19 @@ export const RemoteMediaCard: React.FC<RemoteMediaCardProps> = ({
           {/* resizeMethod="resize" decodes at the size measured on load. The
               card starts at height 0, so the poster was decoded tiny and shown
               blurry. Use "scale" and mount only after layout. */}
-          {hasPoster && artworkHeight > 0 ? (
+          {poster && artworkHeight > 0 ? (
             <Image
               source={{uri: poster}}
               resizeMode="contain"
               resizeMethod="scale"
-              onError={() => setFailedPoster(poster)}
               onLoad={event => {
                 const {width, height} = event.nativeEvent.source;
                 if (width > 0 && height > 0) setArtworkSize({uri: poster, ratio: width / height});
               }}
               style={{height: '100%', width: '100%'}}
             />
-          ) : hasPoster ? null : (
-            <AppIcon
+          ) : poster ? null : (
+            <MaterialCommunityIcons
               name="movie-open-outline"
               size={56}
               color={colors.onSurfaceVariant}
@@ -95,8 +92,7 @@ export const RemoteMediaCard: React.FC<RemoteMediaCardProps> = ({
       </View>
 
       <AppText
-        accessibilityRole="header"
-        role="titleLargeEmphasized"
+        role="titleLarge"
         numberOfLines={1}
         style={{color: colors.onSurface, textAlign: 'center'}}>
         {title || 'Untitled'}
@@ -105,7 +101,7 @@ export const RemoteMediaCard: React.FC<RemoteMediaCardProps> = ({
         <AppText
           role="bodyMedium"
           numberOfLines={1}
-          style={{color: colors.onSurfaceVariant, marginTop: 5, textAlign: 'center'}}>
+          style={{color: colors.onSurfaceVariant, marginTop: 2, textAlign: 'center'}}>
           {details}
         </AppText>
       )}

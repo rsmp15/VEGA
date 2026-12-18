@@ -17,7 +17,6 @@ import AppText from '../ui/Text';
 import {AnimatedTabIcon, type AnimatedTabIconName} from './AnimatedTabIcon';
 import {isTabRouteOnSubpage, TAB_ROOT_SCREENS} from './FloatingTabBarInsetContext';
 import {GlassTabBar, type GlassTabItem} from './GlassTabBar';
-import {findSplitPhoneTabIndices, usesSplitPhoneTabs} from './splitPhoneTabs';
 import {isTV} from '../../lib/tv/constants';
 import {useTVFocusBorderColor} from '../../lib/tv/useTVFocusBorderColor';
 
@@ -90,7 +89,6 @@ const StreamingTabButton = ({
         nextFocusDown={isLast ? tabHandle : undefined}
         key={routeKey}
         accessibilityRole="button"
-        accessibilityState={{selected: isFocused}}
         accessibilityLabel={accessibilityLabel || label}
         onPress={onPress}
         onLongPress={onLongPress}
@@ -178,7 +176,7 @@ const StreamingTabButton = ({
             : 56
           : showLabels
             ? 58
-            : 48,
+            : 42,
         justifyContent: 'center',
         minWidth: 48,
         width: isNavigationRail ? 88 : undefined,
@@ -244,12 +242,14 @@ const StreamingTabBar = ({
   const {width: windowWidth, height: windowHeight} = useWindowDimensions();
   const isNavigationRail = isTV || Math.min(windowWidth, windowHeight) >= 600;
   const glassEnabled = useNavigationPreferencesStore(
-    prefs => prefs.glassTabBar,
+    state => state.glassTabBar,
   );
   const hideGlassTabBarInSubpages = useNavigationPreferencesStore(
-    prefs => prefs.hideGlassTabBarInSubpages,
+    state => state.hideGlassTabBarInSubpages,
   );
-  const showLabels = false;
+  const showLabels = useNavigationPreferencesStore(
+    state => state.showTabBarLabels,
+  );
   const glass = glassEnabled && !isNavigationRail;
   const bottomBarPadding = Math.max(insets.bottom, 8);
   const activeTabKey = state.routes[state.index]?.key ?? null;
@@ -321,31 +321,6 @@ const StreamingTabBar = ({
     [descriptors, state.routes],
   );
 
-  const split = React.useMemo(
-    () => usesSplitPhoneTabs(windowWidth, windowHeight, isTV, glassEnabled)
-      ? findSplitPhoneTabIndices(state.routes)
-      : undefined,
-    [windowWidth, windowHeight, glassEnabled, state.routes],
-  );
-  const selectRouteKey = React.useCallback(
-    (key: string | undefined, options?: {skipHaptic?: boolean}) => {
-      const index = stateRef.current.routes.findIndex(route => route.key === key);
-      return index >= 0 ? activateTab(index, options) : false;
-    },
-    [activateTab],
-  );
-  const selectGroupTab = React.useCallback(
-    (index: number, options?: {skipHaptic?: boolean}) => {
-      const routeIndex = split?.grouped[index];
-      return selectRouteKey(routeIndex === undefined ? undefined : state.routes[routeIndex]?.key, options);
-    },
-    [selectRouteKey, split, state.routes],
-  );
-  const selectSearchTab = React.useCallback(
-    () => selectRouteKey(split ? state.routes[split.search]?.key : undefined),
-    [selectRouteKey, split, state.routes],
-  );
-
   if (glass) {
     const activeRoute = state.routes[state.index];
     const hiddenOnSubpage =
@@ -356,22 +331,15 @@ const StreamingTabBar = ({
         : false,
     );
 
-    const groupSelection = split?.grouped.indexOf(state.index) ?? state.index;
     return (
       <GlassTabBar
         blurTarget={blurTarget}
-        standaloneSearch={split ? {
-          item: glassItems[split.search],
-          selected: split.search === state.index,
-          onSelect: selectSearchTab,
-        } : undefined}
-        groupSelectionVisible={groupSelection >= 0}
-        items={split ? split.grouped.map(index => glassItems[index]) : glassItems}
-        selectedIndex={Math.max(0, groupSelection)}
+        items={glassItems}
+        selectedIndex={state.index}
         showLabels={showLabels}
         hideOnKeyboard={hideOnKeyboard}
         hidden={hiddenOnSubpage}
-        onSelect={split ? selectGroupTab : activateTab}
+        onSelect={activateTab}
       />
     );
   }
@@ -421,7 +389,7 @@ const StreamingTabBar = ({
           flex: isNavigationRail ? 1 : undefined,
           flexDirection: isNavigationRail ? 'column' : 'row',
           gap: isNavigationRail ? 8 : undefined,
-          height: isNavigationRail ? undefined : showLabels ? 58 : 48,
+          height: isNavigationRail ? undefined : showLabels ? 58 : 42,
         }}>
         {tabs}
       </View>

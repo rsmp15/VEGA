@@ -1,10 +1,10 @@
-import {useAppReducedMotion} from '../../lib/hooks/useAppReducedMotion';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {LayoutChangeEvent, StyleSheet, View} from 'react-native';
 import Animated, {
   Easing,
   runOnJS,
   useAnimatedStyle,
+  useReducedMotion,
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
@@ -24,7 +24,7 @@ const FluidCollapsible = ({
   children,
   duration = 260,
 }: FluidCollapsibleProps) => {
-  const reduceMotion = Boolean(useAppReducedMotion());
+  const reduceMotion = Boolean(useReducedMotion());
   const [mounted, setMounted] = useState(expanded);
   const [measuredHeight, setMeasuredHeight] = useState(0);
   const expandedRef = useRef(expanded);

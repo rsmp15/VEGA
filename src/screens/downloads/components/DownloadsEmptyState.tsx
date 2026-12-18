@@ -1,6 +1,5 @@
-import AppIcon from '../../../components/ui/AppIcon';
-import StateAccentMotion from '../../../components/motion/StateAccentMotion';
-
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import React from 'react';
 import {View, findNodeHandle} from 'react-native';
 import {TVFocusable} from '../../../components/tv';
@@ -15,7 +14,6 @@ interface DownloadsEmptyStateProps {
   exploreButtonRef?: React.RefObject<any>;
   onExploreLayout?: () => void;
   preferredFocus?: boolean;
-  centered?: boolean;
 }
 
 export const DownloadsEmptyState: React.FC<DownloadsEmptyStateProps> = ({
@@ -23,36 +21,21 @@ export const DownloadsEmptyState: React.FC<DownloadsEmptyStateProps> = ({
   exploreButtonRef,
   onExploreLayout,
   preferredFocus = true,
-  centered = false,
 }) => {
   const colors = useM3Colors();
   const focusBorderColor = useTVFocusBorderColor();
 
   return (
-    <View
-      testID="downloads-empty-state"
-      className={centered ? 'items-center justify-center py-5 px-5' : 'items-center justify-center py-12 px-5'}
-      style={centered ? {flexGrow: 1} : undefined}>
-      <StateAccentMotion
-        accent="downloads"
-        size={48}
-        color={colors.primary}
-        compact={!centered}
-        enabled={centered}>
-        <AppIcon
-          name="download-off-outline"
-          size={48}
-          color={colors.onSurfaceVariant}
-        />
-      </StateAccentMotion>
+    <View className="items-center justify-center py-20">
+      <MaterialCommunityIcons
+        name="download-off-outline"
+        size={72}
+        color={colors.onSurfaceVariant}
+      />
       <AppText
-        accessibilityRole="header"
-        role="titleMediumEmphasized"
-        className="mt-4 text-center text-m3-on-surface">
+        role="bodyLarge"
+        className="mt-4 text-center text-m3-on-surface-variant">
         Your downloaded library is empty
-      </AppText>
-      <AppText className="mt-2 text-center text-m3-on-surface-variant">
-        Download a title to watch it offline.
       </AppText>
       <View className="mt-6">
         <TVFocusable
@@ -86,7 +69,7 @@ export const DownloadsEmptyState: React.FC<DownloadsEmptyStateProps> = ({
             paddingHorizontal: 20,
             paddingVertical: 10,
           }}>
-          <AppIcon name="explore" size={20} color={colors.onPrimary} />
+          <MaterialIcons name="explore" size={20} color={colors.onPrimary} />
           <AppText
             role="labelLargeEmphasized"
             style={{color: colors.onPrimary, fontWeight: '700'}}>

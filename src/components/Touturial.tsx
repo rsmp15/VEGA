@@ -1,6 +1,4 @@
-import {View, UIManager, findNodeHandle} from 'react-native';
-import Text from './ui/Text';
-import {useAppReducedMotion} from '../lib/hooks/useAppReducedMotion';
+import {View, Text, UIManager, findNodeHandle} from 'react-native';
 import React from 'react';
 import {useState} from 'react';
 import useContentStore from '../lib/zustand/contentStore';
@@ -10,8 +8,7 @@ import {
   useFocusEffect,
   useNavigation,
 } from '@react-navigation/native';
-import AppIcon from './ui/AppIcon';
-import StateAccentMotion from './motion/StateAccentMotion';
+import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {settingsStorage} from '../lib/storage';
 import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
 import {RootStackParamList} from '../App';
@@ -22,7 +19,7 @@ import {isTV} from '../lib/tv/constants';
 
 type TutorialActionButtonProps = {
   label: string;
-  icon: React.ComponentProps<typeof AppIcon>['name'];
+  icon: React.ComponentProps<typeof MaterialCommunityIcons>['name'];
   onPress: () => void;
   primary?: boolean;
   buttonRef?: React.RefObject<View | null>;
@@ -60,7 +57,7 @@ const TutorialActionButton = ({
       focusBorderColor={focusBorderColor}
       style={{width: '100%', marginTop}}>
       <View
-        className="min-h-12 px-4 py-3 rounded-xl w-full flex-row items-center justify-center"
+        className="px-6 py-3 rounded-xl w-full flex-row items-center justify-center"
         style={
           primary
             ? {backgroundColor}
@@ -70,7 +67,7 @@ const TutorialActionButton = ({
                 borderWidth: 1,
               }
         }>
-        <AppIcon
+        <MaterialCommunityIcons
           name={icon}
           size={20}
           color={foregroundColor}
@@ -79,8 +76,6 @@ const TutorialActionButton = ({
           style={{
             color: foregroundColor,
             fontSize: 16,
-            flexShrink: 1,
-            textAlign: 'center',
             fontWeight: '600',
             marginLeft: 8,
           }}>
@@ -101,7 +96,6 @@ const triggerClickHaptic = () => {
 };
 
 const Tutorial = () => {
-  const reducedMotion = useAppReducedMotion();
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   const colors = useM3Colors();
   const {provider: currentProvider, installedProviders} = useContentStore(
@@ -195,34 +189,30 @@ const Tutorial = () => {
       style={{
         flex: 1,
         width: '100%',
+        height: '100%',
         backgroundColor: colors.background || '#121212',
         justifyContent: 'center',
         alignItems: 'center',
       }}
       className="z-50">
       <Animated.View
-        entering={reducedMotion ? undefined : FadeInRight.duration(240)}
-        className="w-full max-w-sm items-center px-5 py-4">
-        <StateAccentMotion
-          accent="onboarding"
-          size={48}
-          color={colors.primary}
-          style={{marginBottom: 8}}>
-          <AppIcon
-            name="package-variant-closed"
-            size={48}
-            color={colors.onSurfaceVariant}
-          />
-        </StateAccentMotion>
+        entering={FadeInRight.duration(500)}
+        className="rounded-2xl p-6 w-full max-w-sm items-center">
+        <MaterialCommunityIcons
+          name="package-variant-closed"
+          size={64}
+          color={colors.onSurfaceVariant}
+          style={{marginBottom: 16}}
+        />
         <Text
-          role="headlineMediumEmphasized"
-          accessibilityRole="header"
           style={{
             color: colors.onSurface,
+            fontSize: 24,
+            fontWeight: '700',
             textAlign: 'center',
             marginBottom: 16,
           }}>
-          Choose what to watch
+          No Provider Installed
         </Text>
         <Text
           style={{
@@ -232,7 +222,8 @@ const Tutorial = () => {
             marginBottom: 24,
             lineHeight: 24,
           }}>
-          No providers are installed. Add a source to stream, or play a file from this device.
+          Connect your cloud provider to play network streams, or play and
+          import local media.
         </Text>
         <TutorialActionButton
           buttonRef={installButtonRef}

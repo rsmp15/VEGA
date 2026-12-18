@@ -1,4 +1,4 @@
-import AppIcon from '../ui/AppIcon';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import React from 'react';
 import {Text, View} from 'react-native';
 import {isLibraryIconKey, LIBRARY_ICONS} from '../../lib/library/libraryIcons';
@@ -33,7 +33,7 @@ const LibraryIcon = ({
     : glyphColor || color || colors.onSurface;
 
   const glyph = isLibraryIconKey(icon) ? (
-    <AppIcon
+    <MaterialCommunityIcons
       name={LIBRARY_ICONS[icon]}
       size={size}
       color={foreground}

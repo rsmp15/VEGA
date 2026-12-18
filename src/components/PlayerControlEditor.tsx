@@ -1,6 +1,5 @@
 import React, {memo, useEffect, useRef, useState} from 'react';
-import {Platform, Modal, ScrollView, View, findNodeHandle, useWindowDimensions} from 'react-native';
-import Text from './ui/Text';
+import {Platform, Modal, ScrollView, Text, View, findNodeHandle, useWindowDimensions} from 'react-native';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import {settingsStorage} from '../lib/storage';
 import {ensureDarkSurfaceAccent} from '../theme/seeds';
@@ -58,7 +57,7 @@ function PlayerControlEditor({layout, controls, color, hiddenControls, appearanc
           style={{width: '92%', maxWidth: 600, maxHeight: height - 24, padding: 14,
             borderRadius: 22, backgroundColor: '#151515', borderWidth: 1, borderColor: '#333'}}>
           <View style={{flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 10}}>
-            <Text accessibilityRole="header" role="titleMediumEmphasized" style={{flex: 1, color: '#F4F7FF'}}>Player controls</Text>
+            <Text style={{flex: 1, color: '#eee', fontSize: 16}}>Player controls</Text>
             <TVFocusable accessibilityLabel="Reset" onPress={() => {
               if (tab === 'arrange') {setDraft(defaultPlayerControlLayout()); setHidden([...DEFAULT_HIDDEN_PLAYER_CONTROLS]);}
               else if (tab === 'style') {
@@ -79,7 +78,7 @@ function PlayerControlEditor({layout, controls, color, hiddenControls, appearanc
                 accessibilityState={{selected: tab === item}} onPress={() => setTab(item)}
                 style={{paddingHorizontal: 16, paddingVertical: 8, borderRadius: 16,
                   backgroundColor: tab === item ? '#353535' : '#202020'}}>
-                <Text style={{color: tab === item ? 'white' : '#C0C9D8'}}>
+                <Text style={{color: tab === item ? 'white' : '#999'}}>
                   {item === 'arrange' ? 'Arrange' : item === 'style' ? 'Style' : 'Subtitles'}
                 </Text>
               </TVFocusable>

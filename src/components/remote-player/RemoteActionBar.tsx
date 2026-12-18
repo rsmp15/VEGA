@@ -1,4 +1,4 @@
-import AppIcon from '../ui/AppIcon';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import React from 'react';
 import {Pressable, View} from 'react-native';
 import AppText from '../ui/Text';
@@ -7,7 +7,7 @@ import {useM3Colors} from '../../theme/M3PaletteContext';
 import {isTV} from '../../lib/tv';
 import type {RemoteSheetType} from './RemoteSettingsSheets';
 
-type IconName = React.ComponentProps<typeof AppIcon>['name'];
+type IconName = React.ComponentProps<typeof MaterialCommunityIcons>['name'];
 
 interface RemoteActionBarProps {
   hasEpisodes: boolean;
@@ -31,11 +31,11 @@ const Action = ({
       onPress={onPress}
       android_ripple={{color: colors.onSurfaceVariant, borderless: true, radius: 36}}
       style={{alignItems: 'center', flex: 1, gap: 4, paddingVertical: 8}}>
-      <AppIcon name={icon} size={24} color={colors.onSurfaceVariant} />
+      <MaterialCommunityIcons name={icon} size={24} color={colors.onSurfaceVariant} />
       <AppText
-        role="labelMediumEmphasized"
-        numberOfLines={2}
-        style={{color: colors.onSurfaceVariant, textAlign: 'center'}}>
+        role="labelMedium"
+        numberOfLines={1}
+        style={{color: colors.onSurfaceVariant}}>
         {label}
       </AppText>
     </Pressable>

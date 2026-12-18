@@ -1,6 +1,6 @@
 import React, {useState} from 'react';
 import {Linking, Pressable, View, findNodeHandle} from 'react-native';
-import AppIcon from '../../../components/ui/AppIcon';
+import {AntDesign, Feather, MaterialCommunityIcons} from '@expo/vector-icons';
 import Animated, {
   FadeIn,
   FadeOut,
@@ -92,7 +92,7 @@ const GitHubStarButton = ({primary}: GitHubStarButtonProps) => {
           <View
             className="relative mr-4 h-10 w-10 items-center justify-center rounded-full"
             style={{backgroundColor: colors.secondaryContainer}}>
-            <AppIcon name="github" size={21} color={colors.onSecondaryContainer} />
+            <AntDesign name="github" size={21} color={colors.onSecondaryContainer} />
             {celebrating &&
               sparklePositions.map((position, index) => (
                 <Animated.View
@@ -100,10 +100,10 @@ const GitHubStarButton = ({primary}: GitHubStarButtonProps) => {
                   entering={ZoomIn.delay(index * 55).springify()}
                   exiting={FadeOut.duration(140)}
                   style={{position: 'absolute', ...position}}>
-                  <AppIcon
+                  <MaterialCommunityIcons
                     name="star-four-points"
                     size={index % 2 === 0 ? 10 : 7}
-                    color={index % 2 === 0 ? colors.onSecondaryContainer : primary}
+                    color={index % 2 === 0 ? '#FFD54A' : primary}
                   />
                 </Animated.View>
               ))}
@@ -121,7 +121,7 @@ const GitHubStarButton = ({primary}: GitHubStarButtonProps) => {
             </AppText>
           )}
         </View>
-        <AppIcon name="external-link" size={20} color={colors.onSurfaceVariant} />
+        <Feather name="external-link" size={20} color={colors.onSurfaceVariant} />
       </Animated.View>
     </Pressable>
   );

@@ -1,6 +1,5 @@
 import {
   deduplicateVideoTracks,
-  formatPlaybackStats,
   getPlaybackQuality,
 } from '../src/lib/player/playbackQuality';
 
@@ -70,14 +69,4 @@ it('uses standard tiers for cropped and slightly uneven active dimensions', () =
   expect(getPlaybackQuality([], {width: 1920, height: 1072}).label).toBe('1080p');
   expect(getPlaybackQuality([], {width: 1080, height: 1920}).label).toBe('1080p');
   expect(getPlaybackQuality([{selected: true, width: 1280, height: 536}], {width: 3840, height: 2160}, '4K').label).toBe('720p');
-});
-
-it('shows exact dimensions and only the selected track bitrate', () => {
-  const inactive = {width: 3840, height: 2160, bitrate: 9000000};
-  const current = {selected: true, width: 1920, height: 804, bitrate: 3200000};
-  expect(formatPlaybackStats([inactive, current], inactive)).toBe('1920 × 804 · 3.2 Mbps');
-  expect(formatPlaybackStats([inactive], {width: 720, height: 1280})).toBe('720 × 1280');
-  expect(formatPlaybackStats([{selected: true, bitrate: 960000}], null)).toBe('960 kbps');
-  expect(formatPlaybackStats([inactive], null)).toBeUndefined();
-  expect(formatPlaybackStats([{selected: true, bitrate: NaN}], {width: 0, height: 720})).toBeUndefined();
 });

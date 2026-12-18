@@ -1,6 +1,6 @@
 import React from 'react';
 import { View } from 'react-native';
-import AppIcon from '../../../../components/ui/AppIcon';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import AppText from '../../../../components/ui/Text';
 import { TVFocusable } from '../../../../components/tv';
 import { isTV } from '../../../../lib/tv/constants';
@@ -71,7 +71,7 @@ export const StoryControls: React.FC<StoryControlsProps> = ({
           width: 48,
           zIndex: 100,
         }}>
-        <AppIcon
+        <MaterialCommunityIcons
           name="close"
           size={34}
           color={colors.onBackground}
@@ -101,7 +101,7 @@ export const StoryControls: React.FC<StoryControlsProps> = ({
             justifyContent: 'center',
             zIndex: 90,
           }}>
-          <AppIcon
+          <MaterialCommunityIcons
             name="chevron-left"
             size={32}
             color={colors.onSurface}
@@ -131,7 +131,7 @@ export const StoryControls: React.FC<StoryControlsProps> = ({
             justifyContent: 'center',
             zIndex: 90,
           }}>
-          <AppIcon
+          <MaterialCommunityIcons
             name="chevron-right"
             size={32}
             color={colors.onSurface}

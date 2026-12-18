@@ -1,5 +1,5 @@
 import {topControlPillStyle} from '../../../lib/player/topControlPillStyle';
-import AppIcon from '../../ui/AppIcon';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import React, {useEffect, useState} from 'react';
 import HdrFormatIcon, {hdrIconWidth} from './HdrFormatIcon';
 import {
@@ -199,7 +199,7 @@ export default function HdrBadge({videoView, source, suspended, scale, backgroun
                 alignItems: 'center',
                 justifyContent: 'center',
               }}>
-              <AppIcon name="close" size={18} color="#FFFFFF" />
+              <MaterialIcons name="close" size={18} color="#FFFFFF" />
             </TVFocusable>
           </View>
           <ScrollView style={{flexShrink: 1}} showsVerticalScrollIndicator={false}>

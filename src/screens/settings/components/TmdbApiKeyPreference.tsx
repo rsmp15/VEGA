@@ -1,5 +1,5 @@
 import {SettingsSearchAnchor} from '../../../components/ui/SettingsSearchTarget';
-import AppIcon from '../../../components/ui/AppIcon';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import {useFocusEffect} from '@react-navigation/native';
 import React, {useCallback, useState} from 'react';
 import {Pressable, TextInput, View} from 'react-native';
@@ -123,7 +123,7 @@ const TmdbApiKeyPreference = ({draft}: {draft?: {
               justifyContent: 'center',
               width: 48,
             }}>
-            <AppIcon
+            <MaterialCommunityIcons
               name={showKey ? 'eye-off-outline' : 'eye-outline'}
               size={23}
               color={colors.primary}
@@ -231,7 +231,7 @@ const TmdbApiKeyPreference = ({draft}: {draft?: {
             gap: 6,
             marginTop: 12,
           }}>
-          <AppIcon
+          <MaterialCommunityIcons
             name={
               savedKey
                 ? 'check-circle-outline'

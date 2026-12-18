@@ -16,7 +16,6 @@ const lensSpring = {damping: 19, stiffness: 250, mass: 0.72};
 interface UseGlassTabBarGestureParams {
   itemCount: number;
   selectedIndex: number;
-  selectionVisible?: boolean;
   reducedMotion: boolean;
   rtl: boolean;
   hidden: boolean;
@@ -26,7 +25,6 @@ interface UseGlassTabBarGestureParams {
 export function useGlassTabBarGesture({
   itemCount,
   selectedIndex,
-  selectionVisible = true,
   reducedMotion,
   rtl,
   hidden,
@@ -53,11 +51,6 @@ export function useGlassTabBarGesture({
   const countShared = useSharedValue(Math.max(1, itemCount));
   const selectedIndexShared = useSharedValue(selectedIndex);
   const hiddenShared = useSharedValue(hidden);
-  const selectionVisibleShared = useSharedValue(selectionVisible);
-
-  useEffect(() => {
-    selectionVisibleShared.set(selectionVisible);
-  }, [selectionVisible, selectionVisibleShared]);
 
   useEffect(() => {
     hiddenShared.set(hidden);
@@ -204,7 +197,7 @@ export function useGlassTabBarGesture({
     const lift = Math.max(0, Math.min(1, pressed.get()));
     const travel = position.get() * tabWidth * (rtl ? -1 : 1);
     return {
-      opacity: innerWidth > 0 && (selectionVisibleShared.get() || dragging.get()) ? 1 : 0,
+      opacity: innerWidth > 0 ? 1 : 0,
       transform: [
         {translateX: travel},
         {scaleX: reducedMotion ? 1 : 1 + lift * 0.04},

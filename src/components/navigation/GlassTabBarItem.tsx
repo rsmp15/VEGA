@@ -21,37 +21,29 @@ interface GlassTabBarItemProps {
   item: GlassTabItem;
   index: number;
   isFocused: boolean;
-  groupSelectionVisible?: boolean;
   showLabels: boolean;
   compactText: boolean;
-  reducedMotion: boolean;
   position: SharedValue<number>;
   onSelect: (index: number, options?: {skipHaptic?: boolean}) => boolean;
 }
 
-export const GlassTabBarItem = React.memo(function GlassItem({
+export const GlassTabBarItem = React.memo(function GlassTabBarItem({
   item,
   index,
   isFocused,
-  groupSelectionVisible = true,
   showLabels,
   compactText,
-  reducedMotion,
   position,
   onSelect,
 }: GlassTabBarItemProps) {
   const colors = useM3Colors();
   const isLight = isLightHex(colors.background);
-  const itemColor = isFocused
-    ? isLight ? '#174A83' : '#BDDBFF'
-    : isLight ? '#141820' : '#F4F7FF';
+  const itemColor = isLight ? '#141418' : '#FFFFFF';
 
   const contentOpacityStyle = useAnimatedStyle(() => {
-    if (!groupSelectionVisible) return {opacity: 1, transform: [{scale: 1}]};
     const focus = Math.max(0, 1 - Math.abs(position.get() - index));
     return {
-      opacity: 0.74 + 0.26 * focus,
-      transform: [{scale: reducedMotion ? 1 : 0.96 + 0.04 * focus}],
+      opacity: 0.56 + 0.44 * focus,
     };
   });
 
@@ -73,7 +65,7 @@ export const GlassTabBarItem = React.memo(function GlassItem({
           name={item.icon}
           active={isFocused}
           color={itemColor}
-          size={24}
+          size={22}
         />
         {showLabels ? (
           <AppText

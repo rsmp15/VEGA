@@ -1,6 +1,6 @@
 import React from 'react';
 import {View, GestureResponderHandlers} from 'react-native';
-import AppIcon from '../../../ui/AppIcon';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import {styles} from './styles';
 
 interface VolumeProps {
@@ -23,7 +23,7 @@ export const Volume = ({
       <View
         style={[styles.handle, {left: volumePosition - 15}]}
         {...volumePanHandlers}>
-        <AppIcon name="volume-up" size={20} color="#fff" />
+        <MaterialIcons name="volume-up" size={20} color="#fff" />
       </View>
     </View>
   );

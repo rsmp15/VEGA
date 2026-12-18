@@ -1,4 +1,4 @@
-import AppIcon from '../../../components/ui/AppIcon';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import React from 'react';
 import {StyleSheet, View} from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
@@ -144,7 +144,7 @@ const AmbientFluidCard: React.FC<AmbientFluidCardProps> = ({
                     styles.activeBadge,
                     {backgroundColor: colors.primary},
                   ]}>
-                  <AppIcon
+                  <MaterialCommunityIcons
                     name="check"
                     size={13}
                     color={badgeIconColor}

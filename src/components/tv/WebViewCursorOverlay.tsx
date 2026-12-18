@@ -1,4 +1,4 @@
-import AppIcon from '../ui/AppIcon';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {
   Animated,
@@ -341,14 +341,12 @@ const WebViewCursorOverlay = ({
                 },
               ]}
             />
-            <AppIcon
+            <MaterialCommunityIcons
               name="cursor-default"
               size={28}
-              color="#131313"
-              strokeWidth={4}
-              style={StyleSheet.absoluteFill}
+              color="#FFFFFF"
+              style={styles.cursorShadow}
             />
-            <AppIcon name="cursor-default" size={28} color="#FFFFFF" />
           </Animated.View>
 
           <View style={styles.hintPill}>
@@ -390,6 +388,11 @@ const styles = StyleSheet.create({
     height: 26,
     borderRadius: 13,
     borderWidth: 2.5,
+  },
+  cursorShadow: {
+    textShadowColor: 'rgba(0,0,0,0.9)',
+    textShadowOffset: {width: 0, height: 1},
+    textShadowRadius: 4,
   },
   hintPill: {
     position: 'absolute',

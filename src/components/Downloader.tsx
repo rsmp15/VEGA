@@ -5,8 +5,8 @@ import {Toast} from '../platform/feedback';
 import {isTorrentStream} from '../lib/torrentStream';
 import {ensureTorrentEnabled} from '../lib/zustand/torrentConsentStore';
 import { ifExists } from '../lib/file/ifExists';
-import AppIcon from './ui/AppIcon';
-
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import Octicons from '@expo/vector-icons/Octicons';
 import { Stream, SkipInterval } from '../lib/providers/types';
 import Svg, { Circle, Path } from 'react-native-svg';
 import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
@@ -121,7 +121,7 @@ const DownloadProgress = ({
         ) : null}
       </Svg>
       {!hasKnownTotal ? (
-        <AppIcon name="downloading" size={24} color={color} />
+        <MaterialIcons name="downloading" size={24} color={color} />
       ) : null}
     </View>
   );
@@ -136,7 +136,11 @@ type PendingDownload = {
   seasonTitle?: string;
   episodeIndex?: number;
   mediaType: 'movie' | 'series';
+  isAnime?: boolean;
   imdbId?: string;
+  tmdbId?: number | string;
+  seasonNumber?: number;
+  episodeNumber?: number;
   poster?: string;
   background?: string;
   synopsis?: string;
@@ -167,7 +171,11 @@ const DownloadComponent = ({
   episodeName,
   seasonTitle,
   episodeIndex,
+  isAnime,
   imdbId,
+  tmdbId,
+  seasonNumber,
+  episodeNumber,
   poster,
   background,
   synopsis,
@@ -186,7 +194,11 @@ const DownloadComponent = ({
   episodeName?: string;
   seasonTitle?: string;
   episodeIndex?: number;
+  isAnime?: boolean;
   imdbId?: string;
+  tmdbId?: number | string;
+  seasonNumber?: number;
+  episodeNumber?: number;
   poster?: string;
   background?: string;
   synopsis?: string;
@@ -478,7 +490,11 @@ const DownloadComponent = ({
       seasonTitle,
       episodeIndex,
       mediaType,
+      isAnime,
       imdbId,
+      tmdbId,
+      seasonNumber,
+      episodeNumber,
       poster,
       background,
       synopsis,
@@ -517,7 +533,11 @@ const DownloadComponent = ({
         seasonTitle,
         episodeIndex,
         mediaType,
+        isAnime,
         imdbId,
+        tmdbId,
+        seasonNumber,
+        episodeNumber,
         poster,
         background,
         synopsis,
@@ -693,9 +713,9 @@ const DownloadComponent = ({
             ) : serverLoading ? (
               <LoadingIndicator size={28} color={primary} />
             ) : isVideoDownloaded || hasDownloadedSubs ? (
-              <AppIcon name="check-circle" size={24} color={primary} />
+              <MaterialIcons name="check-circle" size={24} color={primary} />
             ) : (
-              <AppIcon name="download" size={22} color={primary} />
+              <Octicons name="download" size={22} color={primary} />
             )}
           </TVFocusable>
         ) : downloadActive ? (
@@ -736,7 +756,7 @@ const DownloadComponent = ({
             {serverLoading ? (
               <LoadingIndicator size={35} color={primary} />
             ) : (
-              <AppIcon name="check-circle" size={24} color={primary} />
+              <MaterialIcons name="check-circle" size={24} color={primary} />
             )}
           </TouchableOpacity>
         ) : (
@@ -767,7 +787,7 @@ const DownloadComponent = ({
             {serverLoading ? (
               <LoadingIndicator size={35} color={primary} />
             ) : (
-              <AppIcon
+              <Octicons
                 name="download"
                 size={24}
                 color={primary}
@@ -820,7 +840,11 @@ const DownloadComponent = ({
             episodeName,
             seasonTitle,
             mediaType,
+            isAnime,
             imdbId,
+            tmdbId,
+            seasonNumber,
+            episodeNumber,
             poster,
             background,
             synopsis,

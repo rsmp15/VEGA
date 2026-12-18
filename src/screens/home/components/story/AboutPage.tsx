@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Image, View } from 'react-native';
-import AppIcon from '../../../../components/ui/AppIcon';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import AppText from '../../../../components/ui/Text';
 import { useM3Colors } from '../../../../theme/M3PaletteContext';
 import type { TmdbStoryData } from '../../../../lib/hooks/useTmdbStory';
@@ -88,17 +88,17 @@ export const AboutPage: React.FC<AboutPageProps> = ({
           <View
             style={{
               alignItems: 'center',
-              backgroundColor: colors.primaryContainer,
+              backgroundColor: '#f5c518',
               borderRadius: 12,
               flexDirection: 'row',
               gap: 4,
               paddingHorizontal: 10,
               paddingVertical: 5,
             }}>
-            <AppIcon name="star" size={16} color={colors.onPrimaryContainer} />
+            <MaterialCommunityIcons name="star" size={16} color="#000000" />
             <AppText
               role="labelLargeEmphasized"
-              style={{ color: colors.onPrimaryContainer, fontWeight: 'bold' }}>
+              style={{ color: '#000000', fontWeight: 'bold' }}>
               {formatRating(data.rating)}
               {data.voteCount ? ` (${formatCount(data.voteCount)})` : ''}
             </AppText>
@@ -117,7 +117,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
               paddingHorizontal: 10,
               paddingVertical: 5,
             }}>
-            <AppIcon
+            <MaterialCommunityIcons
               name="pound"
               size={16}
               color={colors.primary}
@@ -142,7 +142,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
               paddingHorizontal: 10,
               paddingVertical: 5,
             }}>
-            <AppIcon
+            <MaterialCommunityIcons
               name="trending-up"
               size={16}
               color={colors.primary}

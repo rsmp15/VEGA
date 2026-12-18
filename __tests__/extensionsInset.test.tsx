@@ -30,6 +30,10 @@ jest.mock('react-native-haptic-feedback', () => ({
   trigger: jest.fn(),
 }));
 
+jest.mock('@expo/vector-icons', () => ({
+  MaterialCommunityIcons: () => null,
+  FontAwesome6: () => null,
+}));
 
 jest.mock('../src/lib/storage', () => ({
   settingsStorage: {

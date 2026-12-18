@@ -70,9 +70,6 @@ export interface Stream {
   link: string;
   type: string;
   quality?: '360' | '480' | '720' | '1080' | '2160' | string;
-  // Optional provider-confirmed audio metadata; this is independent of subtitles.
-  audioLanguage?: string;
-  audioLanguages?: string[];
   tag?: string;
   tags?: string[];
   subtitles?: TextTracks;
@@ -88,6 +85,7 @@ export interface Info {
   logo?: string;
   poster?: string;
   synopsis: string;
+  isAnime?: boolean;
   imdbId?: string;
   tmdbId?: number | string;
   type: string;
@@ -102,6 +100,8 @@ export interface Info {
 }
 // getEpisodeLinks
 export interface EpisodeLink {
+  seasonNumber?: number;
+  episodeNumber?: number;
   id?: string;
   title: string;
   link: string;
@@ -113,11 +113,14 @@ export interface EpisodeLink {
 }
 
 export interface Link {
+  seasonNumber?: number;
   title: string;
   quality?: string;
   episodesLink?: string;
   quickDownload?: boolean;
   directLinks?: {
+    seasonNumber?: number;
+    episodeNumber?: number;
     title: string;
     link: string;
     type?: 'movie' | 'series';

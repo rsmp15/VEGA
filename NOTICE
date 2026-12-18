@@ -15,8 +15,3 @@ respective authors; see the git history for attribution.
 
 This software includes third-party libraries, such as FFmpeg, libtorrent and
 React Native, under their own licenses.
-
-Hugeicons Free 4.5.0 and Hugeicons React Native 1.0.18 are MIT-licensed
-(Copyright (c) 2025 Hugeicons). VEGA adds its own filled treatment to the
-free tab icon geometry. See licenses/Hugeicons-MIT.txt. No Pro glyphs are used
-by the tab icon treatment.

@@ -9,6 +9,7 @@ jest.mock('../src/lib/zustand/themeStore', () => () => { throw new Error('Theme 
 jest.mock('../src/components/tv/TVTouchable', () => 'TVTouchable');
 jest.mock('../src/lib/utils/firebaseSafe', () => ({isFirebaseNativeReady: () => false}));
 jest.mock('../src/lib/zustand/appDialogStore', () => ({}));
+jest.mock('@expo/vector-icons/Ionicons', () => 'Ionicons');
 jest.mock('expo-updates', () => ({}));
 jest.mock('expo-application', () => ({}));
 jest.mock('expo-constants', () => ({}));

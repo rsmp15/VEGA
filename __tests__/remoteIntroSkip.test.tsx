@@ -6,6 +6,7 @@ import Button from '../src/components/ui/Button';
 jest.mock('../src/theme/M3PaletteContext', () => ({useM3Colors: () => ({})}));
 jest.mock('../src/components/ui/Button', () => 'SkipButton');
 jest.mock('../src/components/ui/Text', () => require('react-native').Text);
+jest.mock('@expo/vector-icons/MaterialCommunityIcons', () => 'Icon');
 
 it('uses the receiver timeline and passes the segment end to the remote seek handler', () => {
   useRemoteStore.getState().resetSession();

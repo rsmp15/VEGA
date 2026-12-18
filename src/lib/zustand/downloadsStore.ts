@@ -48,7 +48,11 @@ export interface DownloadItem {
   seasonTitle?: string;
   episodeIndex?: number;
   type: 'movie' | 'series';
+  isAnime?: boolean;
   imdbId?: string;
+  tmdbId?: number | string;
+  seasonNumber?: number;
+  episodeNumber?: number;
   url: string;
   poster?: string;
   background?: string;
@@ -76,7 +80,6 @@ export interface DownloadItem {
   speed: number;
   status: DownloadStatus;
   errorCode?: string;
-  waitingForNetwork?: boolean;
   errorMessage?: string;
   retryable?: boolean;
   canPause: boolean;
@@ -98,7 +101,11 @@ export type DownloadMediaInput = Pick<
   | 'seasonTitle'
   | 'episodeIndex'
   | 'type'
+  | 'isAnime'
   | 'imdbId'
+  | 'tmdbId'
+  | 'seasonNumber'
+  | 'episodeNumber'
   | 'poster'
   | 'background'
   | 'synopsis'
@@ -438,7 +445,6 @@ export const useDownloadsStore = create<DownloadState>()(
       markStarting: id => {
         set(state => ({
           downloads: updateStatus(state.downloads, id, 'starting', {
-            waitingForNetwork: false,
             speed: 0,
           }),
         }));

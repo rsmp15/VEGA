@@ -1,6 +1,6 @@
 import React from 'react';
 import {ActivityIndicator, View} from 'react-native';
-import AppIcon from '../ui/AppIcon';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import Text from '../ui/Text';
 import {TVFocusable} from '../tv';
 import {useM3Colors} from '../../theme/M3PaletteContext';
@@ -62,7 +62,7 @@ export const EpisodeSelectionBar: React.FC<EpisodeSelectionBarProps> = ({
           focusScale={1.1}
           focusBorderColor={focusBorderColor}
           style={iconButtonStyle}>
-          <AppIcon
+          <MaterialCommunityIcons
             name="close"
             size={24}
             color={colors.onSurface}
@@ -83,7 +83,7 @@ export const EpisodeSelectionBar: React.FC<EpisodeSelectionBarProps> = ({
           focusScale={1.1}
           focusBorderColor={focusBorderColor}
           style={iconButtonStyle}>
-          <AppIcon
+          <MaterialCommunityIcons
             name="select-all"
             size={24}
             color={allSelected ? colors.primary : colors.onSurface}
@@ -146,7 +146,7 @@ export const EpisodeSelectionBar: React.FC<EpisodeSelectionBarProps> = ({
               justifyContent: 'center',
               opacity: canCopy ? 1 : 0.5,
             }}>
-            <AppIcon
+            <MaterialCommunityIcons
               name="content-copy"
               size={20}
               color={colors.onPrimaryContainer}
@@ -178,7 +178,7 @@ export const EpisodeSelectionBar: React.FC<EpisodeSelectionBarProps> = ({
                 backgroundColor: colors.primaryContainer,
                 opacity: canCopy ? 1 : 0.5,
               }}>
-              <AppIcon
+              <MaterialCommunityIcons
                 name="download"
                 size={20}
                 color={colors.onPrimaryContainer}
@@ -211,7 +211,7 @@ export const EpisodeSelectCheck = ({
       justifyContent: 'center',
       width: 48,
     }}>
-    <AppIcon
+    <MaterialCommunityIcons
       name={
         selected ? 'checkbox-marked-circle' : 'checkbox-blank-circle-outline'
       }

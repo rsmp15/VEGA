@@ -7,6 +7,7 @@ import {settingsStorage} from '../src/lib/storage';
 jest.mock('@react-navigation/native', () => ({useFocusEffect: jest.fn()}));
 jest.mock('../src/components/PlayerControlArrangement', () => 'Arrangement');
 jest.mock('../src/components/ui/Text', () => require('react-native').Text);
+jest.mock('@expo/vector-icons/MaterialCommunityIcons', () => 'Icon');
 jest.mock('../src/components/tv', () => ({TVFocusGuide: 'FocusGuide', TVFocusable: 'FocusButton'}));
 jest.mock('react-native-gesture-handler', () => ({GestureHandlerRootView: 'GestureRoot'}));
 jest.mock('../src/lib/tv', () => ({isTV: false}));

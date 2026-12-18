@@ -7,7 +7,7 @@ import {
   View,
 } from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import AppIcon from '../ui/AppIcon';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import {isTV} from '../../lib/tv/constants';
 import {useM3Colors} from '../../theme/M3PaletteContext';
 import type {Info} from '../../lib/providers/types';
@@ -164,7 +164,7 @@ export default function ProviderMetadataDialog({
                   alignItems: 'center',
                   gap: 12,
                 }}>
-                <AppIcon
+                <MaterialCommunityIcons
                   name="magnify"
                   size={20}
                   color={colors.onSurface}
@@ -194,7 +194,7 @@ export default function ProviderMetadataDialog({
                 alignItems: 'center',
                 gap: 12,
               }}>
-              <AppIcon
+              <MaterialCommunityIcons
                 name="pencil-outline"
                 size={20}
                 color={colors.onSurface}
@@ -228,7 +228,7 @@ export default function ProviderMetadataDialog({
                   alignItems: 'center',
                   gap: 12,
                 }}>
-                <AppIcon
+                <MaterialCommunityIcons
                   name="restore"
                   size={20}
                   color={colors.onSurface}

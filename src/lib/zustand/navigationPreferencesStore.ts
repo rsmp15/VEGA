@@ -1,10 +1,7 @@
 import {create} from 'zustand';
-import {mainStorage, settingsStorage} from '../storage';
-import {SettingsKeys} from '../storage/settingsKeys';
+import {settingsStorage} from '../storage';
 
 interface NavigationPreferencesState {
-  reduceMotion: boolean;
-  setReduceMotion: (enabled: boolean) => void;
   glassTabBar: boolean;
   setGlassTabBar: (enabled: boolean) => void;
   hideGlassTabBarInSubpages: boolean;
@@ -16,7 +13,6 @@ interface NavigationPreferencesState {
   showContinueWatching: boolean;
   setShowContinueWatching: (show: boolean) => void;
   showHeroLibraryButton: boolean;
-  heroLibraryPreferenceSet: boolean;
   hideAdultProviders: boolean;
   setHideAdultProviders: (hide: boolean) => void;
   hideAdultFromContinueWatching: boolean;
@@ -34,7 +30,6 @@ interface NavigationPreferencesState {
 }
 
 const readNavigationPreferences = () => ({
-  reduceMotion: settingsStorage.reduceMotion?.() ?? false,
   glassTabBar: settingsStorage.isGlassTabBarEnabled(),
   hideGlassTabBarInSubpages: settingsStorage.hideGlassTabBarInSubpages(),
   showTabBarLabels:
@@ -44,7 +39,6 @@ const readNavigationPreferences = () => ({
   hideDownloadsTab: settingsStorage.hideDownloadsTab(),
   showContinueWatching: settingsStorage.showContinueWatching(),
   showHeroLibraryButton: settingsStorage.showHeroLibraryButton(),
-  heroLibraryPreferenceSet: mainStorage?.hasKey?.(SettingsKeys.SHOW_HERO_LIBRARY_BUTTON) ?? false,
   hideAdultProviders: settingsStorage.hideAdultProviders(),
   hideAdultFromContinueWatching:
     typeof settingsStorage.hideAdultFromContinueWatching === 'function'
@@ -71,10 +65,6 @@ const readNavigationPreferences = () => ({
 const useNavigationPreferencesStore = create<NavigationPreferencesState>(
   set => ({
     ...readNavigationPreferences(),
-    setReduceMotion: enabled => {
-      settingsStorage.setReduceMotion(enabled);
-      set({reduceMotion: enabled});
-    },
     setGlassTabBar: enabled => {
       settingsStorage.setGlassTabBarEnabled(enabled);
       set({glassTabBar: enabled});
@@ -109,7 +99,7 @@ const useNavigationPreferencesStore = create<NavigationPreferencesState>(
     },
     setShowHeroLibraryButton: show => {
       settingsStorage.setShowHeroLibraryButton(show);
-      set({showHeroLibraryButton: show, heroLibraryPreferenceSet: true});
+      set({showHeroLibraryButton: show});
     },
     setHoldPreviewEnabled: enabled => {
       if (typeof settingsStorage.setHoldPreviewEnabled === 'function') {

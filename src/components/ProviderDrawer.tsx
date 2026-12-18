@@ -1,11 +1,10 @@
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {Platform, View, BackHandler, findNodeHandle} from 'react-native';
-import Text from './ui/Text';
+import {View, Text, BackHandler, findNodeHandle} from 'react-native';
 // The gesture handler ScrollView lets a held row take over from scrolling.
 import {ScrollView} from 'react-native-gesture-handler';
 import React, {useEffect} from 'react';
 import useContentStore from '../lib/zustand/contentStore';
-import AppIcon from './ui/AppIcon';
+import {MaterialIcons} from '@expo/vector-icons';
 import {useM3Colors} from '../theme/M3PaletteContext';
 import {isTV} from '../lib/tv';
 import {TVFocusable, TVFocusGuide} from './tv';
@@ -20,7 +19,6 @@ import {StyleSheet as DrawerStyleSheet} from 'react-native';
 import useThemeStore from '../lib/zustand/themeStore';
 import useNavigationPreferencesStore from '../lib/zustand/navigationPreferencesStore';
 import {isLightHex} from '../theme/seeds';
-import {glassMaterial} from '../theme/glassMaterial';
 
 interface ProviderDrawerProps {
   onClose: () => void;
@@ -44,7 +42,7 @@ const ProviderDrawer = ({
   );
   const colors = useM3Colors();
   const blurSetting = useThemeStore(state => state.blurEnabled);
-  const glassIntensity = useThemeStore(state => state.glassIntensity);
+  const blurStrength = useThemeStore(state => state.blurStrength);
   const glassTabBar = useNavigationPreferencesStore(state => state.glassTabBar);
   const primary = colors.primary;
   const insets = useSafeAreaInsets();
@@ -83,15 +81,13 @@ const ProviderDrawer = ({
     return () => sub.remove();
   }, [handleClose, isOpen]);
 
-  // This drawer is inside the Android screen capture tree and has no safe
-  // independent target there. Use the lightweight material instead.
-  const material = glassMaterial(
-    glassIntensity,
-    !isLightHex(colors.background),
-    isOpen && Platform.OS === 'ios' && !isTV && glassTabBar &&
-      blurSetting && !isLightHex(colors.background),
-  );
-  const drawerBlur = material.blur > 0;
+  const drawerBlur =
+    isOpen &&
+    glassTabBar &&
+    blurSetting &&
+    blurStrength > 0 &&
+    !isTV &&
+    !isLightHex(colors.background);
   return (
     <TVFocusGuide
       trapFocusLeft={true}
@@ -101,21 +97,17 @@ const ProviderDrawer = ({
       style={{
         flex: 1,
         backgroundColor: drawerBlur
-          ? 'transparent'
-          : glassTabBar && material.enabled && !isTV
-            ? material.top
-            : colors.surfaceContainerLow,
+          ? `${colors.surfaceContainerLow}${Math.round(255 * (0.9 - blurStrength / 250)).toString(16).padStart(2, '0')}`
+          : colors.surfaceContainerLow,
       }}>
       {drawerBlur ? (
         <BlurView
           pointerEvents="none"
           style={DrawerStyleSheet.absoluteFill}
           tint="systemChromeMaterialDark"
-          intensity={material.blur}
+          intensity={blurStrength}
+          blurMethod="dimezisBlurViewSdk31Plus"
         />
-      ) : null}
-      {drawerBlur ? (
-        <View pointerEvents="none" style={[DrawerStyleSheet.absoluteFill, {backgroundColor: material.top}]} />
       ) : null}
       <View
         style={{
@@ -130,7 +122,7 @@ const ProviderDrawer = ({
         }}>
         <View>
           <Text
-            accessibilityRole="header" role="headlineSmallEmphasized"
+            className="text-2xl font-bold"
             style={{color: colors.onSurface}}>
             Select Provider
           </Text>
@@ -160,7 +152,7 @@ const ProviderDrawer = ({
               justifyContent: 'center',
               width: 40,
             }}>
-            <AppIcon name="close" size={24} color={colors.onSurface} />
+            <MaterialIcons name="close" size={24} color={colors.onSurface} />
           </TVFocusable>
         ) : null}
       </View>
@@ -229,7 +221,7 @@ const ProviderDrawer = ({
                               focused || isSelected
                                 ? colors.onSecondaryContainer
                                 : colors.onSurface,
-                            fontSize: 16,
+                            fontSize: 16.5,
                             fontWeight: focused || isSelected ? '700' : '500',
                             marginLeft: 10,
                           }}>
@@ -238,7 +230,7 @@ const ProviderDrawer = ({
                         {item.adult === true && <ProviderAdultBadge />}
                       </View>
                       {isSelected && (
-                        <AppIcon name="check" size={22} color={primary} />
+                        <MaterialIcons name="check" size={22} color={primary} />
                       )}
                     </>
                   )}

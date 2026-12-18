@@ -1,4 +1,4 @@
-import AppIcon from './AppIcon';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import React, {forwardRef, useImperativeHandle, useRef} from 'react';
 import {TextInput, View, Pressable, findNodeHandle} from 'react-native';
 import {useM3Colors} from '../../theme/M3PaletteContext';
@@ -44,7 +44,7 @@ export default forwardRef<SearchFieldRef, SearchFieldProps>(function SearchField
         backgroundColor: c.surfaceContainerHigh,
         paddingHorizontal: 14,
       }}>
-      <AppIcon
+      <MaterialCommunityIcons
         name="magnify"
         size={22}
         color={c.onSurfaceVariant}
@@ -81,7 +81,7 @@ export default forwardRef<SearchFieldRef, SearchFieldProps>(function SearchField
             alignItems: 'center',
             justifyContent: 'center',
           }}>
-          <AppIcon
+          <MaterialCommunityIcons
             name="close"
             size={20}
             color={c.onSurfaceVariant}

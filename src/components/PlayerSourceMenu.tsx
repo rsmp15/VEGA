@@ -1,6 +1,5 @@
 import React, {memo, useCallback, useMemo} from 'react';
-import {FlatList, ScrollView, View} from 'react-native';
-import Text from './ui/Text';
+import {FlatList, ScrollView, Text, View} from 'react-native';
 import type {Stream} from '../lib/providers/types';
 import {isTV} from '../lib/tv/constants';
 import {serverLabels} from '../lib/player/serverLabels';
@@ -105,12 +104,10 @@ const MenuColumn = memo(
     const header = (
       <>
         <Text
-          accessibilityRole="header"
-          role="labelLargeEmphasized"
           className={
             stacked
-              ? 'mb-1.5 px-1 text-sm font-bold text-white/90'
-              : 'mb-2 text-center text-sm font-bold text-white/90'
+              ? 'mb-1.5 px-1 text-xs font-bold uppercase tracking-wider text-white/65'
+              : 'mb-2 text-center text-xs font-bold uppercase tracking-wider text-white/70'
           }>
           {title}
         </Text>
@@ -118,8 +115,8 @@ const MenuColumn = memo(
           <Text
             className={
               stacked
-                ? 'mb-2 px-1 text-xs text-white/80'
-                : 'mb-2 text-center text-xs text-white/80'
+                ? 'mb-2 px-1 text-xs text-white/65'
+                : 'mb-2 text-center text-xs text-white/65'
             }>
             {message}
           </Text>

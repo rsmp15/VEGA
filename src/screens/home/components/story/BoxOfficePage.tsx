@@ -1,6 +1,6 @@
 import React from 'react';
 import { View } from 'react-native';
-import AppIcon from '../../../../components/ui/AppIcon';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import AppText from '../../../../components/ui/Text';
 import { useM3Colors } from '../../../../theme/M3PaletteContext';
 import type { TmdbStoryData } from '../../../../lib/hooks/useTmdbStory';
@@ -75,7 +75,7 @@ export const BoxOfficePage: React.FC<BoxOfficePageProps> = ({ data }) => {
                   gap: 6,
                   width: 145,
                 }}>
-                <AppIcon
+                <MaterialCommunityIcons
                   name={item.icon}
                   size={18}
                   color={colors.primary}

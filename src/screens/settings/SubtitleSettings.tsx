@@ -7,8 +7,8 @@ import {
   BackHandler,
 } from 'react-native';
 import React, {useState, useCallback} from 'react';
-import AppIcon from '../../components/ui/AppIcon';
-
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
 import {settingsStorage} from '../../lib/storage';
 import SettingsRow from '../../components/ui/SettingsRow';
@@ -16,7 +16,6 @@ import SettingsSliderRow from '../../components/ui/SettingsSliderRow';
 import SettingsSection from '../../components/ui/SettingsSection';
 import {useSettingsTopBlur} from '../../components/ui/SettingsTopBlur';
 import AppText from '../../components/ui/Text';
-import {settingsType} from '../../components/ui/settingsTypography';
 import {useM3Colors} from '../../theme/M3PaletteContext';
 import {TVFocusable, TVFocusGuide} from '../../components/tv';
 import {isTV} from '../../lib/tv';
@@ -285,14 +284,14 @@ const SubtitlePreference = ({navigation}: any) => {
                 marginRight: 10,
                 width: 44,
               }}>
-              <AppIcon
+              <MaterialCommunityIcons
                 name="arrow-left"
                 size={28}
                 color={colors.onBackground}
               />
             </TVFocusable>
             <AppText
-              accessibilityRole="header" role={isTV ? 'headlineLargeEmphasized' : 'headlineMediumEmphasized'} style={[!isTV && settingsType.subpageTitle, {flexShrink: 1}]}
+              role="headlineLargeEmphasized"
               className="text-m3-on-background">
               Subtitle Preferences
             </AppText>
@@ -346,7 +345,7 @@ const SubtitlePreference = ({navigation}: any) => {
                     gap: 6,
                     opacity: previewBg === 'dark' ? 0.6 : 0.7,
                   }}>
-                  <AppIcon
+                  <MaterialCommunityIcons
                     name="play-circle-outline"
                     size={16}
                     color={previewBg === 'dark' ? 'white' : '#12131a'}
@@ -396,7 +395,7 @@ const SubtitlePreference = ({navigation}: any) => {
                         ? 'rgba(255, 255, 255, 0.15)'
                         : 'rgba(0, 0, 0, 0.1)',
                   }}>
-                  <AppIcon
+                  <MaterialCommunityIcons
                     name={
                       previewBg === 'dark' ? 'weather-sunny' : 'weather-night'
                     }
@@ -487,7 +486,7 @@ const SubtitlePreference = ({navigation}: any) => {
                       borderColor: colors.outlineVariant,
                     }}
                   />
-                  <AppIcon
+                  <MaterialCommunityIcons
                     name="chevron-right"
                     size={22}
                     color={colors.onSurfaceVariant}
@@ -520,7 +519,7 @@ const SubtitlePreference = ({navigation}: any) => {
                           borderColor: colors.outlineVariant,
                         }}
                       />
-                      <AppIcon
+                      <MaterialCommunityIcons
                         name="chevron-right"
                         size={22}
                         color={colors.onSurfaceVariant}
@@ -635,7 +634,7 @@ const SubtitlePreference = ({navigation}: any) => {
                 className="w-full max-w-sm rounded-3xl p-5"
                 style={{backgroundColor: colors.surfaceContainerHigh}}
                 onPress={e => e.stopPropagation()}>
-                <AppText accessibilityRole="header" role="titleLargeEmphasized" className="mb-4 text-m3-on-surface">
+                <AppText role="titleLarge" className="mb-4 text-m3-on-surface">
                   Select Font Style
                 </AppText>
                 {FONT_OPTIONS.map(opt => {
@@ -671,7 +670,7 @@ const SubtitlePreference = ({navigation}: any) => {
                         {opt.name}
                       </AppText>
                       {selected && (
-                        <AppIcon
+                        <MaterialIcons
                           name="check"
                           size={20}
                           color={colors.onSecondaryContainer}
@@ -702,7 +701,7 @@ const SubtitlePreference = ({navigation}: any) => {
                 className="w-full max-w-sm rounded-3xl p-5"
                 style={{backgroundColor: colors.surfaceContainerHigh}}
                 onPress={e => e.stopPropagation()}>
-                <AppText accessibilityRole="header" role="titleLargeEmphasized" className="mb-4 text-m3-on-surface">
+                <AppText role="titleLarge" className="mb-4 text-m3-on-surface">
                   Select Text Color
                 </AppText>
                 {COLOR_OPTIONS.map(opt => {
@@ -750,7 +749,7 @@ const SubtitlePreference = ({navigation}: any) => {
                         </AppText>
                       </View>
                       {selected && (
-                        <AppIcon
+                        <MaterialIcons
                           name="check"
                           size={20}
                           color={colors.onSecondaryContainer}
@@ -781,7 +780,7 @@ const SubtitlePreference = ({navigation}: any) => {
                 className="w-full max-w-sm rounded-3xl p-5"
                 style={{backgroundColor: colors.surfaceContainerHigh}}
                 onPress={e => e.stopPropagation()}>
-                <AppText accessibilityRole="header" role="titleLargeEmphasized" className="mb-4 text-m3-on-surface">
+                <AppText role="titleLarge" className="mb-4 text-m3-on-surface">
                   Select Edge Effect
                 </AppText>
                 {EDGE_OPTIONS.map(opt => {
@@ -828,7 +827,7 @@ const SubtitlePreference = ({navigation}: any) => {
                         </AppText>
                       </View>
                       {selected && (
-                        <AppIcon
+                        <MaterialIcons
                           name="check"
                           size={20}
                           color={colors.onSecondaryContainer}
@@ -859,7 +858,7 @@ const SubtitlePreference = ({navigation}: any) => {
                 className="w-full max-w-sm rounded-3xl p-5"
                 style={{backgroundColor: colors.surfaceContainerHigh}}
                 onPress={e => e.stopPropagation()}>
-                <AppText accessibilityRole="header" role="titleLargeEmphasized" className="mb-4 text-m3-on-surface">
+                <AppText role="titleLarge" className="mb-4 text-m3-on-surface">
                   Select Outline & Shadow Color
                 </AppText>
                 {EDGE_COLOR_OPTIONS.map(opt => {
@@ -907,7 +906,7 @@ const SubtitlePreference = ({navigation}: any) => {
                         </AppText>
                       </View>
                       {selected && (
-                        <AppIcon
+                        <MaterialIcons
                           name="check"
                           size={20}
                           color={colors.onSecondaryContainer}
