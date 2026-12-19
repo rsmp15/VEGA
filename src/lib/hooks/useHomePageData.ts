@@ -8,6 +8,7 @@ import {Content} from '../zustand/contentStore';
 import {cacheStorage} from '../storage';
 import {deduplicatePosts} from '../providers/deduplicatePosts';
 import type {Post} from '../providers/types';
+import type {FeedCatalogFilters} from '../feed/feedTypes';
 
 const normalizeHomePosts = (data: HomePageData[]) =>
   data.map(category => ({
@@ -18,21 +19,28 @@ const normalizeHomePosts = (data: HomePageData[]) =>
 interface UseHomePageDataOptions {
   provider: Content['provider'];
   enabled?: boolean;
+  rowFilters?: Record<string, FeedCatalogFilters>;
 }
 
 export const useHomePageData = ({
   provider,
   enabled = true,
+  rowFilters,
 }: UseHomePageDataOptions) => {
   const queryClient = useQueryClient();
+  const filtersKey = rowFilters ? JSON.stringify(rowFilters) : '';
   const scope = [
     provider.source?.author || '',
     provider.source?.url || '',
     provider.value,
     provider.version,
   ];
-  const cacheKey = 'homeData:' + JSON.stringify(scope);
-  const queryKey = ['homePageData', ...scope];
+  const cacheKey = filtersKey
+    ? 'homeData:' + JSON.stringify([...scope, filtersKey])
+    : 'homeData:' + JSON.stringify(scope);
+  const queryKey = filtersKey
+    ? ['homePageData', ...scope, filtersKey]
+    : ['homePageData', ...scope];
   const catalogOptions = {
     queryKey: ['homeCatalog', ...scope],
     queryFn: async ({signal}: {signal: AbortSignal}) => {
@@ -57,6 +65,7 @@ export const useHomePageData = ({
       return getHomePageData(provider, signal, {
         catalogs,
         previousData: queryClient.getQueryData<HomePageData[]>(queryKey),
+        rowFilters,
         onCategory: data => {
           // Cancellation retains manual cache writes. Keep partial results
           // stale so returning resumes unfinished rows immediately; query
@@ -97,7 +106,7 @@ export const useHomePageData = ({
   return {...query, catalog: catalogQuery.data ?? []};
 };
 
-export const HERO_COUNT = 4;
+export const HERO_COUNT = 8;
 const HERO_ROTATE_MS = 8000;
 // Extra wait after interactions settle before the other heroes load.
 const HERO_PREFETCH_DELAY_MS = 1000;

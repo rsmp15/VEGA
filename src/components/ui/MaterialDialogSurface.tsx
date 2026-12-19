@@ -1,3 +1,4 @@
+import CupertinoMaterialDialogSurface from './MaterialDialogSurface.ios';
 import {BasicAlertDialog, Host, RNHostView} from '@expo/ui/jetpack-compose';
 import React, {useEffect, useRef} from 'react';
 import {
@@ -6,8 +7,10 @@ import {
   Pressable,
   StyleSheet,
   TVFocusGuideView,
+  UIManager,
   View,
   ViewStyle,
+  findNodeHandle,
 } from 'react-native';
 import {useM3Colors, useM3HostTheme} from '../../theme/M3PaletteContext';
 import {isTV} from '../../lib/tv';
@@ -49,8 +52,25 @@ const MaterialDialogSurface = ({
       <Modal
         visible={visible}
         transparent
+        statusBarTranslucent
         animationType="fade"
-        onShow={() => dialogFocusRef.current?.requestTVFocus()}
+        onShow={() => {
+          const guide = dialogFocusRef.current as
+            | {requestTVFocus?: () => void}
+            | null;
+          if (typeof guide?.requestTVFocus === 'function') {
+            guide.requestTVFocus();
+          } else {
+            const handle = guide ? findNodeHandle(guide as any) : null;
+            if (handle) {
+              UIManager.dispatchViewManagerCommand(
+                handle,
+                'requestTVFocus',
+                [],
+              );
+            }
+          }
+        }}
         onRequestClose={() => {
           if (dismissible) onDismiss();
         }}>
@@ -131,4 +151,4 @@ const MaterialDialogSurface = ({
   );
 };
 
-export default MaterialDialogSurface;
+export default isTV ? MaterialDialogSurface : CupertinoMaterialDialogSurface;

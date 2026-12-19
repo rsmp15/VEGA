@@ -1,8 +1,19 @@
-import Animated, {useAnimatedStyle, useSharedValue} from 'react-native-reanimated';
+import PhoneCredits from './components/PhoneCredits';
+import {RoundAction} from '../../components/ui/Cinema';
+import {CastButton} from 'react-native-google-cast';
+import {Share, Text, Pressable} from 'react-native';
+import type {SeasonActions} from '../../components/SeasonList';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+} from 'react-native-reanimated';
 import SoftTopBlur from '../../components/ui/SoftTopBlur';
 import {useSafeAreaInsets as useInfoInsets} from 'react-native-safe-area-context';
 import {isExcludedQuality} from '../../lib/streamQuality';
-import {useFocusEffect, useIsFocused, useNavigation} from '@react-navigation/native';
+import {
+  useFocusEffect,
+  useIsFocused,
+} from '@react-navigation/native';
 import {
   NativeStackNavigationProp,
   NativeStackScreenProps,
@@ -12,7 +23,18 @@ import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {Platform, BackHandler, FlatList, Image, Linking, RefreshControl, UIManager, View, findNodeHandle, useWindowDimensions} from 'react-native';
 import {Toast} from '../../platform/feedback';
 import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
-import {HomeStackParamList, RootStackParamList, TabStackParamList} from '../../App';
+import type {WatchListStackParamList} from '../../App';
+import ExternalTitleAttachModal from '../../components/library/ExternalTitleAttachModal';
+import {
+  canonicalAttachmentKeys,
+  externalServiceLabel,
+  importedForProvider,
+  resolveExternalAttachment,
+} from '../../lib/library/externalListTypes';
+import useExternalListStore, {
+  linkExternalItemToTracker,
+} from '../../lib/zustand/externalListStore';
+import {HomeStackParamList, RootStackParamList} from '../../App';
 import {downloadOutputExists} from '../../lib/downloadDestination';
 import {
   buildOfflinePlayerParamsForDownload,
@@ -31,6 +53,10 @@ import {useContentDetails} from '../../lib/hooks/useContentInfo';
 import {useArtworkShape} from '../../lib/hooks/useHomePageData';
 import {useInfoAccent} from '../../lib/hooks/useInfoAccent';
 import type {EpisodeLink, Link} from '../../lib/providers/types';
+import {
+  navigateToSettingsScreen,
+  navigateToTabDestination,
+} from '../../lib/navigation/navigationTabs';
 import {settingsStorage} from '../../lib/storage';
 import {createFollowedShowId} from '../../lib/storage/FollowedShowsStorage';
 import useContentStore from '../../lib/zustand/contentStore';
@@ -48,7 +74,10 @@ import {
   type AmbientArtworkColors,
   type ResolvedAmbientBackdrop,
 } from '../../theme/ambientPalette';
-import {AmbientBackdrop, AmbientSheetBackdrop} from '../../theme/AmbientBackdrop';
+import {
+  AmbientBackdrop,
+  AmbientSheetBackdrop,
+} from '../../theme/AmbientBackdrop';
 import {isLightHex} from '../../theme/seeds';
 import {
   extractImageAmbientPalette,
@@ -61,6 +90,16 @@ import ContentOverview, {
 import InfoStoryModal from './components/InfoStoryModal';
 import LibraryCollectionDialog from '../../components/library/LibraryCollectionDialog';
 import FollowShowDialog from '../../components/FollowShowDialog';
+import {automaticEnabled, titleEnabled, subscribeTrackingStorage} from '../../lib/tracking/storage';
+import {TrackingDialog} from '../../components/tracking/TrackingDialog';
+import {Button as TrackingButton, Panel} from '../../components/tracking/Controls';
+import {mappedAnime, resolveAnimeImdb} from '../../lib/tracking/mappings';
+import {visibleFor} from '../../lib/tracking/storage';
+import {TrackerLogo} from '../../components/tracking/TrackerLogo';
+import {trackers} from '../../lib/tracking/registry';
+import {trackingChoices, type TrackerChoice} from '../../lib/tracking/combined';
+import type {Content} from '../../lib/tracking/types';
+import {isAdultProvider} from '../../lib/providers/adultProvider';
 import ProviderMetadataDialog from '../../components/metadata/ProviderMetadataDialog';
 import LocalMetadataDialog from '../../components/metadata/LocalMetadataDialog';
 import InfoSkeleton from './components/InfoSkeleton';
@@ -74,10 +113,12 @@ type Props = NativeStackScreenProps<HomeStackParamList, 'Info'>;
 
 export default function Info({route, navigation}: Props): React.JSX.Element {
   const colors = useM3Colors();
+  const detailsList = useRef<FlatList<never>>(null);
+  const sourcesY = useRef(0);
+  const phoneActions = useRef<SeasonActions>(null);
+  const [collapsed, setCollapsed] = useState(false);
   const {height: viewportHeight} = useWindowDimensions();
   const floatingTabBarInset = useFloatingTabBarInset();
-  const searchNavigation =
-    useNavigation<NativeStackNavigationProp<TabStackParamList>>();
   const provider = useContentStore(state => state.provider);
   const installedProviders = useContentStore(state => state.installedProviders);
   const setItemCollections = useWatchListStore(
@@ -89,6 +130,10 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
     state.collections.length === 1 ? state.collections[0].id : undefined,
   );
   const providerValue = route.params.provider || provider.value;
+  const attachments = useExternalListStore(state => state.attachments);
+  const externalItem = useMemo(() => route.params.externalItem ??
+    importedForProvider(attachments, providerValue, route.params.link),
+  [attachments, providerValue, route.params.externalItem, route.params.link]);
   const {
     info,
     meta,
@@ -98,11 +143,13 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
     error,
     refetch,
     localTitle,
-  } = useContentDetails(route.params.link, providerValue);
+  } = useContentDetails(route.params.link, providerValue, externalItem);
   const remoteInLibrary = useWatchListStore(state =>
     state.watchList.some(item => item.link === route.params.link),
   );
-  const inLibrary = localTitle ? localTitle.inLibrary !== false : remoteInLibrary;
+  const inLibrary = localTitle
+    ? localTitle.inLibrary !== false
+    : remoteInLibrary;
   const followShowId = createFollowedShowId(providerValue, route.params.link);
   const isFollowing = useFollowedShowsStore(state =>
     state.shows.some(item => item.id === followShowId),
@@ -113,7 +160,12 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
   const [activeSeasonEpisodes, setActiveSeasonEpisodes] = useState<
     EpisodeLink[]
   >([]);
+  const [tracking, setTracking] = useState<TrackerChoice | 'choose'>();
   const [metadataMenuVisible, setMetadataMenuVisible] = useState(false);
+  const [externalAttachVisible, setExternalAttachVisible] = useState(false);
+  const externalAttachment = useExternalListStore(state =>
+    externalItem ? resolveExternalAttachment(state.attachments, externalItem) : undefined,
+  );
   const [readMore, setReadMore] = useState(false);
   const [storyVisible, setStoryVisible] = useState(false);
   const screenFocused = useIsFocused();
@@ -121,21 +173,24 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
   const registerBackFocus = useCallback(() => {
     if (!isTV || !screenFocused) return;
     const handle = findNodeHandle(backButtonRef.current);
-    if (handle) useTVNavigationStore.getState().setActiveScreenFocusHandle(handle);
+    if (handle)
+      useTVNavigationStore.getState().setActiveScreenFocusHandle(handle);
   }, [screenFocused]);
 
-  useFocusEffect(useCallback(() => {
-    if (!isTV) return;
-    // The back button takes first focus through hasTVPreferredFocus. On return
-    // from Player, the focused episode restores itself, so do not move focus.
-    return () => {
-      const handle = findNodeHandle(backButtonRef.current);
-      const store = useTVNavigationStore.getState();
-      if (handle && store.activeScreenFocusHandle === handle) {
-        store.setActiveScreenFocusHandle(null);
-      }
-    };
-  }, []));
+  useFocusEffect(
+    useCallback(() => {
+      if (!isTV) return;
+      // The back button takes first focus through hasTVPreferredFocus. On return
+      // from Player, the focused episode restores itself, so do not move focus.
+      return () => {
+        const handle = findNodeHandle(backButtonRef.current);
+        const store = useTVNavigationStore.getState();
+        if (handle && store.activeScreenFocusHandle === handle) {
+          store.setActiveScreenFocusHandle(null);
+        }
+      };
+    }, []),
+  );
   const exploreRef = useRef<View>(null);
   const closeStory = useCallback(() => {
     setStoryVisible(false);
@@ -157,7 +212,9 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
   const {top: statusInset} = useInfoInsets();
   const [statusBarScrimVisible, setStatusBarScrimVisible] = useState(false);
   const statusUnderlap = useSharedValue(0);
-  const statusBlurStyle = useAnimatedStyle(() => ({opacity: statusUnderlap.value}));
+  const statusBlurStyle = useAnimatedStyle(() => ({
+    opacity: statusUnderlap.value,
+  }));
   const dynamicInfoAccentEnabled = settingsStorage.isDynamicInfoAccentEnabled();
   const {accent: imageAccent, ready: initialAccentReady} = useInfoAccent({
     poster: route.params.poster,
@@ -167,8 +224,10 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
   });
   const contentProviderName = useMemo(
     () =>
-      providerValue === 'local' ? 'Local content' : installedProviders.find(item => item.value === providerValue)
-        ?.display_name || providerValue,
+      providerValue === 'local'
+        ? 'Local content'
+        : installedProviders.find(item => item.value === providerValue)
+            ?.display_name || providerValue,
     [installedProviders, providerValue],
   );
 
@@ -177,10 +236,7 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
   const synopsis =
     meta?.description || info?.synopsis || 'No synopsis available';
   const realPosterImage =
-    info?.poster ||
-    meta?.poster ||
-    route.params.poster ||
-    info?.image;
+    info?.poster || meta?.poster || route.params.poster || info?.image;
   const realBackgroundImage = isMetaLoading
     ? undefined
     : meta?.background || info?.image;
@@ -193,8 +249,11 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
     'https://placehold.jp/24/363636/ffffff/900x1200.png?text=Vega';
   // Posters and small images are blurred behind the page, with the sharp
   // poster shown in the header instead of stretched across it.
-  const {ready: backdropReady, posterLike: backdropPosterLike, aspectRatio: backdropAspectRatio} =
-    useArtworkShape(backgroundImage);
+  const {
+    ready: backdropReady,
+    posterLike: backdropPosterLike,
+    aspectRatio: backdropAspectRatio,
+  } = useArtworkShape(backgroundImage);
 
   // Register only while this screen is focused. A hidden screen in a
   // mounted tab or stack must not swallow back presses.
@@ -213,7 +272,8 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
     () => (imageAccent ? buildDetailPalette(colors, imageAccent) : colors),
     [colors, imageAccent],
   );
-  const backgroundStyle = useThemeStore(state => state.backgroundStyle) ?? 'default';
+  const backgroundStyle =
+    useThemeStore(state => state.backgroundStyle) ?? 'default';
   const rawAmbientFluidMode = useThemeStore(state => state.ambientFluidMode);
   const ambientFluidMode = resolveAmbientFluidMode(
     rawAmbientFluidMode,
@@ -235,7 +295,12 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
       if (cached) return cached;
     }
     return null;
-  }, [infoAmbientFluidEnabled, imageAccent, realBackgroundImage, realPosterImage]);
+  }, [
+    infoAmbientFluidEnabled,
+    imageAccent,
+    realBackgroundImage,
+    realPosterImage,
+  ]);
 
   useEffect(() => {
     if (!infoAmbientFluidEnabled || cachedArtworkPalette) {
@@ -244,13 +309,14 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
     const targetUri = realBackgroundImage || realPosterImage;
     if (!targetUri) return;
     let cancelled = false;
-    extractImageAmbientPalette(targetUri, `detail-bg-accent-v1:${targetUri}`).then(
-      palette => {
-        if (!cancelled && palette) {
-          setExtractedArtworkPalette({uri: targetUri, palette});
-        }
-      },
-    );
+    extractImageAmbientPalette(
+      targetUri,
+      `detail-bg-accent-v1:${targetUri}`,
+    ).then(palette => {
+      if (!cancelled && palette) {
+        setExtractedArtworkPalette({uri: targetUri, palette});
+      }
+    });
     return () => {
       cancelled = true;
     };
@@ -307,18 +373,27 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
     refreshInFlight.current = true;
     setRefreshing(true);
     setRefreshVersion(version => version + 1);
-    const refresh = localTitle ? refetch() : Promise.race([
-      refetch(),
-      new Promise(resolve => setTimeout(resolve, 10000)),
-    ]);
-    return refresh.catch(cause => {
-      Toast.show(cause instanceof Error ? cause.message : 'Unable to refresh this title', Toast.LONG);
-    }).finally(() => {
-      refreshInFlight.current = false;
-      setTimeout(() => {
-        setRefreshing(false);
-      }, 50);
-    });
+    const refresh = localTitle
+      ? refetch()
+      : Promise.race([
+          refetch(),
+          new Promise(resolve => setTimeout(resolve, 10000)),
+        ]);
+    return refresh
+      .catch(cause => {
+        Toast.show(
+          cause instanceof Error
+            ? cause.message
+            : 'Unable to refresh this title',
+          Toast.LONG,
+        );
+      })
+      .finally(() => {
+        refreshInFlight.current = false;
+        setTimeout(() => {
+          setRefreshing(false);
+        }, 50);
+      });
   }, [refetch, localTitle]);
 
   useEffect(() => {
@@ -331,14 +406,18 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
     refetch().catch(() => {});
   }, [route.params.refreshToken, refetch]);
 
-  const handleScroll = useCallback((event: any) => {
-    const offsetY = event.nativeEvent?.contentOffset?.y ?? 0;
-    if (iosPhone) {
-      statusUnderlap.value = Math.max(0, Math.min(offsetY / 36, 1));
-    }
-    setStatusBarScrimVisible(offsetY > 12);
-    setIsAtTop(offsetY <= 0);
-  }, [iosPhone, statusUnderlap]);
+  const handleScroll = useCallback(
+    (event: any) => {
+      const offsetY = event.nativeEvent?.contentOffset?.y ?? 0;
+      if (iosPhone) {
+        statusUnderlap.value = Math.max(0, Math.min(offsetY / 36, 1));
+      }
+      setStatusBarScrimVisible(offsetY > 12);
+      setCollapsed(offsetY > 105);
+      setIsAtTop(offsetY <= 0);
+    },
+    [iosPhone, statusUnderlap],
+  );
 
   const toggleLibrary = useCallback(() => {
     if (settingsStorage.isHapticFeedbackEnabled()) {
@@ -387,21 +466,23 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
   );
 
   const openFollowedShowsSettings = useCallback(() => {
-    searchNavigation.navigate('SettingsStack', {
-      screen: 'FollowedShows',
-      initial: false,
-    } as never);
-  }, [searchNavigation]);
+    navigateToSettingsScreen(navigation, 'FollowedShows');
+  }, [navigation]);
 
   const searchTitle = useCallback(() => {
     if (!displayTitle) {
       return;
     }
-    searchNavigation.navigate('SearchStack', {
-      screen: 'SearchResults',
-      params: {filter: displayTitle},
-    } as never);
-  }, [displayTitle, searchNavigation]);
+    navigateToTabDestination(
+      navigation as any,
+      'SearchStack',
+      {
+        screen: 'SearchResults',
+        params: {filter: displayTitle},
+      },
+      settingsStorage.getHiddenNavigationTabs?.(),
+    );
+  }, [displayTitle, navigation]);
 
   const handleOpenWeb = useCallback(() => {
     if (!webUrl) {
@@ -419,6 +500,77 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
       navigation.navigate('Webview', {link: webUrl});
     }
   }, [navigation, webUrl]);
+
+  const externalUrl = externalItem?.url?.trim();
+  const safeExternalUrl =
+    externalUrl && isSafeExternalUrl(externalUrl) ? externalUrl : undefined;
+  const externalServiceName = externalItem
+    ? externalServiceLabel(externalItem.service)
+    : undefined;
+  const handleOpenExternalUrl = useCallback(() => {
+    if (!safeExternalUrl) {
+      return;
+    }
+    Linking.openURL(safeExternalUrl).catch(() => {
+      Toast.show('Failed to open browser', Toast.SHORT);
+    });
+  }, [safeExternalUrl]);
+
+  const shareTitleText = displayTitle || externalItem?.title || localTitle?.name;
+  const shareUrl =
+    safeExternalUrl ||
+    (webUrl && isSafeExternalUrl(webUrl) ? webUrl : undefined);
+  const handleShareTitle = useCallback(() => {
+    if (!shareTitleText) {
+      return;
+    }
+    const message = shareUrl ? `${shareTitleText}\n${shareUrl}` : shareTitleText;
+    Share.share({
+      title: shareTitleText,
+      message,
+      ...(shareUrl ? {url: shareUrl} : {}),
+    }).catch(() => {});
+  }, [shareTitleText, shareUrl]);
+
+  const originalTrackingContent = useMemo<Content | undefined>(
+    () =>
+      info
+        ? {
+            provider: localTitle ? 'local' : providerValue,
+            link: route.params.link,
+            title: displayTitle || info.title,
+            kind: info.type === 'movie' ? 'movie' : 'series',
+            isAnime: info.isAnime,
+            imdbId: info.imdbId,
+            tmdbId: info.tmdbId,
+          }
+        : undefined,
+    [displayTitle, info, localTitle, providerValue, route.params.link],
+  );
+  const [trackingRevision, setTrackingRevision] = useState(0);
+  useEffect(
+    () => subscribeTrackingStorage(() => setTrackingRevision(value => value + 1)),
+    [],
+  );
+  useEffect(() => {
+    if (originalTrackingContent) resolveAnimeImdb(originalTrackingContent).catch(() => {});
+  }, [originalTrackingContent]);
+  const trackingContent = useMemo(() => {
+    if (trackingRevision >= 0 && originalTrackingContent && !originalTrackingContent.isAnime && mappedAnime(originalTrackingContent)) {
+      return {...originalTrackingContent, isAnime: true};
+    }
+    return originalTrackingContent;
+  }, [originalTrackingContent, trackingRevision]);
+  const visibleTrackers = trackingChoices(trackers.filter(t => trackingContent && visibleFor(t, trackingContent)));
+  const isTracked = useMemo(
+    () =>
+      Boolean(
+        trackingRevision >= 0 &&
+          trackingContent &&
+          trackers.some(t => visibleFor(t, trackingContent) && automaticEnabled(t) && titleEnabled(t, trackingContent)),
+      ),
+    [trackingContent, trackingRevision],
+  );
 
   if (error && !info) {
     const downloads = useDownloadsStore.getState().downloads;
@@ -462,7 +614,9 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
           justifyContent: 'center',
           padding: 24,
         }}>
-        {screenFocused && <StatusBar style={isLightHex(colors.background) ? 'dark' : 'light'} />}
+        {screenFocused && (
+          <StatusBar style={isLightHex(colors.background) ? 'dark' : 'light'} />
+        )}
         <AppText
           role="headlineSmallEmphasized"
           style={{color: colors.error, textAlign: 'center'}}>
@@ -477,7 +631,14 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
           }}>
           {error.message || 'An unexpected error occurred'}
         </AppText>
-        <View style={{flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10, marginTop: 22}}>
+        <View
+          style={{
+            flexDirection: 'row',
+            flexWrap: 'wrap',
+            justifyContent: 'center',
+            gap: 10,
+            marginTop: 22,
+          }}>
           {offlineDownload ? (
             <Button variant="filled" onPress={handlePlayOfflineDownload}>
               Play downloaded
@@ -499,7 +660,9 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
   if (isContentLoading) {
     return (
       <View style={{backgroundColor: colors.background, flex: 1}}>
-        {screenFocused && <StatusBar style={isLightHex(colors.background) ? 'dark' : 'light'} />}
+        {screenFocused && (
+          <StatusBar style={isLightHex(colors.background) ? 'dark' : 'light'} />
+        )}
         <InfoSkeleton onBack={navigation.goBack} />
       </View>
     );
@@ -536,7 +699,7 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
               right: 0,
               top: 0,
             }}>
-            {backdropReady ? (
+            {isTV && backdropReady ? (
               <Image
                 source={{uri: backgroundImage}}
                 resizeMode="cover"
@@ -550,151 +713,377 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
               />
             ) : null}
           </View>
-          {screenFocused && <StatusBar style={isLightHex(detailColors.background) && statusBarScrimVisible ? 'dark' : 'light'} />}
-          <TVFocusGuide autoFocus={true} trapFocusDown={true} trapFocusRight={true} style={{flex: 1}}>
-          <ScreenOverlayHost>
-          <FlatList
-            contentInsetAdjustmentBehavior="never"
-            style={{backgroundColor: 'transparent'}}
-            data={[]}
-            keyExtractor={(_, index) => String(index)}
-            renderItem={() => null}
-            ListHeaderComponent={
-              <View
-                style={{
-                  minHeight: infoAmbientBackdrop ? viewportHeight : undefined,
-                  paddingBottom: infoAmbientBackdrop ? 110 + floatingTabBarInset : 0,
-                  position: 'relative',
-                }}>
-                {infoAmbientBackdrop ? (
+          {screenFocused && (
+            <StatusBar
+              style={
+                isLightHex(detailColors.background) && statusBarScrimVisible
+                  ? 'dark'
+                  : 'light'
+              }
+            />
+          )}
+          <TVFocusGuide
+            autoFocus={true}
+            trapFocusDown={true}
+            trapFocusRight={true}
+            style={{flex: 1}}>
+            <ScreenOverlayHost>
+              <FlatList<never>
+                ref={detailsList}
+                contentInsetAdjustmentBehavior="never"
+                style={{backgroundColor: 'transparent'}}
+                data={[]}
+                keyExtractor={(_, index) => String(index)}
+                renderItem={() => null}
+                ListHeaderComponent={
                   <View
-                    pointerEvents="none"
                     style={{
-                      backgroundColor: infoAmbientBackdrop.baseColor,
-                      bottom: 0,
-                      left: 0,
-                      overflow: 'hidden',
-                      position: 'absolute',
-                      right: 0,
-                      top: 336,
+                      minHeight: infoAmbientBackdrop
+                        ? viewportHeight
+                        : undefined,
+                      paddingBottom: infoAmbientBackdrop
+                        ? 110 + floatingTabBarInset
+                        : 0,
+                      position: 'relative',
                     }}>
-                    <AmbientSheetBackdrop
-                      backdrop={infoAmbientBackdrop}
-                      gradientHeight={Math.max(Math.round(viewportHeight * 0.72), 520)}
-                    />
-                  </View>
-                ) : null}
-                <ContentOverview
-                  ambientBackdrop={infoAmbientBackdrop}
-                  headerPoster={backdropPosterLike ? backgroundImage : undefined}
-                  headerPosterAspectRatio={backdropAspectRatio}
-                  genres={meta?.genres}
-                  inLibrary={inLibrary}
-                  isFollowing={isFollowing}
-                  isLoading={isLoading && !info}
-                  logo={displayLogo}
-                  onBack={navigation.goBack}
-                  onFollowShow={
-                    canFollowShow
-                      ? () => setFollowDialogVisible(true)
-                      : undefined
-                  }
-                  onOpenMenu={() => setMetadataMenuVisible(true)}
-                  backButtonRef={backButtonRef}
-                  onBackButtonLayout={registerBackFocus}
-                  onOpenStory={
-                    hasStory
-                      ? () => setStoryVisible(true)
-                      : undefined
-                  }
-                  exploreRef={exploreRef}
-                  onOpenWeb={webUrl ? handleOpenWeb : undefined}
-                  onSearchTitle={searchTitle}
-                  onToggleLibrary={toggleLibrary}
-                  onToggleSynopsis={() => setReadMore(value => !value)}
-                  providerName={contentProviderName}
-                  rating={meta?.imdbRating || info?.rating}
-                  readMore={readMore}
-                  runtime={meta?.runtime}
-                  synopsis={synopsis}
-                  synopsisLoading={isSynopsisLoading}
-                  tags={info?.tags}
-                  title={displayTitle}
-                  trailerUrl={trimmedTrailerUrl}
-                  year={meta?.year}
-                />
-                <View
-                  style={{
-                    backgroundColor: infoAmbientBackdrop
-                      ? 'transparent'
-                      : detailColors.background,
-                    paddingHorizontal: 18,
-                    paddingTop: 24,
-                  }}>
-                  {isLoading && !info ? (
-                    <View style={{gap: 12}}>
-                      <SkeletonLoader show height={28} width={120} />
-                      <SkeletonLoader show height={72} width="100%" />
-                    </View>
-                  ) : localTitle ? (
-                    <LocalEpisodeList title={localTitle} />
-                  ) : (
-                    <SeasonList
-                      refreshing={refreshing}
-                      refreshVersion={refreshVersion}
-                      providerValue={providerValue}
-                      LinkList={filteredLinkList}
-                      poster={{
-                        logo: displayLogo,
-                        poster: posterImage,
-                        background: backgroundImage,
-                      }}
-                      type={info?.type || 'series'}
-                      metaTitle={displayTitle}
-                      imdbId={info?.imdbId}
+                    {infoAmbientBackdrop ? (
+                      <View
+                        pointerEvents="none"
+                        style={{
+                          backgroundColor: infoAmbientBackdrop.baseColor,
+                          bottom: 0,
+                          left: 0,
+                          overflow: 'hidden',
+                          position: 'absolute',
+                          right: 0,
+                          top: 336,
+                        }}>
+                        <AmbientSheetBackdrop
+                          backdrop={infoAmbientBackdrop}
+                          gradientHeight={Math.max(
+                            Math.round(viewportHeight * 0.72),
+                            520,
+                          )}
+                        />
+                      </View>
+                    ) : null}
+                    <ContentOverview
+                  trackingLabel={visibleTrackers.length === 1 ? (visibleTrackers[0].shortName ?? visibleTrackers[0].name) : 'Track'}
+                  isTracked={isTracked}
+                  onTrack={trackingContent && (localTitle || !isAdultProvider(providerValue))
+                    ? () => setTracking(visibleTrackers.length === 1 ? visibleTrackers[0] : 'choose') : undefined}
+                      onPlayEpisode={
+                        !isTV &&
+                        !localTitle &&
+                        info?.type !== 'movie' &&
+                        activeSeasonEpisodes.length
+                          ? () => phoneActions.current?.play()
+                          : undefined
+                      }
+                      onDownloadEpisodes={() =>
+                        phoneActions.current?.download()
+                      }
+                      artwork={
+                        isTV
+                          ? realBackgroundImage || realPosterImage
+                          : realPosterImage || realBackgroundImage
+                      }
+                      sourceLabel={
+                        localTitle || info?.type !== 'movie'
+                          ? 'View Episodes'
+                          : 'View Streams'
+                      }
+                      onViewSources={
+                        localTitle || filteredLinkList.length
+                          ? () =>
+                              detailsList.current?.scrollToOffset({
+                                offset: Math.max(
+                                  0,
+                                  sourcesY.current -
+                                    statusInset -
+                                    (isTV ? 0 : 56),
+                                ),
+                                animated: true,
+                              })
+                          : undefined
+                      }
+                      ambientBackdrop={infoAmbientBackdrop}
+                      headerPoster={
+                        backdropPosterLike ? backgroundImage : undefined
+                      }
+                      headerPosterAspectRatio={backdropAspectRatio}
+                      genres={meta?.genres}
+                      inLibrary={inLibrary}
+                      isFollowing={isFollowing}
+                      isLoading={isLoading && !info}
+                      logo={displayLogo}
+                      onBack={navigation.goBack}
+                      onFollowShow={
+                        canFollowShow
+                          ? () => setFollowDialogVisible(true)
+                          : undefined
+                      }
+                      onOpenMenu={() => setMetadataMenuVisible(true)}
+                      backButtonRef={backButtonRef}
+                      onBackButtonLayout={registerBackFocus}
+                      onOpenStory={
+                        hasStory ? () => setStoryVisible(true) : undefined
+                      }
+                      exploreRef={exploreRef}
+                      onOpenWeb={webUrl ? handleOpenWeb : undefined}
+                      onSearchTitle={searchTitle}
+                      onToggleLibrary={toggleLibrary}
+                      onToggleSynopsis={() => setReadMore(value => !value)}
+                      providerName={contentProviderName}
+                      rating={meta?.imdbRating || info?.rating}
+                      readMore={readMore}
+                      runtime={meta?.runtime}
                       synopsis={synopsis}
-                      routeParams={route.params}
-                      quickDownload={info?.quickDownload}
-                      onActiveSeasonChange={handleActiveSeasonChange}
+                      synopsisLoading={isSynopsisLoading}
+                      tags={info?.tags}
+                      title={displayTitle}
+                      trailerUrl={trimmedTrailerUrl}
+                      year={meta?.year}
                     />
-                  )}
-                </View>
-              </View>
-            }
-            ListFooterComponent={
-              infoAmbientBackdrop ? null : (
-                <View
-                  style={{
-                    backgroundColor: detailColors.background,
-                    height: 110 + floatingTabBarInset,
-                  }}
-                />
-              )
-            }
-            onScroll={handleScroll}
-            scrollEventThrottle={16}
-            showsVerticalScrollIndicator={false}
-            refreshControl={
-              <RefreshControl
-                colors={[detailColors.primary]}
-                progressBackgroundColor={detailColors.surfaceContainer}
-                refreshing={refreshing}
-                onRefresh={handleRefresh}
-                enabled={isAtTop || refreshing}
+                    <View
+                      onLayout={event => {
+                        sourcesY.current = event.nativeEvent.layout.y;
+                      }}
+                      style={{
+                        backgroundColor: infoAmbientBackdrop
+                          ? 'transparent'
+                          : detailColors.background,
+                        paddingHorizontal: isTV ? 18 : 20,
+                        paddingTop: isTV ? 24 : 12,
+                      }}>
+                      {isLoading && !info ? (
+                        <View style={{gap: 12}}>
+                          <SkeletonLoader show height={28} width={120} />
+                          <SkeletonLoader show height={72} width="100%" />
+                        </View>
+                      ) : localTitle ? (
+                        <LocalEpisodeList title={localTitle} />
+                      ) : (
+                        <SeasonList
+                          phoneActions={phoneActions}
+                          refreshing={refreshing}
+                          refreshVersion={refreshVersion}
+                          providerValue={providerValue}
+                          LinkList={filteredLinkList}
+                          poster={{
+                            logo: displayLogo,
+                            poster: posterImage,
+                            background: backgroundImage,
+                            metaPoster: meta?.poster,
+                          }}
+                          type={info?.type || 'series'}
+                          metaTitle={displayTitle}
+                          isAnime={info?.isAnime}
+                          tmdbId={info?.tmdbId}
+                          imdbId={info?.imdbId}
+                          synopsis={synopsis}
+                          routeParams={route.params}
+                          quickDownload={info?.quickDownload}
+                          onActiveSeasonChange={handleActiveSeasonChange}
+                        />
+                      )}
+                    </View>
+                    {!isTV && info && (
+                      <>
+                        <PhoneCredits
+                          info={info}
+                          year={meta?.year}
+                          runtime={meta?.runtime}
+                          search={filter =>
+                            navigateToTabDestination(navigation as any, 'SearchStack', {
+                              screen: 'SearchResults',
+                              params: {filter},
+                            }, settingsStorage.getHiddenNavigationTabs?.())
+                          }
+                        />
+                        <View
+                          style={{
+                            flexDirection: 'row',
+                            flexWrap: 'wrap',
+                            gap: 10,
+                            padding: 20,
+                            backgroundColor: 'black',
+                          }}>
+                          {[
+                            {
+                              title: visibleTrackers.length === 1 ? visibleTrackers[0].name : 'Track',
+                              action: trackingContent && (localTitle || !isAdultProvider(providerValue))
+                                ? () => setTracking(visibleTrackers.length === 1 ? visibleTrackers[0] : 'choose')
+                                : undefined,
+                            },
+                            {
+                              title: 'More options',
+                              action: () => setMetadataMenuVisible(true),
+                            },
+                            {
+                              title: isFollowing ? 'Following' : 'Follow',
+                              action: canFollowShow
+                                ? () => setFollowDialogVisible(true)
+                                : undefined,
+                            },
+                            {
+                              title: 'Web',
+                              action: webUrl ? handleOpenWeb : undefined,
+                            },
+                            {
+                              title: 'Explore',
+                              action: hasStory
+                                ? () => setStoryVisible(true)
+                                : undefined,
+                            },
+                            {title: 'Search', action: searchTitle},
+                          ].map(
+                            x =>
+                              !!x.action && (
+                                <Pressable
+                                  accessibilityRole="button"
+                                  key={x.title}
+                                  onPress={x.action}
+                                  style={{
+                                    borderRadius: 24,
+                                    paddingVertical: 11,
+                                    paddingHorizontal: 16,
+                                    backgroundColor: '#1C1C1E',
+                                  }}>
+                                  <Text style={{color: '#fff', fontSize: 15}}>
+                                    {x.title}
+                                  </Text>
+                                </Pressable>
+                              ),
+                          )}
+                        </View>
+                      </>
+                    )}
+                  </View>
+                }
+                ListFooterComponent={
+                  infoAmbientBackdrop ? null : (
+                    <View
+                      style={{
+                        backgroundColor: detailColors.background,
+                        height: 110 + floatingTabBarInset,
+                      }}
+                    />
+                  )
+                }
+                onScroll={handleScroll}
+                scrollEventThrottle={16}
+                showsVerticalScrollIndicator={false}
+                refreshControl={
+                  <RefreshControl
+                    colors={[detailColors.primary]}
+                    progressBackgroundColor={detailColors.surfaceContainer}
+                    refreshing={refreshing}
+                    onRefresh={handleRefresh}
+                    enabled={isAtTop || refreshing}
+                  />
+                }
               />
-            }
-          />
-          </ScreenOverlayHost>
+            </ScreenOverlayHost>
           </TVFocusGuide>
           {iosPhone ? (
             statusBarScrimVisible && (
               <Animated.View
                 pointerEvents="none"
-                style={[{position: 'absolute', top: 0, left: 0, right: 0, zIndex: 1000}, statusBlurStyle]}>
-                <SoftTopBlur solidHeight={Math.max(0, statusInset - 4)} featherHeight={24} />
+                style={[
+                  {
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    zIndex: 1000,
+                  },
+                  statusBlurStyle,
+                ]}>
+                <SoftTopBlur
+                  solidHeight={Math.max(0, statusInset - 4)}
+                  featherHeight={24}
+                />
               </Animated.View>
             )
-          ) : <StatusBarScrim visible={statusBarScrimVisible} />}
+          ) : (
+            <StatusBarScrim visible={statusBarScrimVisible} />
+          )}
+          {!isTV && (
+            <View
+              pointerEvents="box-none"
+              style={{
+                position: 'absolute',
+                top: 0,
+                left: 0,
+                right: 0,
+                paddingHorizontal: 20,
+                paddingTop: statusInset + 8,
+                paddingBottom: 10,
+                backgroundColor: collapsed
+                  ? 'black'
+                  : statusBarScrimVisible
+                    ? '#0007'
+                    : 'transparent',
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 10,
+                zIndex: 1001,
+              }}>
+              <RoundAction
+                icon="arrow-left"
+                label="Back"
+                onPress={navigation.goBack}
+              />
+              <View
+                pointerEvents="none"
+                style={{
+                  position: 'absolute',
+                  top: statusInset + 8,
+                  left: '26%',
+                  right: '26%',
+                  height: 34,
+                  justifyContent: 'center',
+                }}>
+                <Text
+                  numberOfLines={1}
+                  style={{
+                    color: 'white',
+                    fontSize: 17,
+                    fontWeight: '600',
+                    textAlign: 'center',
+                    opacity: collapsed ? 1 : statusBarScrimVisible ? 0.4 : 0,
+                  }}>
+                  {displayTitle}
+                </Text>
+              </View>
+              <View pointerEvents="none" style={{flex: 1}} />
+              <View
+                style={{
+                  width: 34,
+                  height: 34,
+                  backgroundColor: '#45454988',
+                  borderRadius: 17,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}>
+                <CastButton
+                  accessibilityLabel="Cast options"
+                  tintColor="white"
+                  style={{width: 24, height: 24}}
+                />
+              </View>
+              <RoundAction
+                icon="share-variant"
+                label="Share title"
+                onPress={() => {
+                  void Share.share({
+                    message: [displayTitle, webUrl].filter(Boolean).join(' '),
+                  }).catch(() => {});
+                }}
+              />
+            </View>
+          )}
           <InfoStoryModal
             fallbackBackdrop={backgroundImage}
             fallbackOverview={synopsis}
@@ -715,12 +1104,36 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
               provider: providerValue,
             }}
           />
+          {tracking === 'choose' ? (
+            <Panel title="Tracking" onClose={() => setTracking(undefined)}>
+              {visibleTrackers.map(service => <TrackingButton leading={<TrackerLogo id={service.id}/>} preferredFocus={service.id === "trakt"} key={service.id} label={service.shortName ?? service.name} onPress={() => setTracking(service)}/>)}
+            </Panel>
+          ) : tracking && trackingContent ? (
+            <TrackingDialog
+              tracker={tracking}
+              availableTrackers={trackers}
+              onSelectTracker={setTracking}
+              onClose={() => setTracking(undefined)}
+              content={trackingContent}
+            />
+          ) : null}
           {localTitle && <LocalMetadataDialog
             visible={metadataMenuVisible}
             onClose={() => setMetadataMenuVisible(false)}
             title={localTitle}
             onRescan={handleRefresh}
             rescanning={refreshing}
+            externalServiceLabel={externalServiceName}
+            onOpenExternal={safeExternalUrl ? handleOpenExternalUrl : undefined}
+            onShareTitle={shareTitleText ? handleShareTitle : undefined}
+            onChangeLinkedSource={externalItem ? () => setExternalAttachVisible(true) : undefined}
+            onUnlinkSource={externalItem ? () => {
+              useExternalListStore.getState().detachItem(
+                externalItem.key,
+                canonicalAttachmentKeys(externalItem),
+              );
+              navigation.goBack();
+            } : undefined}
           />}
           {info && !localTitle && <ProviderMetadataDialog
             visible={metadataMenuVisible}
@@ -729,7 +1142,61 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
             provider={providerValue}
             link={route.params.link}
             onSearchTitle={showSearchInline ? undefined : searchTitle}
+            externalServiceLabel={externalServiceName}
+            onOpenExternal={safeExternalUrl ? handleOpenExternalUrl : undefined}
+            onShareTitle={shareTitleText ? handleShareTitle : undefined}
+            onChangeLinkedSource={externalItem ? () => setExternalAttachVisible(true) : undefined}
+            onUnlinkSource={externalItem ? () => {
+              useExternalListStore.getState().detachItem(
+                externalItem.key,
+                canonicalAttachmentKeys(externalItem),
+              );
+              navigation.goBack();
+            } : undefined}
           />}
+          {externalItem ? (
+            <ExternalTitleAttachModal
+              visible={externalAttachVisible}
+              item={externalItem}
+              currentAttachment={externalAttachment}
+              onClose={() => setExternalAttachVisible(false)}
+              onImportLocalFolder={target => {
+                setExternalAttachVisible(false);
+                const routeNames: readonly string[] | undefined =
+                  navigation.getState?.()?.routeNames;
+                if (routeNames?.includes('LocalContent')) {
+                  (
+                    navigation as unknown as NativeStackNavigationProp<WatchListStackParamList>
+                  ).navigate('LocalContent', {attachExternalItem: target});
+                } else {
+                  navigateToTabDestination(
+                    navigation as any,
+                    'WatchListStack',
+                    {
+                      screen: 'LocalContent',
+                      params: {attachExternalItem: target},
+                    },
+                    settingsStorage.getHiddenNavigationTabs?.(),
+                  );
+                }
+              }}
+              onAttach={draft => {
+                useExternalListStore.getState().attachItem(
+                  externalItem.key,
+                  {...draft, imported: externalItem},
+                  canonicalAttachmentKeys(externalItem),
+                );
+                linkExternalItemToTracker(externalItem, draft);
+                setExternalAttachVisible(false);
+                navigation.replace('Info', {
+                  link: draft.link,
+                  provider: draft.provider,
+                  poster: draft.poster || externalItem.poster,
+                  externalItem,
+                });
+              }}
+            />
+          ) : null}
           {!localTitle && filteredLinkList.length > 0 && (
             <FollowShowDialog
               visible={followDialogVisible}

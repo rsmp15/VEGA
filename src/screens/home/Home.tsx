@@ -1,3 +1,4 @@
+import {ProfileAction, screenHeading} from '../../components/ui/Cinema';
 import {useStagedHomeRows} from '../../lib/hooks/useStagedHomeRows';
 import {scheduleWhenIdle} from '../../lib/performance/idleWork';
 import {type ProviderExtension} from '../../lib/storage/extensionStorage';
@@ -7,6 +8,7 @@ import {
 } from '../../lib/performance/idleWork';
 import {
   ActivityIndicator,
+  useWindowDimensions,
   Image,
   Modal,
   Platform,
@@ -19,15 +21,20 @@ import {
 import LinearGradient from 'react-native-linear-gradient';
 import {FlashList} from '@shopify/flash-list';
 import Slider from '../../components/Slider';
-import {useBrowsingProvider, useVisibleInstalledProviders} from '../../lib/hooks/useVisibleProviders';
+import {canBrowseProviderOnHome} from '../../lib/providers/capabilities';
+import {useBrowsingProvider, useHomeInstalledProviders} from '../../lib/hooks/useVisibleProviders';
 import useTitlePreviewStore from '../../lib/zustand/titlePreviewStore';
+import {effectiveProviderFilters} from '../../lib/feed/feedTypes';
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {useFocusEffect, useIsFocused} from '@react-navigation/native';
 import SoftTopBlur from '../../components/ui/SoftTopBlur';
 import Animated, {useAnimatedStyle, useSharedValue} from 'react-native-reanimated';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import HomeProviderSearch from '../../components/HomeProviderSearch';
-import HeroOptimized, {HeroTopButton} from '../../components/Hero';
+import HeroOptimized, {
+  HeroTopButton,
+  phoneHeroHeight,
+} from '../../components/Hero';
 import useContentStore from '../../lib/zustand/contentStore';
 import useHeroStore from '../../lib/zustand/herostore';
 import {syncFromSharedFolder, syncFromSharedFolderIfDue} from '../../lib/sync/syncService';
@@ -41,7 +48,10 @@ import ProviderDrawer from '../../components/ProviderDrawer';
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {HomeStackParamList} from '../../App';
 import {Drawer} from 'react-native-drawer-layout';
-import {Post} from '../../lib/providers/types';
+import {Post, type Catalog} from '../../lib/providers/types';
+import type {FeedCatalog, FeedCatalogFilters} from '../../lib/feed/feedTypes';
+import {mainStorage} from '../../lib/storage';
+import CatalogEditorModal from '../../components/feed/CatalogEditorModal';
 import Tutorial from '../../components/Touturial';
 import {QueryErrorBoundary} from '../../components/ErrorBoundary';
 import FocusedStatusBar from '../../components/ui/FocusedStatusBar';
@@ -85,6 +95,7 @@ const Home = ({}: Props) => {
   const colors = useM3Colors();
   const ThemeBackdrop = useThemeBackdrop();
   const lightSurface = isLightHex(colors?.background);
+  const heroHeight = phoneHeroHeight(useWindowDimensions().height);
   const pinned = Platform.OS === 'ios' && !isTV;
   const {top} = useSafeAreaInsets();
   const [searchOpen, setSearchOpen] = useState(false);
@@ -157,9 +168,28 @@ const Home = ({}: Props) => {
     },
     [commitPendingProvider],
   );
-  const installedProviders = useVisibleInstalledProviders();
-  const hasInstalledProviders = useContentStore(state => state.installedProviders.length > 0);
+  const installedProviders = useHomeInstalledProviders();
+  const hasInstalledProviders = useContentStore(state =>
+    state.installedProviders.some(canBrowseProviderOnHome),
+  );
   const setHeroes = useHeroStore(state => state.setHeroes);
+  const homeFiltersStorageKey = provider.value
+    ? `home-catalog-filters:${provider.source?.author || ''}:${provider.value}`
+    : '';
+  const [rowFiltersByProvider, setRowFiltersByProvider] = useState<
+    Record<string, Record<string, FeedCatalogFilters>>
+  >({});
+  const [editingRowCatalog, setEditingRowCatalog] = useState<FeedCatalog>();
+  const rowFilters = useMemo(() => {
+    if (!homeFiltersStorageKey) return undefined;
+    if (rowFiltersByProvider[homeFiltersStorageKey]) {
+      return rowFiltersByProvider[homeFiltersStorageKey];
+    }
+    const stored = mainStorage.getObject?.<Record<string, FeedCatalogFilters>>(
+      homeFiltersStorageKey,
+    );
+    return stored && typeof stored === 'object' ? stored : undefined;
+  }, [homeFiltersStorageKey, rowFiltersByProvider]);
 
   // React Query for home page data with better error handling
   const {
@@ -171,6 +201,7 @@ const Home = ({}: Props) => {
     // isStale,
   } = useHomePageData({
     provider,
+    rowFilters,
     enabled: !!(installedProviders?.length && provider?.value),
   });
 
@@ -191,17 +222,20 @@ const Home = ({}: Props) => {
   );
 
   // Memoized scroll handler
-  const handleScroll = useCallback((event: any) => {
-    const offsetY = event.nativeEvent?.contentOffset?.y ?? 0;
-    if (pinned) {
-      underlap.value = Math.max(0, Math.min(offsetY / 48, 1));
-      overscrollPull.value = offsetY < 0 ? Math.min(-offsetY, 260) : 0;
-      setPullSpinnerVisible(offsetY < -28);
-    }
-    setStatusBarScrimVisible(offsetY > 12);
-    setIsAtTop(offsetY <= 0);
-    setHeroVisible(offsetY < 410);
-  }, [pinned, underlap, overscrollPull]);
+  const handleScroll = useCallback(
+    (event: any) => {
+      const offsetY = event.nativeEvent?.contentOffset?.y ?? 0;
+      if (pinned) {
+        underlap.value = Math.max(0, Math.min(offsetY / 48, 1));
+        overscrollPull.value = offsetY < 0 ? Math.min(-offsetY, 260) : 0;
+        setPullSpinnerVisible(offsetY < -28);
+      }
+      setStatusBarScrimVisible(offsetY > 12);
+      setIsAtTop(offsetY <= 0);
+      setHeroVisible(offsetY < (isTV ? 410 : heroHeight));
+    },
+    [pinned, underlap, overscrollPull, heroHeight],
+  );
 
   // Heroes are kept per provider, so a refetch does not pick new ones.
   const heroPosts = useMemo(() => {
@@ -295,21 +329,70 @@ const Home = ({}: Props) => {
     provider.source?.author, provider.source?.url, provider.value, provider.version,
   ]), !isTV, isFocused);
   const providerValue = provider?.value;
+  const catalogByFilter = useMemo(() => {
+    const map = new Map<string, Catalog>();
+    for (const entry of skeletonCatalog) {
+      map.set(entry.filter, entry);
+    }
+    return map;
+  }, [skeletonCatalog]);
+  const openRowFilter = useCallback(
+    (entry: Catalog) => {
+      if (!providerValue) return;
+      setEditingRowCatalog({
+        id: `home:${providerValue}:${entry.filter}`,
+        name: entry.title,
+        service: 'provider',
+        source: {
+          kind: 'provider-catalog',
+          providerValue,
+          providerName: provider.display_name || providerValue,
+          providerIcon: provider.icon || undefined,
+          filter: entry.filter,
+          categoryType: 'catalog',
+          hero: entry.hero,
+          filterConfig: entry.filters,
+          customFilters: entry.customFilters,
+        },
+        filters: rowFilters?.[entry.filter],
+        createdAt: 0,
+        updatedAt: 0,
+      });
+    },
+    [provider.display_name, provider.icon, providerValue, rowFilters],
+  );
   const renderRow = useCallback(
-    ({item}: {item: HomeRow}) => (
-      <Slider
-        isLoading={item.isLoading}
-        title={item.title}
-        posts={item.posts}
-        filter={item.filter}
-        providerValue={providerValue}
-        scrollKey={item.key}
-        error={item.error}
-        deferPosts={item.deferPosts}
-        enableHoldPreview
-      />
-    ),
-    [providerValue],
+    ({item}: {item: HomeRow}) => {
+      const definition = catalogByFilter.get(item.filter);
+      const hasConfigurableFilters = Boolean(
+        definition &&
+          (definition.filters || (definition.customFilters?.length ?? 0) > 0),
+      );
+      const activeFilters = rowFilters?.[item.filter];
+      return (
+        <Slider
+          isLoading={item.isLoading}
+          title={item.title}
+          posts={item.posts}
+          filter={item.filter}
+          providerValue={providerValue}
+          scrollKey={item.key}
+          error={item.error}
+          deferPosts={item.deferPosts}
+          enableHoldPreview
+          filters={effectiveProviderFilters(definition?.customFilters, activeFilters)}
+          hasActiveFilters={Boolean(
+            activeFilters && Object.keys(activeFilters).length > 0,
+          )}
+          onPressFilter={
+            hasConfigurableFilters && definition
+              ? () => openRowFilter(definition)
+              : undefined
+          }
+        />
+      );
+    },
+    [catalogByFilter, openRowFilter, providerValue, rowFilters],
   );
 
   const openDrawer = useCallback(() => {
@@ -430,6 +513,12 @@ const Home = ({}: Props) => {
         <ThemeBackdrop />
         <FocusedStatusBar style={lightSurface ? 'dark' : 'light'} />
         <ScrollView contentContainerStyle={{flexGrow: 1, paddingTop: isTV ? 12 : 32, paddingBottom: isTV ? 0 : floatingTabBarInset}}>
+          {!isTV && (
+            <View style={{paddingHorizontal: 20, paddingTop: Math.max(0, top - 24), flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between'}}>
+              <AppText style={[screenHeading, {color: colors.onBackground}]}>VEGA</AppText>
+              <ProfileAction />
+            </View>
+          )}
           {showContinueWatching && <ContinueWatching localOnly />}
           <View style={{flex: 1, minHeight: 400}}>
             {hasInstalledProviders && installedProviders.length === 0 ? (
@@ -517,7 +606,7 @@ const Home = ({}: Props) => {
               ListHeaderComponent={listHeader}
               ListFooterComponent={listFooter}
             />
-            {pinned && (
+            {pinned && statusBarScrimVisible && (
               <View pointerEvents="box-none" style={{position: 'absolute', top: 0, left: 0, right: 0, paddingTop: top + 6, paddingBottom: 10}}>
                 {statusBarScrimVisible && (
                   <Animated.View pointerEvents="none" style={[{position: 'absolute', top: 0, left: 0, right: 0}, blurStyle]}>
@@ -584,6 +673,33 @@ const Home = ({}: Props) => {
           ) : null}
         </View>
         {Platform.OS !== 'ios' && <StatusBarScrim visible={statusBarScrimVisible} />}
+        <CatalogEditorModal
+          visible={Boolean(editingRowCatalog)}
+          editingCatalog={editingRowCatalog}
+          onClose={() => setEditingRowCatalog(undefined)}
+          onSaveNew={() => {}}
+          onSaveEdit={(_catalogId, patch) => {
+            if (!editingRowCatalog || !homeFiltersStorageKey) return;
+            const filterKey =
+              editingRowCatalog.source.kind === 'provider-catalog'
+                ? editingRowCatalog.source.filter
+                : undefined;
+            if (filterKey === undefined) return;
+            const next: Record<string, FeedCatalogFilters> = {
+              ...(rowFilters ?? {}),
+            };
+            if (patch.filters && Object.keys(patch.filters).length > 0) {
+              next[filterKey] = patch.filters;
+            } else {
+              delete next[filterKey];
+            }
+            mainStorage.setObject(homeFiltersStorageKey, next);
+            setRowFiltersByProvider(prev => ({
+              ...prev,
+              [homeFiltersStorageKey]: next,
+            }));
+          }}
+        />
       </View>
     </QueryErrorBoundary>
   );
