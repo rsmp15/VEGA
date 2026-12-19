@@ -16,13 +16,16 @@ import AppText from '../../components/ui/Text';
 import {useM3Colors} from '../../theme/M3PaletteContext';
 import {useThemeBackdrop} from '../../theme/ThemeBackdropContext';
 import {TVFocusable, TVFocusGuide} from '../../components/tv';
+import NavigationTabsModal from '../../components/settings/NavigationTabsModal';
+import {formatNavigationTabsSummary} from '../../lib/navigation/navigationTabs';
 import {isTV} from '../../lib/tv';
+import useFeedStore from '../../lib/zustand/feedStore';
 import useNavigationPreferencesStore from '../../lib/zustand/navigationPreferencesStore';
 
 type Props = NativeStackScreenProps<SettingsStackParamList, 'Appearance'>;
 
 const bottomBarStyles = [
-  {value: 'material', label: 'Material', description: 'Standard navigation bar'},
+  {value: 'material', label: 'Classic', description: 'Fixed tab bar'},
   {value: 'glass', label: 'Glass', description: 'Floating, rounded navigation bar'},
 ] as const;
 
@@ -36,6 +39,7 @@ const Appearance = ({navigation}: Props) => {
   const floatingTabBarInset = useFloatingTabBarInset();
   const {topInset, onScroll: handleTopBlurScroll, blurElement} = useSettingsTopBlur();
   const [showBottomBarStyles, setShowBottomBarStyles] = useState(false);
+  const [showNavigationTabs, setShowNavigationTabs] = useState(false);
   const showTabBarLabels = useNavigationPreferencesStore(
     state => state.showTabBarLabels,
   );
@@ -56,10 +60,18 @@ const Appearance = ({navigation}: Props) => {
   const setHideGlassTabBarInSubpages = useNavigationPreferencesStore(
     state => state.setHideGlassTabBarInSubpages,
   );
-  const hideDownloadsTab = useNavigationPreferencesStore(state => state.hideDownloadsTab);
-  const setHideDownloadsTab = useNavigationPreferencesStore(state => state.setHideDownloadsTab);
+  const navigationTabOrder = useNavigationPreferencesStore(
+    state => state.navigationTabOrder,
+  );
+  const hiddenNavigationTabs = useNavigationPreferencesStore(
+    state => state.hiddenNavigationTabs,
+  );
   const showContinueWatching = useNavigationPreferencesStore(state => state.showContinueWatching);
   const setShowContinueWatching = useNavigationPreferencesStore(state => state.setShowContinueWatching);
+  const showFeedHero = useFeedStore(state => state.showHero);
+  const setShowFeedHero = useFeedStore(state => state.setShowHero);
+  const showFeedSearch = useFeedStore(state => state.showSearch);
+  const setShowFeedSearch = useFeedStore(state => state.setShowSearch);
 
   // Register only while this screen is focused. A hidden screen in a
   // mounted tab or stack must not swallow back presses.
@@ -90,7 +102,7 @@ const Appearance = ({navigation}: Props) => {
         onScroll={handleTopBlurScroll}
         scrollEventThrottle={16}
         contentContainerStyle={{
-          paddingHorizontal: 20,
+          paddingHorizontal: isTV ? 20 : 16,
           paddingTop: 20 + topInset,
           paddingBottom: 40 + floatingTabBarInset,
         }}
@@ -105,13 +117,15 @@ const Appearance = ({navigation}: Props) => {
             borderRadius={22}
             style={{
               alignItems: 'center',
+              backgroundColor: isTV ? undefined : colors.surfaceContainerHigh,
+              borderRadius: 22,
               height: 44,
               justifyContent: 'center',
               marginRight: 10,
               width: 44,
             }}>
             <MaterialCommunityIcons
-              name="arrow-left"
+              name={isTV ? 'arrow-left' : 'chevron-left'}
               size={28}
               color={colors.onBackground}
             />
@@ -127,7 +141,7 @@ const Appearance = ({navigation}: Props) => {
           {!isTV && (
             <SettingsRow
               title="Bottom bar style"
-              description={glassTabBar ? 'Glass' : 'Material'}
+              description={glassTabBar ? 'Glass' : 'Classic'}
               onPress={() => setShowBottomBarStyles(true)}
             />
           )}
@@ -145,11 +159,13 @@ const Appearance = ({navigation}: Props) => {
             value={showTabBarLabels}
             onValueChange={setShowTabBarLabels}
           />
-          <SettingsSwitchRow
-            title="Hide downloads tab"
-            description="Move Downloads from the tab bar to Settings"
-            value={hideDownloadsTab}
-            onValueChange={setHideDownloadsTab}
+          <SettingsRow
+            title="Navigation tabs"
+            description={formatNavigationTabsSummary(
+              navigationTabOrder,
+              hiddenNavigationTabs,
+            )}
+            onPress={() => setShowNavigationTabs(true)}
             divider={false}
           />
         </SettingsSection>
@@ -168,6 +184,21 @@ const Appearance = ({navigation}: Props) => {
             divider={false}
           />
         </SettingsSection>
+        <SettingsSection title="Feed">
+          <SettingsSwitchRow
+            title="Show hero"
+            description="Show a featured hero banner on Feed using metadata API"
+            value={showFeedHero}
+            onValueChange={setShowFeedHero}
+          />
+          <SettingsSwitchRow
+            title="Show search"
+            description="Show a TMDB search bar on Feed"
+            value={showFeedSearch}
+            onValueChange={setShowFeedSearch}
+            divider={false}
+          />
+        </SettingsSection>
       </SettingsSearchScrollView>
       {blurElement}
       {showBottomBarStyles && (
@@ -180,6 +211,12 @@ const Appearance = ({navigation}: Props) => {
             setShowBottomBarStyles(false);
           }}
           onDismiss={() => setShowBottomBarStyles(false)}
+        />
+      )}
+      {showNavigationTabs && (
+        <NavigationTabsModal
+          visible
+          onClose={() => setShowNavigationTabs(false)}
         />
       )}
     </TVFocusGuide>

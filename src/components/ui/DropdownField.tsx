@@ -1,3 +1,4 @@
+import CupertinoDropdownField from './DropdownField.ios';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import {
   DropdownMenuItem,
@@ -84,7 +85,7 @@ const TVDropdownField = <T,>({
   }, [expanded]);
 
   const dialogTitle =
-    placeholder && placeholder !== 'Select' ? placeholder : 'Select Season';
+    placeholder && placeholder !== 'Select' ? placeholder : 'Select option';
 
   return (
     <View style={[{width: '100%', minHeight: 56}, style]}>
@@ -92,7 +93,7 @@ const TVDropdownField = <T,>({
         onPress={() => !disabled && setExpanded(true)}
         disabled={disabled}
         borderRadius={16}
-        focusScale={1.03}
+        focusScale={1}
         focusBorderColor={tvFocusBorder}
         style={{
           backgroundColor: colors.surfaceContainerHigh,
@@ -519,4 +520,4 @@ const MobileDropdownField = <T,>({
 const DropdownField = <T,>(props: DropdownFieldProps<T>) =>
   isTV ? <TVDropdownField {...props} /> : <MobileDropdownField {...props} />;
 
-export default DropdownField;
+export default isTV ? DropdownField : CupertinoDropdownField;

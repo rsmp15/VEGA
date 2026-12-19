@@ -2,6 +2,63 @@
 
 # Vega-App
 Android app for streaming and casting media.
+
+## Android redesign preview
+
+VEGA Preview 5.8.0 build 237 introduces a redesigned Android phone interface. Install the [signed ARM64 APK](https://expo.dev/artifacts/eas/V8VAwN5Jyat196EtAd__eXfSM8xfrTtvGxuNgUT1eHc.apk) or view the [EAS build](https://expo.dev/accounts/mr.rsmp/projects/vega-preview/builds/03f895d9-a329-4efa-a7c9-46e0ec3b22e4). The preview uses package `com.vega.preview`.
+
+### What changed
+
+- **Home and navigation** feature a taller hero, artwork-only poster cards, and a floating dock. Open Settings from the profile button.
+- **Title details and offline viewing** include a season picker, episode actions, a download grid with quality and language controls when available, and a Downloads list grouped by show.
+- **Settings and player controls** use BitChord switches across playback, network, metadata, plugin, and Cast settings. The Android Expo module also provides the BitChord glass effect.
+- **Plugins** has an installed-provider strip, a searchable catalog, and per-plugin management actions. Choose **Install MovieBox Web** during setup or open **Profile → Provider Manager**.
+- **App identity** uses the new full-color VEGA artwork for the default Android launcher icon and splash screen. Alternate launcher colors are available in Appearance.
+
+### Emulator screenshots
+
+#### Home, settings and search (build 237)
+
+| Home | Search | Plugins |
+| --- | --- | --- |
+| <img src="docs/android-preview/home.png" width="210" alt="VEGA home and floating navigation"> | <img src="docs/android-preview/search.png" width="210" alt="Search with a three-column poster grid"> | <img src="docs/android-preview/plugins.png" width="210" alt="Plugin catalog and installed providers"> |
+
+| Settings | Player switch | Network switches |
+| --- | --- | --- |
+| <img src="docs/android-preview/settings.png" width="210" alt="Grouped settings and active provider"> | <img src="docs/android-preview/player-switch.png" width="210" alt="BitChord switch in player settings"> | <img src="docs/android-preview/network-switches.png" width="210" alt="BitChord switches in network settings"> |
+
+| MovieBox Web installed | Expanded search filters | Results sorted A to Z |
+| --- | --- | --- |
+| <img src="docs/android-preview/installed-provider.png" width="210" alt="MovieBox Web installed"> | <img src="docs/android-preview/filters.png" width="210" alt="Expanded search filters"> | <img src="docs/android-preview/sorted-results.png" width="210" alt="Results sorted A to Z"> |
+
+[View the splash screen](docs/android-preview/splash.png).
+
+#### Plugin and episode controls (build 235)
+
+These captures use a test catalog and a short sample clip for offline playback.
+
+| Plugin search | Provider actions | Season menu |
+| --- | --- | --- |
+| <img src="docs/android-preview/plugin-search.png" width="210" alt="Plugin search"> | <img src="docs/android-preview/plugin-actions.png" width="210" alt="Provider actions"> | <img src="docs/android-preview/season-menu.png" width="210" alt="Season menu"> |
+
+| Series details | Episode picker | Saved episodes |
+| --- | --- | --- |
+| <img src="docs/android-preview/series.png" width="210" alt="Series details and season picker"> | <img src="docs/android-preview/episode-picker.png" width="210" alt="Episode download grid"> | <img src="docs/android-preview/downloads.png" width="210" alt="Downloaded episodes grouped by season"> |
+
+| Episode actions | Offline player |
+| --- | --- |
+| <img src="docs/android-preview/episode-actions.png" width="190" alt="Episode download, watched status and sharing options"> | <img src="docs/android-preview/offline-player.png" width="510" alt="Landscape playback with seek, speed, audio and subtitle controls"> |
+
+### Search filters
+
+Empty Search displays a poster grid. Submit a keyword with the keyboard's Search key to open results. Type, Genre, and Provider appear when the results supply multiple choices. **More Filters +** can expose Language, Region, and Released. Provider filters select installed plugins. Streaming-platform filters and filtering before a search are outside this preview.
+
+### Verification and scope
+
+Build 237 passed TypeScript and 1,718 automated tests. The signed APK was installed on an Android 16 emulator to verify the launcher and splash artwork, MovieBox Web search, and the updated player and network switches. The earlier preview builds also exercised provider installation, episode downloads, and offline sample playback. Windows and web are separate clients and are outside this PR.
+
+To reproduce the preview with an authorized EAS project and Android credentials, run `npx eas-cli build --platform android --profile preview`. The checked-in profile produces an ARM64 APK. See the [native module credits and licenses](modules/vega-chrome/NOTICE.md) for BitChord source attribution.
+
 ### Features
 - Stream and Download.
 - Cast support: Google Cast/DLNA with custom remuxer supports embedded audio and sub track change support.
@@ -98,6 +155,28 @@ https://reactnative.dev/docs/signed-apk-android
 ---
 > [!IMPORTANT]
 > Vega App does not host, store, or provide any media content. It is not affiliated with or connected to any external providers or extensions. All content accessed through the app is managed and sourced directly by the user via third-party tools or integrations. Vega App has no control over it.
+
+***
+
+## Trakt Integration
+Vega uses Trakt but is not endorsed or certified by Trakt
+
+
+## License and attribution
+
+Vega Mobile is source-available under the [Vega Noncommercial Share-Alike
+License 1.0](LICENSE). You can use and modify it privately for noncommercial
+purposes. Commercial use and monetization require separate written permission.
+
+If you share a build or fork, publish the matching source under the same
+license, identify your changes and keep the required credits. Include working
+links to the original project and your version's source in the app.
+
+> Based on Vega, developed by Vega Org and its contributors.
+> [Original project](https://github.com/vega-org/vega-app)
+
+See [NOTICE](NOTICE) for attribution and prior terms, [branding](TRADEMARK.md)
+for naming forks and [contributing](CONTRIBUTING.md) for submissions.
 
 ## Leave a star if this was helpful
 

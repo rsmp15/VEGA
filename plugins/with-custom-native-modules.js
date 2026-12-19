@@ -9,38 +9,79 @@ const {
 } = require('expo/config-plugins');
 
 function injectTrimMemoryFrescoClear(contents) {
-  if (contents.includes('override fun onTrimMemory(level: Int)')) {
-    return contents;
-  }
-
   const newline = contents.includes('\r\n') ? '\r\n' : '\n';
   let updated = contents;
-  for (const importLine of [
-    'import android.content.ComponentCallbacks2',
-    'import com.facebook.drawee.backends.pipeline.Fresco',
-  ]) {
-    if (!updated.includes(importLine)) {
-      updated = updated.replace(
-        /^(package .+\r?\n)/m,
-        match => `${match}${newline}${importLine}${newline}`,
-      );
-    }
+
+  const providerImport = 'import com.facebook.react.modules.network.OkHttpClientProvider';
+  const factoryLine =
+    'OkHttpClientProvider.setOkHttpClientFactory(DohOkHttpFactory(cacheDir))';
+  if (!updated.includes(providerImport)) {
+    updated = updated.replace(
+      /^package .+$/m,
+      match => [match, '', providerImport].join(newline),
+    );
   }
 
-  const methodBlock = [
-    '',
-    '  override fun onTrimMemory(level: Int) {',
-    '    super.onTrimMemory(level)',
-    '    if (level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN && Fresco.hasBeenInitialized()) {',
-    '      try {',
-    '        Fresco.getImagePipeline().clearMemoryCaches()',
-    '      } catch (_: Exception) {',
-    '      }',
-    '    }',
-    '  }',
-  ].join(newline);
+  // The proxy returns early, so its registration cannot cover the main process.
+  const loadIndex = updated.indexOf('loadReactNative(this)');
+  if (loadIndex >= 0 && !updated.includes(factoryLine, loadIndex)) {
+    updated = updated.replace(
+      'loadReactNative(this)',
+      match => match + newline + '    ' + factoryLine,
+    );
+  }
 
-  return updated.replace(/\r?\n\}\s*$/, `${methodBlock}${newline}}`);
+  if (!updated.includes('private fun isProxyProcess(): Boolean')) {
+    const proxyHelper = [
+      '  private fun isProxyProcess(): Boolean = getProcessName().endsWith(":proxy")',
+      '',
+    ].join(newline);
+    updated = updated.replace(
+      /^([ \t]*override fun onCreate\(\))/m,
+      match => `${proxyHelper}${match}`,
+    );
+  }
+
+  if (!updated.includes('if (isProxyProcess()) {')) {
+    updated = updated.replace(
+      /(override fun onCreate\(\) \{\r?\n[ \t]*super\.onCreate\(\)\r?\n)/,
+      match =>
+        `${match}${[
+          '    if (isProxyProcess()) {',
+          '      ' + factoryLine,
+          '      return',
+          '    }',
+        ].join(newline)}${newline}`,
+    );
+  }
+
+  if (!updated.includes('if (!isProxyProcess()) {\n      ApplicationLifecycleDispatcher.onConfigurationChanged') &&
+      !updated.includes('if (!isProxyProcess()) {\r\n      ApplicationLifecycleDispatcher.onConfigurationChanged')) {
+    updated = updated.replace(
+      /^([ \t]*)ApplicationLifecycleDispatcher\.onConfigurationChanged\(this, newConfig\)/m,
+      (_, indent) =>
+        [
+          `${indent}if (!isProxyProcess()) {`,
+          `${indent}  ApplicationLifecycleDispatcher.onConfigurationChanged(this, newConfig)`,
+          `${indent}}`,
+        ].join(newline),
+    );
+  }
+
+  if (!updated.includes('override fun onTrimMemory(level: Int)')) {
+    const methodBlock = [
+      '',
+      '  override fun onTrimMemory(level: Int) {',
+      '    super.onTrimMemory(level)',
+      '    if (!isProxyProcess()) {',
+      '      VegaFrescoConfig.onTrimMemory(level)',
+      '    }',
+      '  }',
+    ].join(newline);
+    updated = updated.replace(/\r?\n\}\s*$/, `${methodBlock}${newline}}`);
+  }
+
+  return updated;
 }
 
 const LEGACY_PACKAGE = 'com.vega';
@@ -134,6 +175,15 @@ function configureMigrationManifest(manifest, packageName = LEGACY_PACKAGE) {
   }
 
   return manifest;
+}
+
+// Discord Social SDK is proprietary and never committed. Builds include Rich
+// Presence only when DISCORD_SDK_AAR points at discord_partner_sdk.aar.
+function discordSdkAar(projectRoot) {
+  const configured = (process.env.DISCORD_SDK_AAR || '').trim();
+  if (!configured) return null;
+  const resolved = path.resolve(projectRoot, configured);
+  return fs.existsSync(resolved) ? resolved : null;
 }
 
 function withCustomNativeModules(config) {
@@ -242,6 +292,24 @@ allprojects {
         }
       }
 
+      const discordAar = discordSdkAar(projectRoot);
+      const discordSrc = path.join(projectRoot, 'native-src', 'android', 'discord');
+      const discordKt = path.join(targetDir, 'DiscordPresenceModule.kt');
+      if (discordAar) {
+        let kt = fs.readFileSync(path.join(discordSrc, 'DiscordPresenceModule.kt'), 'utf8');
+        kt = kt.replace(/^package com\.vega$/m, `package ${packageName}`);
+        fs.writeFileSync(discordKt, kt, 'utf8');
+        const pkgFile = path.join(targetDir, 'HttpDownloadPackage.kt');
+        let pkg = fs.readFileSync(pkgFile, 'utf8');
+        if (!pkg.includes('DiscordPresenceModule(reactContext),')) {
+          pkg = pkg.replace(/^([ \t]*)HttpDownloadModule\(reactContext\),/m, '$1HttpDownloadModule(reactContext),\n$1DiscordPresenceModule(reactContext),');
+          if (!pkg.includes('DiscordPresenceModule(reactContext),')) throw new Error('Could not register Discord Rich Presence');
+          fs.writeFileSync(pkgFile, pkg, 'utf8');
+        }
+      } else {
+        fs.rmSync(discordKt, {force: true});
+      }
+
       // Copy jniLibs if present
       const sourceJniDir = path.join(projectRoot, 'native-src', 'android', 'jniLibs');
       const targetJniDir = path.join(projectRoot, 'android', 'app', 'src', 'main', 'jniLibs');
@@ -273,6 +341,30 @@ allprojects {
               'target_link_libraries(vegaffmpegvideo android log dl EGL GLESv2)\n';
             fs.writeFileSync(cmakePath, cmake, 'utf8');
           }
+        }
+      }
+
+      {
+        const discordAar = discordSdkAar(projectRoot);
+        const cmakePath = path.join(targetJniDirRoot, 'CMakeLists.txt');
+        const discordCpp = path.join(targetJniDirRoot, 'discord', 'vega_discord_presence.cpp');
+        const jniName = packageName.replace(/_/g, '_1').replace(/\./g, '_');
+        if (discordAar && fs.existsSync(cmakePath)) {
+          fs.mkdirSync(path.dirname(discordCpp), {recursive: true});
+          let cpp = fs.readFileSync(path.join(projectRoot, 'native-src', 'android', 'discord', 'vega_discord_presence.cpp'), 'utf8');
+          cpp = cpp.replace('Java_com_vega_DiscordPresenceModule_', `Java_${jniName}_DiscordPresenceModule_`);
+          fs.writeFileSync(discordCpp, cpp, 'utf8');
+          let cmake = fs.readFileSync(cmakePath, 'utf8');
+          if (!cmake.includes('vegadiscord')) {
+            cmake +=
+              '\nfind_package(discord_partner_sdk REQUIRED CONFIG)\n' +
+              'add_library(vegadiscord SHARED discord/vega_discord_presence.cpp)\n' +
+              'target_compile_features(vegadiscord PRIVATE cxx_std_17)\n' +
+              'target_link_libraries(vegadiscord discord_partner_sdk::discord_partner_sdk android log)\n';
+            fs.writeFileSync(cmakePath, cmake, 'utf8');
+          }
+        } else {
+          fs.rmSync(discordCpp, {force: true});
         }
       }
 
@@ -311,6 +403,7 @@ allprojects {
       'AnimatedSplashPackage()',
       'EpisodeCheckPackage()',
       'TvCursorPackage()',
+      'VegaFrescoPackage()',
     ];
 
     for (const pkg of packagesToAdd) {
@@ -320,31 +413,6 @@ allprojects {
           match => `${match}              add(${pkg})\n`,
         );
       }
-    }
-
-    // Register DohOkHttpFactory with OkHttpClientProvider in onCreate
-    const factoryLine =
-      'OkHttpClientProvider.setOkHttpClientFactory(DohOkHttpFactory(cacheDir))';
-    if (!currentContents.includes('setOkHttpClientFactory')) {
-      // Add the import if missing
-      if (
-        !currentContents.includes(
-          'import com.facebook.react.modules.network.OkHttpClientProvider',
-        )
-      ) {
-        currentContents = currentContents.replace(
-          /^(package .+\n)/m,
-          match =>
-            `${match}\nimport com.facebook.react.modules.network.OkHttpClientProvider\n`,
-        );
-      }
-
-      // Inject factory registration after loadReactNative(this)
-      currentContents = currentContents.replace(
-        /loadReactNative\(this\)\n/,
-        match =>
-          `${match}    OkHttpClientProvider.setOkHttpClientFactory(DohOkHttpFactory(cacheDir))\n`,
-      );
     }
 
     cfg.modResults.contents = currentContents;
@@ -394,6 +462,23 @@ allprojects {
   // 3. Add necessary dependencies to app/build.gradle
   config = withAppBuildGradle(config, cfg => {
     let contents = cfg.modResults.contents;
+
+    // Discord Rich Presence: link the private Social SDK AAR only when provided.
+    {
+      const discordAar = discordSdkAar(cfg.modRequest.projectRoot);
+      const marker = '// Vega: Discord Social SDK';
+      if (discordAar && !contents.includes(marker)) {
+        const aarPath = discordAar.replace(/\\/g, '/');
+        contents = contents.replace(
+          /dependencies\s*\{/,
+          match => `${match}\n    ${marker}\n    implementation files('${aarPath}')\n`,
+        );
+        contents = contents.replace(
+          /android\s*\{/,
+          match => `${match}\n    buildFeatures { prefab true }\n`,
+        );
+      }
+    }
 
     // Add okhttp-dnsoverhttps if not present
     if (!contents.includes('okhttp-dnsoverhttps')) {
@@ -535,6 +620,17 @@ tasks.configureEach { task ->
   // 4. Ensure RemoteDeliveryService is declared in AndroidManifest.xml
   config = withAndroidManifest(config, cfg => {
     const manifest = cfg.modResults.manifest;
+    // The Discord SDK AAR asks for BLUETOOTH_CONNECT for voice chat. Rich Presence
+    // never uses it, so strip it from the merged manifest.
+    if (discordSdkAar(cfg.modRequest.projectRoot)) {
+      manifest.$ = manifest.$ || {};
+      manifest.$['xmlns:tools'] = manifest.$['xmlns:tools'] || 'http://schemas.android.com/tools';
+      if (!manifest['uses-permission']) manifest['uses-permission'] = [];
+      const name = 'android.permission.BLUETOOTH_CONNECT';
+      if (!manifest['uses-permission'].some(p => p.$?.['android:name'] === name)) {
+        manifest['uses-permission'].push({$: {'android:name': name, 'tools:node': 'remove'}});
+      }
+    }
     if (!manifest.queries) manifest.queries = [];
     if (!manifest.queries[0]) manifest.queries[0] = {};
     const queries = manifest.queries[0];
@@ -577,9 +673,19 @@ tasks.configureEach { task ->
             'android:name': proxyServiceName,
             'android:exported': 'false',
             'android:foregroundServiceType': 'dataSync',
+            'android:process': ':proxy',
             'android:stopWithTask': 'false',
           },
         });
+      }
+      const proxyService = app.service.find(
+        s => s.$ && (s.$['android:name'] === proxyServiceName || s.$['android:name'] === 'com.vega.CommonProxyService'),
+      );
+      if (proxyService) {
+        proxyService.$['android:exported'] = 'false';
+        proxyService.$['android:foregroundServiceType'] = 'dataSync';
+        proxyService.$['android:process'] = ':proxy';
+        proxyService.$['android:stopWithTask'] = 'false';
       }
     }
     return cfg;

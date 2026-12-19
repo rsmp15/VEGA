@@ -4,7 +4,7 @@ import {
 } from '../components/metadata/MetadataPicker';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import LibraryIcon from '../components/library/LibraryIcon';
-import {Host, Switch} from '../platform/controls';
+import BitChordSwitch from '../components/ui/BitChordSwitch';
 import React, {useEffect, useRef, useState} from 'react';
 import {
   ActivityIndicator,
@@ -17,18 +17,22 @@ import {
 } from 'react-native';
 import type {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import type {WatchListStackParamList} from '../App';
+import type {FeedStackParamList, WatchListStackParamList} from '../App';
 import AppText from '../components/ui/Text';
 import {TVFocusable, TVFocusGuide} from '../components/tv';
 import {isTV} from '../lib/tv/constants';
-import {useM3Colors, useM3HostTheme} from '../theme/M3PaletteContext';
+import {useM3Colors} from '../theme/M3PaletteContext';
 import {listLocalFolder, pickLocalFolder} from '../lib/localContent/files';
+import {localContentLink} from '../lib/localContent/library';
+import {canonicalAttachmentKeys} from '../lib/library/externalListTypes';
 import {prepareLocalImport, type LocalTitle} from '../lib/localContent/model';
+import useExternalListStore, {
+  linkExternalItemToTracker,
+} from '../lib/zustand/externalListStore';
 import useLocalContentStore from '../lib/zustand/localContentStore';
 import useWatchListStore from '../lib/zustand/watchListStore';
 import {DEFAULT_COLLECTION_ID} from '../lib/storage/WatchListStorage';
-import {releasePersistableUriPermission} from '../lib/uriPermission';
-import {settingsStorage} from '../lib/storage/SettingsStorage';
+import {releaseUnusedRoot} from '../lib/localContent/releaseUnusedRoot';
 
 function ImportReview({
   title,
@@ -54,7 +58,6 @@ function ImportReview({
   focusEpoch: number;
 }) {
   const colors = useM3Colors();
-  const hostTheme = useM3HostTheme();
   const [useMetadataTitles, setUseMetadataTitles] = useState(
     title.useMetadataTitles,
   );
@@ -192,26 +195,7 @@ function ImportReview({
               names.
             </AppText>
           </View>
-          <View
-            pointerEvents={isTV ? 'none' : 'auto'}
-            importantForAccessibility={isTV ? 'no-hide-descendants' : 'auto'}
-            style={{width: 52, height: 48}}>
-            <Host matchContents {...hostTheme} style={{width: 52, height: 48}}>
-              <Switch
-                enabled={!isTV}
-                value={useMetadataTitles}
-                onCheckedChange={setUseMetadataTitles}
-                colors={{
-                  checkedTrackColor: colors.primary,
-                  checkedThumbColor: colors.onPrimary,
-                  checkedBorderColor: colors.primary,
-                  uncheckedTrackColor: colors.surfaceContainerHighest,
-                  uncheckedThumbColor: colors.outline,
-                  uncheckedBorderColor: colors.outline,
-                }}
-              />
-            </Host>
-          </View>
+          <BitChordSwitch value={useMetadataTitles} />
         </TVFocusable>
         <View style={{gap: 14}}>
           <AppText role="titleMedium" style={{color: colors.onSurface}}>
@@ -306,21 +290,10 @@ function ImportReview({
   );
 }
 
-function releaseUnusedRoot(root?: string) {
-  if (
-    !root ||
-    useLocalContentStore.getState().titles.some(title => title.rootUri === root)
-  )
-    return;
-  const downloads = settingsStorage.getDownloadLocationConfig();
-  if (downloads?.type === 'saf' && downloads.uri === root) return;
-  releasePersistableUriPermission(root);
-}
-
 export default function LocalContent({
   navigation,
   route,
-}: NativeStackScreenProps<WatchListStackParamList, 'LocalContent'>) {
+}: NativeStackScreenProps<WatchListStackParamList | FeedStackParamList, 'LocalContent'>) {
   const colors = useM3Colors();
   const insets = useSafeAreaInsets();
   const GuideContainer = isTV ? TVFocusable : View;
@@ -406,12 +379,47 @@ export default function LocalContent({
       return;
     }
     useLocalContentStore.getState().saveTitles(staged.current);
+    const savedForAttachment = staged.current[0];
+    const attachExternalItem = route.params?.attachExternalItem;
     staged.current = [];
     setReview([]);
     releaseUnusedRoot(root.current);
     root.current = undefined;
+    if (attachExternalItem && savedForAttachment) {
+      const link = localContentLink(savedForAttachment.id);
+      const attachmentTitle =
+        savedForAttachment.metadata?.title || savedForAttachment.name;
+      const attachmentPoster =
+        savedForAttachment.metadata?.poster || attachExternalItem.poster;
+      useExternalListStore.getState().attachItem(
+        attachExternalItem.key,
+        {
+          provider: 'local',
+          link,
+          title: attachmentTitle,
+          poster: attachmentPoster,
+        },
+        canonicalAttachmentKeys(attachExternalItem),
+      );
+      linkExternalItemToTracker(attachExternalItem, {provider: 'local', link});
+      navigation.replace('Info', {
+        link,
+        provider: 'local',
+        poster: attachmentPoster,
+        externalItem: attachExternalItem,
+      });
+      return;
+    }
     if (route.params?.editId || navigation.canGoBack?.()) navigation.goBack();
-    else navigation.navigate('WatchList');
+    else {
+      const routeNames: readonly string[] | undefined =
+        navigation.getState?.()?.routeNames;
+      if (routeNames?.includes('Feed')) {
+        navigation.navigate('Feed' as never);
+      } else {
+        navigation.navigate('WatchList' as never);
+      }
+    }
   };
   return (
     <View
