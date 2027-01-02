@@ -1054,6 +1054,27 @@ export default function Info({route, navigation}: Props): React.JSX.Element {
                         </View>
                       ) : localTitle ? (
                         <LocalEpisodeList title={localTitle} />
+                      ) : previewItem ? (
+                        <TVFocusable
+                          accessibilityRole="button"
+                          accessibilityLabel="Import"
+                          borderRadius={18}
+                          onPress={handleOpenImport}
+                          style={{
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            flexDirection: 'row',
+                            gap: 10,
+                            minHeight: 54,
+                            paddingVertical: 12,
+                            borderRadius: 18,
+                            backgroundColor: detailColors.primary,
+                          }}>
+                          <MaterialCommunityIcons name="import" size={22} color={detailColors.onPrimary} />
+                          <AppText role="titleMediumEmphasized" style={{color: detailColors.onPrimary}}>
+                            Import
+                          </AppText>
+                        </TVFocusable>
                       ) : (
                         <SeasonList
                           phoneActions={phoneActions}

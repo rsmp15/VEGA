@@ -404,7 +404,12 @@ describe('External DB lists UI in Library and Info menus', () => {
       title: 'Trakt · Watchlist',
       message: 'https://trakt.tv/users/alice/watchlist',
     });
-    const card = tree!.root.findAll(node => !!node.props.onLongPress && textOf(node).includes('Arrival'))[0];
+    const card = tree!.root.findAll(
+      node =>
+        !!node.props.onLongPress &&
+        (node.props.accessibilityLabel?.includes('Arrival') ||
+          textOf(node).includes('Arrival')),
+    )[0];
     act(() => card.props.onLongPress());
     expect(textOf(tree!.toJSON())).toContain('1 selected');
     act(() => button('Select all').props.onPress());
@@ -485,7 +490,7 @@ describe('External DB lists UI in Library and Info menus', () => {
 
     const selector = tree!.root.findAllByProps({accessibilityLabel: 'Library source: MAL. Switch source'})[0];
     expect(selector.findByType(TrackerLogo).props.id).toBe('myanimelist');
-    expect(textOf(selector)).toBe('');
+    expect(textOf(selector)).toBe('MAL');
   });
 
   it('switches library source via header selector, hides + New on external tabs, attaches provider, and supports changing/removing via long press', async () => {

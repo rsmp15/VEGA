@@ -71,6 +71,9 @@ const createMockGithub = ({
           deleteReleaseAsset,
           uploadReleaseAsset,
           updateRelease,
+          compareCommits: jest.fn(async () => ({
+            data: {status: 'ahead', files: [{filename: 'src/index.ts'}]},
+          })),
         },
         git: {
           getRef,

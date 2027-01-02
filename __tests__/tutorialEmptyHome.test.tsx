@@ -148,7 +148,7 @@ describe('Tutorial empty Home screen', () => {
 
     act(() => {
       findButton(tree, 'Import local media').props.onPress();
-      findButton(tree, 'Install Providers').props.onPress();
+      findButton(tree, 'Install Cloud Providers').props.onPress();
     });
 
     expect(mockNavigate).toHaveBeenNthCalledWith(1, 'WatchListStack', {

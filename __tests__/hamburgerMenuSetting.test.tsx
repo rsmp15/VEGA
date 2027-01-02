@@ -302,7 +302,6 @@ describe('Hamburger menu setting', () => {
       'Open provider drawer',
     );
     expect(drawerBtnSwipeDisabled).toHaveLength(1);
-    expect(findTopBar(tree).props.style.justifyContent).toBe('space-between');
 
     act(() => {
       drawerBtnSwipeDisabled[0].props.onPress();

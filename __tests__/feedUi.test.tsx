@@ -610,7 +610,9 @@ describe('Feed UI flows', () => {
         updatedAt: 1,
       }]}));
       const card = tree!.root.findAll(node =>
-        typeof node.props.onPress === 'function' && textOf(node).includes('Started show'),
+        typeof node.props.onPress === 'function' &&
+        (node.props.accessibilityLabel?.includes('Started show') ||
+          textOf(node).includes('Started show')),
       )[0];
       expect(card).toBeDefined();
       act(() => card.props.onPress());
@@ -625,9 +627,13 @@ describe('Feed UI flows', () => {
       act(() => press('Close add catalog'));
 
       act(() => setShowContinueWatching(false));
-      expect(textOf(tree!.root)).not.toContain('Started show');
+      expect(
+        tree!.root.findAll(node => node.props.accessibilityLabel?.includes('Started show')).length,
+      ).toBe(0);
       await act(async () => setShowContinueWatching(true));
-      expect(textOf(tree!.root)).toContain('Started show');
+      expect(
+        tree!.root.findAll(node => node.props.accessibilityLabel?.includes('Started show')).length,
+      ).toBeGreaterThan(0);
     } finally {
       act(() => {
         setShowContinueWatching(showContinueWatching);
@@ -972,7 +978,9 @@ describe('Feed UI flows', () => {
     const picker = () => tree!.root.findByType('LibraryCollectionDialog' as any).props;
     const addToLibrary = () => tree!.root.findAllByProps({accessibilityLabel: 'Add to Library'})[0].props.onPress();
     const unlinkedCard = tree!.root.findAll(node =>
-      typeof node.props.onLongPress === 'function' && textOf(node).includes('Dune'))[0];
+      typeof node.props.onLongPress === 'function' &&
+      (node.props.accessibilityLabel?.includes('Dune') ||
+        textOf(node).includes('Dune')))[0];
     await act(async () => unlinkedCard.props.onLongPress());
     await act(async () => addToLibrary());
     expect(picker().visible).toBe(true);
