@@ -38,7 +38,8 @@ import {enableFreeze, enableScreens} from 'react-native-screens';
 import {Toast} from './platform/feedback';
 import {combinedSetting} from './lib/tracking/combined';
 import {onWatchedUpdateFailure} from './lib/tracking/queue';
-import {retryTracking} from './lib/tracking/registry';
+import {retryTracking, trackers} from './lib/tracking/registry';
+import {preloadCustomLists} from './lib/tracking/customLists';
 import {M3ThemeProvider, useM3Colors, useM3HostTheme} from './theme/M3ThemeProvider';
 import {AppState, Linking, LogBox, Platform, useWindowDimensions, View} from 'react-native';
 import {vegaCastService} from './lib/remote/vegaCastService';
@@ -84,12 +85,20 @@ import WafWebViewDialog from './components/WafWebViewDialog';
 import VerificationConsentDialog from './components/VerificationConsentDialog';
 import TorrentConsentDialog from './components/TorrentConsentDialog';
 import {torrentManager} from './lib/torrentManager';
+import AppToastHost from './components/AppToastHost';
 import ProviderSandboxHost from './components/ProviderSandboxHost';
 import {syncDohSettings} from './lib/services/dohService';
 import {subscribeNetworkBlockHints} from './lib/services/networkBlockHint';
 import {syncWarpSettings} from './lib/services/warpService';
 import {syncByeDpiSettings} from './lib/services/byeDpiService';
 import {checkForOtaUpdate} from './lib/services/otaUpdateService';
+import {
+  drainCarProgressUpdates,
+  scheduleCarCatalogSync,
+  startCarCatalogSync,
+  syncCarAudioPreference,
+  syncCarCatalogNow,
+} from './lib/car/carSync';
 import {
   getInitialSourceIntent,
   setPendingSourceToken,
@@ -216,6 +225,15 @@ const applyRemoteDefaultChanges = (changedKeys: string[]) => {
         console.warn('Failed to update video Open with support:', error),
       );
   }
+  if (changed.has(SettingsKeys.CAR_AUDIO_CONTINUE_WHILE_DRIVING)) {
+    syncCarAudioPreference();
+  }
+  if (
+    changed.has(SettingsKeys.WATCHED_PERCENT) ||
+    changed.has(SettingsKeys.HIDE_ADULT_FROM_CONTINUE_WATCHING)
+  ) {
+    scheduleCarCatalogSync(250);
+  }
 };
 
 export type HomeStackParamList = {
@@ -322,6 +340,7 @@ export type SettingsStackParamList = {
   DownloadsStack: undefined;
   DataManagement: SettingsSearchParams;
   FollowedShows: SettingsSearchParams;
+  WatchHistory: SettingsSearchParams;
   DiscordPresence: SettingsSearchParams;
   Info: {link: string; provider?: string; poster?: string; refreshToken?: number};
 };
@@ -652,6 +671,8 @@ const getDataManagement = (): typeof import('./screens/settings/DataManagement')
   require('./screens/settings/DataManagement').default;
 const getFollowedShows = (): typeof import('./screens/settings/FollowedShows').default =>
   require('./screens/settings/FollowedShows').default;
+const getWatchHistory = (): typeof import('./screens/settings/WatchHistory').default =>
+  require('./screens/settings/WatchHistory').default;
 const getDiscordPresence = (): typeof import('./screens/settings/DiscordPresence').default =>
   require('./screens/settings/DiscordPresence').default;
 const getDownloads = (): typeof import('./screens/downloads/Downloads').default =>
@@ -766,6 +787,11 @@ function SettingsStackScreen() {
       <SettingsStack.Screen
         name="FollowedShows"
         getComponent={getFollowedShows}
+        options={subpageOptions}
+      />
+      <SettingsStack.Screen
+        name="WatchHistory"
+        getComponent={getWatchHistory}
         options={subpageOptions}
       />
       <SettingsStack.Screen
@@ -1015,6 +1041,7 @@ function ThemedAppShell({
               mounted for the app lifetime: every provider call is dispatched
               into it. */}
             <ProviderSandboxHost />
+            <AppToastHost />
           </GestureHandlerRootView>
         </QueryClientProvider>
       </GlobalErrorBoundary>
@@ -1075,16 +1102,22 @@ const App = () => {
   // One AppState listener and one timer. They were registered twice, so every
   // foreground, background and 30 s tick ran the sync twice.
   useEffect(() => {
+    const stopCarSync = startCarCatalogSync();
+    preloadCustomLists(queryClient, trackers);
     if (AppState.currentState === 'active') {
       retryTracking();
       void setExploringPresence();
     }
     const subscription = AppState.addEventListener('change', state => {
       if (state === 'active') {
+        preloadCustomLists(queryClient, trackers);
         retryTracking();
         void setExploringPresence();
         endUIInteraction('app-background');
         cancelScheduledMigrationSnapshotSync();
+        drainCarProgressUpdates()
+          .then(() => syncCarCatalogNow())
+          .catch(() => {});
         reconcileCompletedDownloadOutputs().catch(error =>
           console.warn('Download foreground reconciliation failed:', error),
         );
@@ -1097,6 +1130,7 @@ const App = () => {
         void clearDiscordPresence();
         beginUIInteraction('app-background');
         flushInteractionCommits();
+        syncCarCatalogNow().catch(() => {});
         if (settingsStorage.isSyncEnabled()) {
           publishSyncManifest().catch(error =>
             console.warn('[VegaSync] Background publish failed:', error),
@@ -1111,6 +1145,7 @@ const App = () => {
       }
     }, 30000);
     return () => {
+      stopCarSync();
       subscription.remove();
       clearInterval(interval);
       cancelScheduledMigrationSnapshotSync();

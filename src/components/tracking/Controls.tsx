@@ -1,30 +1,35 @@
 import React, {createContext, useContext, useState} from 'react';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import {useWindowDimensions, KeyboardAvoidingView, Modal, Platform, ScrollView, TextInput, View} from 'react-native';
+import {Image, StyleSheet, useWindowDimensions, KeyboardAvoidingView, Modal, Platform, ScrollView, TextInput, View} from 'react-native';
 import {isTV} from '../../lib/tv';
-import type {ListStatus} from '../../lib/tracking/types';
+import type {Content, ListStatus, Match} from '../../lib/tracking/types';
 import {useM3Colors} from '../../theme/M3PaletteContext';
 import {TVFocusGuide, TVFocusable} from '../tv';
 import LoadingIndicator from '../ui/LoadingIndicator';
 import AppText from '../ui/Text';
 
-export function Button({leading, label, onPress, primary, disabled, preferredFocus}: {
+// Short screens (phone landscape) get tighter tracking dialogs.
+const useShort = () => useWindowDimensions().height < 440;
+
+export function Button({leading, label, accessibilityLabel = label, onPress, primary, disabled, preferredFocus, loading}: {
   leading?: React.ReactNode; label: string; onPress: () => void; primary?: boolean; disabled?: boolean; preferredFocus?: boolean;
+  loading?: boolean; accessibilityLabel?: string;
 }) {
   const colors = useM3Colors();
-  return <TVFocusable accessibilityRole="button" accessibilityLabel={label} onPress={onPress}
-    disabled={disabled} hasTVPreferredFocus={isTV && preferredFocus} borderRadius={24}
+  const short = useShort();
+  return <TVFocusable accessibilityRole="button" accessibilityLabel={accessibilityLabel} onPress={onPress}
+    disabled={loading ? true : disabled} hasTVPreferredFocus={isTV && preferredFocus} borderRadius={24}
     style={{backgroundColor: primary ? colors.primary : colors.surfaceContainerHighest,
-      borderRadius: 24, opacity: disabled ? 0.5 : 1, paddingHorizontal: 16,
-      minHeight: 44, flexDirection: "row", gap: 10, alignItems: 'center', justifyContent: 'center'}}>
-    {leading}
+      borderRadius: 24, opacity: disabled && !loading ? 0.5 : 1, paddingHorizontal: 16,
+      minHeight: short ? 38 : 44, flexDirection: "row", gap: 10, alignItems: 'center', justifyContent: 'center'}}>
+    {loading ? <LoadingIndicator size={20} color={primary ? colors.onPrimary : colors.onSurface}/> : leading}
     <AppText role="labelLarge" style={{color: primary ? colors.onPrimary : colors.onSurface}}>{label}</AppText>
   </TVFocusable>;
 }
 
-export function Label({children, bold, error}: {children: React.ReactNode; bold?: boolean; error?: boolean}) {
+export function Label({children, bold, error, lines}: {children: React.ReactNode; bold?: boolean; error?: boolean; lines?: number}) {
   const colors = useM3Colors();
-  return <AppText role={bold ? 'titleMedium' : 'bodyMedium'}
+  return <AppText numberOfLines={lines} role={bold ? 'titleMedium' : 'bodyMedium'}
     style={{color: error ? colors.error : bold ? colors.onSurface : colors.onSurfaceVariant}}>{children}</AppText>;
 }
 
@@ -33,10 +38,10 @@ export function Loading({label, compact}: {label?: string; compact?: boolean}) {
     <View
       style={
         compact
-          ? {flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 2}
+          ? {flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12, paddingVertical: 8}
           : {alignItems: 'center', justifyContent: 'center', gap: 10, paddingVertical: 16}
       }>
-      <LoadingIndicator size={compact ? 22 : 40} />
+      <LoadingIndicator size={compact ? 32 : 40} />
       {!!label && <Label>{label}</Label>}
     </View>
   );
@@ -93,13 +98,13 @@ export function Panel({title, leading, onTitlePress, onClose, children, closeLab
                   flexShrink: 1,
                 }}>
                 {leading}
-                <AppText role="titleLargeEmphasized" numberOfLines={1} style={{color: colors.onSurface, flexShrink: 1}}>{title}</AppText>
+                <AppText role={compact ? 'titleMediumEmphasized' : 'titleLargeEmphasized'} numberOfLines={1} style={{color: colors.onSurface, flexShrink: 1}}>{title}</AppText>
                 <MaterialCommunityIcons name="chevron-down" size={20} color={colors.onSurfaceVariant}/>
               </TVFocusable>
             ) : (
               <View style={{flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8}}>
                 {leading}
-                <AppText role="titleLargeEmphasized" numberOfLines={1} style={{color: colors.onSurface, flex: 1}}>{title}</AppText>
+                <AppText role={compact ? 'titleMediumEmphasized' : 'titleLargeEmphasized'} numberOfLines={1} style={{color: colors.onSurface, flex: 1}}>{title}</AppText>
               </View>
             )}
           </View>
@@ -184,10 +189,13 @@ export function Stepper({label, value, onChange, minimum, options}: {
   options?: number[];
 }) {
   const colors = useM3Colors();
-  const previous = options?.filter(n => n < (value ?? minimum)).at(-1);
+  const short = useShort();
+  const previous = options && options.length > 1 && value === options[0]
+    ? options.at(-1)
+    : options?.filter(n => n < (value ?? minimum)).at(-1);
   const next = options?.find(n => value === undefined || n > value);
-  return <View style={{flex: 1, gap: 4}}>
-    <AppText role="labelMediumEmphasized" numberOfLines={1} style={{color: colors.onSurfaceVariant, paddingLeft: 6}}>
+  return <View style={{flex: 1, gap: short ? 2 : 4}}>
+    <AppText role={short ? 'labelSmall' : 'labelMediumEmphasized'} numberOfLines={1} style={{color: colors.onSurfaceVariant, paddingLeft: 6}}>
       {label}{options?.length ? '  ·  ' + options.length + ' total' : ''}
     </AppText>
     <View style={{flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surfaceContainerHighest, borderRadius: 15}}>
@@ -197,11 +205,92 @@ export function Stepper({label, value, onChange, minimum, options}: {
       <TextInput accessibilityLabel={label} keyboardType="number-pad" maxLength={5}
         value={value?.toString() ?? ''} placeholder="–" placeholderTextColor={colors.onSurfaceVariant}
         selectTextOnFocus onChangeText={text => onChange(/^\d+$/.test(text) ? Number(text) : undefined)}
-        style={{flex: 1, minWidth: 0, padding: 0, textAlign: 'center', color: colors.onSurface, height: 42,
-          fontSize: 17, fontWeight: '600', fontVariant: ['tabular-nums']}}/>
+        style={{flex: 1, minWidth: 0, padding: 0, textAlign: 'center', color: colors.onSurface, height: short ? 34 : 42,
+          fontSize: short ? 15 : 17, fontWeight: '600', fontVariant: ['tabular-nums']}}/>
       <IconAction icon="plus" label={'Next ' + label.toLowerCase()}
         disabled={!!options && next === undefined}
         onPress={() => onChange(next ?? (value === undefined ? minimum : value + 1))}/>
     </View>
   </View>;
+}
+
+export function Title({
+  match,
+  content,
+  compact,
+  backdrop,
+}: {
+  match: Match;
+  content: Content;
+  compact: boolean;
+  backdrop?: string;
+}) {
+  const colors = useM3Colors();
+  const width = compact ? 36 : 60;
+  const poster = content.poster || match.poster;
+  const row = (
+    <View style={{flexDirection: 'row', alignItems: 'center', gap: compact ? 10 : 14, height: width * 1.5}}>
+      <View
+        style={{
+          width,
+          height: width * 1.5,
+          backgroundColor: colors.surfaceContainerHighest,
+          alignItems: 'center',
+          justifyContent: 'center',
+          borderRadius: 10,
+          overflow: 'hidden',
+        }}>
+        {poster ? (
+          <Image style={{height: '100%', width: '100%'}} source={{uri: poster}} />
+        ) : (
+          <MaterialCommunityIcons name="movie-open-outline" size={compact ? 20 : 26} color={colors.primary} />
+        )}
+      </View>
+      <View style={{flex: 1, gap: 3}}>
+        <AppText
+          role={compact ? 'titleMediumEmphasized' : 'titleLargeEmphasized'}
+          numberOfLines={compact ? 1 : 2}
+          style={{color: colors.onSurface}}>
+          {match.title}
+        </AppText>
+        <AppText role="bodySmall" numberOfLines={1} style={{color: colors.onSurfaceVariant}}>
+          {[
+            content.kind === 'movie' ? 'Movie' : 'TV series',
+            match.year,
+            match.status,
+            match.rating ? '★ ' + match.rating.toFixed(1) + '/10' : undefined,
+          ]
+            .filter(Boolean)
+            .join('  ·  ')}
+        </AppText>
+      </View>
+    </View>
+  );
+  if (!backdrop) return row;
+  return (
+    <View
+      testID="tracking-backdrop-header"
+      style={{
+        borderRadius: 16,
+        overflow: 'hidden',
+        padding: compact ? 8 : 10,
+        backgroundColor: colors.surfaceContainerHighest,
+      }}>
+      <Image
+        testID="tracking-backdrop-image"
+        source={{uri: backdrop}}
+        resizeMode="cover"
+        style={StyleSheet.absoluteFill}
+      />
+      <View
+        testID="tracking-backdrop-overlay"
+        pointerEvents="none"
+        style={[
+          StyleSheet.absoluteFill,
+          {backgroundColor: colors.surfaceContainerHigh, opacity: 0.76},
+        ]}
+      />
+      {row}
+    </View>
+  );
 }

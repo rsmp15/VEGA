@@ -1,4 +1,5 @@
 import {cacheStorage} from '../storage/StorageService';
+import {isProviderCacheDisabled} from '../providers/cachePolicy';
 import {
   feedCatalogFingerprint,
   type FeedCatalog,
@@ -13,6 +14,7 @@ export interface CachedFeedSnapshot {
   updatedAt: number;
   items: FeedItem[];
   hasNextPage: boolean;
+  nextPage?: number;
 }
 
 export function buildFeedCacheKey(
@@ -26,6 +28,7 @@ export function readFeedCache(
   catalog: FeedCatalog,
   accountScope: string,
 ): CachedFeedSnapshot | undefined {
+  if (catalog.source.kind === 'provider-catalog' && isProviderCacheDisabled(catalog.source.providerValue)) return;
   const key = buildFeedCacheKey(catalog, accountScope);
   const saved = cacheStorage?.getObject?.<CachedFeedSnapshot>(key);
   if (
@@ -45,11 +48,16 @@ export function writeFeedCache(
   page: FeedCatalogPage,
 ): void {
   if (page.page !== 1) return;
+  if (catalog.source.kind === 'provider-catalog' && isProviderCacheDisabled(catalog.source.providerValue)) return;
   const key = buildFeedCacheKey(catalog, accountScope);
   const snapshot: CachedFeedSnapshot = {
     updatedAt: Date.now(),
-    items: page.items.slice(0, MAX_CACHED_ITEMS),
+    // A single parent batch can return more than one follow-up per anime.
+    items: catalog.source.kind === 'anilist-sequels'
+      ? page.items
+      : page.items.slice(0, MAX_CACHED_ITEMS),
     hasNextPage: page.hasNextPage,
+    nextPage: page.nextPage,
   };
   cacheStorage?.setObject?.(key, snapshot);
 }

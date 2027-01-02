@@ -8,6 +8,8 @@ export type Content = {
   isAnime?: boolean;
   imdbId?: string;
   tmdbId?: number | string;
+  poster?: string;
+  background?: string;
 };
 
 export type Match = {
@@ -38,7 +40,9 @@ export type Progress = {
   next?: Episode;
 };
 
-export type Target = {kind: Content['kind']; id: string; episode?: Episode; episodeId?: string};
+export type Target = {kind: Content['kind']; id: string; episode?: Episode; episodeId?: string;
+  /** Cumulative lists: set progress to exactly this episode, even if lower. */
+  exact?: boolean};
 export type PlaybackUpdate = {
   content: Content;
   episode?: Episode;
@@ -46,6 +50,8 @@ export type PlaybackUpdate = {
   action: 'start' | 'pause' | 'watched';
   percent: number;
   at: string;
+  // Set when the user confirmed this update in a dialog.
+  confirmed?: boolean;
 };
 
 export type TrackerCredentials = {
@@ -58,8 +64,17 @@ export type TrackerCredentials = {
   helpUrl?: string;
 };
 
+export type OnlineList = {id: string; name: string};
+export type ListChange =
+  | {kind: 'create'; name: string}
+  | {kind: 'rename'; list: OnlineList; name: string}
+  | {kind: 'delete'; list: OnlineList};
+
 export interface Tracker {
   animeList?: boolean;
+  customLists?(): Promise<OnlineList[]>;
+  changeList?(change: ListChange): Promise<OnlineList | undefined>;
+  addToList?(target: Target, listId?: string): Promise<'saved' | 'existing'>;
   setStatus?(target: Target, status: ListStatus): Promise<void>;
   cumulative?: boolean;
   wholeRatings?: boolean;

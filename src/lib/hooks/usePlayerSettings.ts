@@ -8,12 +8,14 @@ import {
 
 interface UsePlayerProgressOptions {
   activeEpisode: any;
+  provider?: string;
   onProgressSaved?: (position: number, duration: number) => void;
   disabled?: boolean;
 }
 
 export const usePlayerProgress = ({
   activeEpisode,
+  provider,
   onProgressSaved,
   disabled = false,
 }: UsePlayerProgressOptions) => {
@@ -22,6 +24,7 @@ export const usePlayerProgress = ({
   const hasProgressRef = useRef(false);
   const pendingProgressRef = useRef<{
     link: string;
+    provider?: string;
     position: number;
     duration: number;
     onSaved?: (position: number, duration: number) => void;
@@ -33,7 +36,8 @@ export const usePlayerProgress = ({
       pendingProgressRef.current = null;
       return;
     }
-    watchProgressStorage.setProgress(progress.link, progress.position, progress.duration);
+    const key = watchProgressStorage.resolveKey?.(progress.link, progress.provider) ?? progress.link;
+    watchProgressStorage.setProgress(key, progress.position, progress.duration);
     progress.onSaved?.(progress.position, progress.duration);
     lastSavedPositionRef.current = progress.position;
     pendingProgressRef.current = null;
@@ -62,6 +66,7 @@ export const usePlayerProgress = ({
       }
       pendingProgressRef.current = {
         link: activeEpisode.link,
+        provider,
         position: currentTime,
         duration: seekableDuration,
         onSaved: onProgressSaved,
@@ -75,7 +80,7 @@ export const usePlayerProgress = ({
         flushProgress();
       }
     },
-    [activeEpisode.link, disabled, onProgressSaved, flushProgress],
+    [activeEpisode.link, provider, disabled, onProgressSaved, flushProgress],
   );
 
   return {
@@ -87,7 +92,7 @@ export const usePlayerProgress = ({
 };
 
 // Hook for player settings and UI state
-export const usePlayerSettings = () => {
+export const usePlayerSettings = (showKey?: string, privatePlayback = false) => {
   const [showControls, setShowControls] = useState(true);
   const [showSettings, setShowSettings] = useState(false);
   const [activeTab, setActiveTab] = useState<
@@ -97,7 +102,7 @@ export const usePlayerSettings = () => {
     settingsStorage.getDefaultResizeMode(),
   );
   const [playbackRate, setPlaybackRate] = useState(() =>
-    settingsStorage.getPlaybackSpeed(),
+    settingsStorage.getPlaybackSpeed(showKey),
   );
   const [isPlayerLocked, setIsPlayerLocked] = useState(false);
   const [showUnlockButton, setShowUnlockButton] = useState(false);
@@ -167,8 +172,13 @@ export const usePlayerSettings = () => {
   // Speed picked by the user; temporary changes like the 2x hold skip this.
   const selectPlaybackRate = useCallback((rate: number) => {
     setPlaybackRate(rate);
-    settingsStorage.setPlaybackSpeed(rate);
-  }, []);
+    if (privatePlayback) return;
+    if (showKey) settingsStorage.setPlaybackSpeed(rate, showKey);
+    else settingsStorage.setPlaybackSpeed(rate);
+  }, [showKey, privatePlayback]);
+  useEffect(() => {
+    setPlaybackRate(settingsStorage.getPlaybackSpeed(showKey));
+  }, [showKey]);
 
   // Memoized fullscreen toggle
   const toggleFullScreen = useCallback(() => {

@@ -5,6 +5,7 @@ import type Reanimated from 'react-native-reanimated';
 import type {StyleProps} from 'react-native-reanimated';
 import type {VideoRef, ReactVideoProps} from 'react-native-video';
 import type {SkipInterval} from '../../lib/providers/types';
+import type {Chapter} from '../../lib/player/chapters';
 
 export type WithRequiredProperty<Type, Key extends keyof Type> = Type & {
   [Property in Key]-?: Type[Property];
@@ -296,6 +297,9 @@ export interface VideoPlayerProps extends ReactVideoProps {
    * @default false
    */
   disableGesture?: boolean;
+  horizontalSeek?: boolean;
+  horizontalSeekSeconds?: number;
+  extraDimEnabled?: boolean;
 
   /**
    * is Player Locked
@@ -306,7 +310,10 @@ export interface VideoPlayerProps extends ReactVideoProps {
 
   /** Fired once when a seek drag magnetically returns to its starting point. */
   onSeekSnap?: () => void;
+  onUserSeek?: (target: number) => void;
 
   /** Skip intervals (intro/outro/recap) to display as gaps in the seekbar */
   skips?: SkipInterval[];
+  playbackChapters?: Chapter[];
+  onPressChapters?: () => void;
 }

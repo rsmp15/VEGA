@@ -55,6 +55,7 @@ jest.mock('react-native-mmkv-storage', () => {
 });
 
 import {
+  WatchProgressStorage,
   WATCH_PROGRESS_MIGRATED_KEY,
   isWatchProgressValue,
   migrateWatchProgressFromCacheStorage,
@@ -84,6 +85,24 @@ describe('watchProgressStorage', () => {
 
     watchProgressStorage.removeProgress('ep1');
     expect(watchProgressStorage.getProgress('ep1')).toBeNull();
+  });
+
+  it('reuses persisted Kitsu progress across changing links without mixing episodes', () => {
+    mainStorage.setArray('installedProviders', [{value: 'vega', linkIdentity: {titleField: 'malId', titlePrefix: 'mal:', episodeField: 'kitsuId', episodePrefix: 'kitsu:', seriesSeparator: ':'}}]);
+    const original = JSON.stringify({kitsuId: 'kitsu:42:10', title: 'JoJo'});
+    const feed = JSON.stringify({kitsuId: 'kitsu:42:10', malId: '123', title: 'JOJO'});
+    const next = JSON.stringify({kitsuId: 'kitsu:42:11', malId: '123'});
+    new WatchProgressStorage().setProgress(original, 125, 1200);
+    const restored = new WatchProgressStorage();
+    expect(restored.getProgress(feed, 'other')).toBeNull();
+    expect(restored.getProgress(feed, 'vega')?.position).toBe(125);
+    expect(restored.getProgress(next)).toBeNull();
+    restored.setProgress(feed, 150, 1200, 'vega');
+    restored.setProgress(next, 20, 1200);
+    expect(restored.getProgress(original)?.position).toBe(150);
+    restored.removeProgress(original);
+    expect(restored.getProgress(original)).toBeNull();
+    expect(restored.getProgress(next)?.position).toBe(20);
   });
 
   it('clears all progress entries', () => {
@@ -267,6 +286,23 @@ describe('watchProgressStorage', () => {
     ]);
 
     unsubscribe();
+  });
+
+  it('records the local playback timestamp without changing the legacy progress or backup format', () => {
+    watchProgressStorage.setAllProgress({legacy: {position: 30, duration: 100}});
+    expect(watchProgressStorage.getProgressWithTimestamp('legacy')?.updatedAt).toBeUndefined();
+    const now = jest.spyOn(Date, 'now').mockReturnValue(123_000);
+    try {
+      watchProgressStorage.setProgress('legacy', 30, 100);
+      expect(watchProgressStorage.getProgressWithTimestamp('legacy')).toEqual({
+        position: 30, duration: 100, updatedAt: 123_000,
+      });
+      watchProgressStorage.setAllProgress({legacy: {position: 30, duration: 100}});
+      expect(watchProgressStorage.getProgressWithTimestamp('legacy')?.updatedAt).toBe(123_000);
+      expect(watchProgressStorage.getAllProgress()).toEqual({legacy: {position: 30, duration: 100}});
+    } finally {
+      now.mockRestore();
+    }
   });
 
   it('clears watch progress when clearAllMMKVStorage is called', () => {

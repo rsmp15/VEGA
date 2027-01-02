@@ -1,3 +1,4 @@
+import {parseLinkIdentity} from '../utils/providerLinks';
 import {ProviderVersionMismatchError, validateProviderModuleVersion, validateProviderModuleSet} from './providerVersion';
 import {
   isLocalFileSourceUrl,
@@ -234,7 +235,9 @@ export class ExtensionManager {
             display_name: item.display_name,
             disabled: item.disabled || false,
             adult: item.adult === true,
+            ...(item.disableCache === true ? {disableCache: true} : {}),
             ...(capabilities ? {capabilities} : {}),
+            linkIdentity: parseLinkIdentity(item.linkIdentity),
             source: {author: activeSource.author, url: activeSource.url},
             version: item.version,
             icon: item.icon || '',
