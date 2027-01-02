@@ -69,6 +69,8 @@ import {
 import {isAdultProvider} from '../lib/providers/adultProvider';
 import {TVFocusable, TVFocusGuide, TVTouchable} from './tv';
 import {useTVFocusBorderColor} from '../lib/tv/useTVFocusBorderColor';
+import {sameEpisodeLink} from '../lib/utils/providerLinks';
+import {matchesHistoryTitle} from '../lib/player/historyTitles';
 import useContinueWatchingStore from '../lib/zustand/continueWatchingStore';
 import {
   EpisodeRange,
@@ -96,6 +98,7 @@ import {releaseTorrent} from '../lib/torrentOwnership';
 import {splitStreamTags} from '../lib/streamTags';
 import {
   TorrentDisabledError,
+  formatP2pText,
   isDummyTorrentLink,
   isTorrentStream,
   pickVideoFileIndex,
@@ -153,8 +156,8 @@ interface LastPlayed {
   title?: string;
 }
 
-const readProgress = (link: string): {position?: number; duration?: number} => {
-  return watchProgressStorage.getProgress(link) || {};
+const readProgress = (link: string, providerValue: string): {position?: number; duration?: number} => {
+  return watchProgressStorage.getProgress(link, providerValue) || {};
 };
 
 interface StickyMenuState {
@@ -439,11 +442,12 @@ const ServerRowItem = ({
   const colors = useM3Colors();
   const focusBorderColor = useTVFocusBorderColor();
   const {quality, tags} = splitStreamTags(item);
+  const serverLabel = formatP2pText(item.server || `Server ${index + 1}`);
   const subtitleCount = Array.isArray(item.subtitles)
     ? item.subtitles.length
     : 0;
   const metaParts = [
-    item.type ? item.type.toUpperCase() : undefined,
+    isTorrentStream(item) ? 'P2P' : item.type?.toUpperCase(),
     subtitleCount > 0
       ? `${subtitleCount} ${subtitleCount === 1 ? 'subtitle' : 'subtitles'}`
       : undefined,
@@ -459,7 +463,7 @@ const ServerRowItem = ({
       hasTVPreferredFocus={index === 0}
       registerScreenFocus={false}
       accessibilityRole="button"
-      accessibilityLabel={item.server || `Server ${index + 1}`}
+      accessibilityLabel={serverLabel}
       onFocus={() => setTvFocused(true)}
       onBlur={() => setTvFocused(false)}
       focusBorderColor={focusBorderColor}
@@ -484,7 +488,7 @@ const ServerRowItem = ({
             className="text-base capitalize font-bold flex-1"
             numberOfLines={1}
             style={{color: colors.onSurface}}>
-            {item.server || `Server ${index + 1}`}
+            {serverLabel}
           </Text>
           {quality ? (
             <View
@@ -954,6 +958,7 @@ const SeasonListContent: React.FC<SeasonListProps> = ({
       const downloads = Object.values(downloadsMap);
       const existing = findEpisodeDownload(downloads, {
         downloadId: baseDownloadId,
+        provider: providerValue,
         infoUrl: routeParams.link,
         link: episode.link,
         seasonTitle: activeSeason.title,
@@ -969,6 +974,7 @@ const SeasonListContent: React.FC<SeasonListProps> = ({
         existing?.id ||
         resolveEpisodeDownloadId(baseDownloadId, downloadsMap, {
           downloadId: baseDownloadId,
+          provider: providerValue,
           infoUrl: routeParams.link,
           link: episode.link,
           seasonTitle: activeSeason.title,
@@ -1048,13 +1054,13 @@ const SeasonListContent: React.FC<SeasonListProps> = ({
   const [progressVersion, setProgressVersion] = useState(0);
   const isCompleted = useCallback(
     (link: string) => {
-      const watchProgress = watchProgressStorage.getProgress(link);
+      const watchProgress = watchProgressStorage.getProgress(link, providerValue);
       if (!watchProgress || !watchProgress.duration) return false;
       const percentage =
         (watchProgress.position / watchProgress.duration) * 100;
       return percentage > 85;
     },
-    [progressVersion],
+    [progressVersion, providerValue],
   );
 
   // Memoized toggle sort order
@@ -1117,7 +1123,7 @@ const SeasonListContent: React.FC<SeasonListProps> = ({
         })
         .catch((error: any) => {
           console.error('Error fetching streams:', error);
-          const errorMessage = error?.message || 'Failed to load streams';
+          const errorMessage = formatP2pText(error?.message || 'Failed to load streams');
           Toast.show(errorMessage, Toast.SHORT);
         })
         .finally(() => {
@@ -1188,7 +1194,7 @@ const SeasonListContent: React.FC<SeasonListProps> = ({
         return stream.link;
       }
       if (isDummyTorrentLink(stream.link)) {
-        throw new Error('Invalid torrent link');
+        throw new Error('Invalid P2P link');
       }
       if (!settingsStorage.isTorrentEnabled()) {
         const allowed = await ensureTorrentEnabled('play');
@@ -1196,7 +1202,7 @@ const SeasonListContent: React.FC<SeasonListProps> = ({
           return null;
         }
       }
-      Toast.show('Loading torrent...', Toast.SHORT);
+      Toast.show('Loading P2P stream…', Toast.SHORT);
 
       // Only one torrent streams to the external player at a time.
       const previous = externalTorrentRef.current;
@@ -1227,7 +1233,7 @@ const SeasonListContent: React.FC<SeasonListProps> = ({
       });
       if (!resolved) {
         if (torrentCancelledRef.current) return null;
-        throw new Error('Failed to load torrent');
+        throw new Error('Could not load the P2P stream');
       }
       // External players give up on a stream that has no data yet, so the
       // first pieces are downloaded before the URL is handed over.
@@ -1333,6 +1339,7 @@ const SeasonListContent: React.FC<SeasonListProps> = ({
         Object.values(useDownloadsStore.getState().downloads),
         {
           downloadId,
+          provider: providerValue,
           infoUrl: routeParams.link,
           link,
           seasonTitle,
@@ -1457,7 +1464,7 @@ const SeasonListContent: React.FC<SeasonListProps> = ({
       markEpisodes([episode], true, episode);
     } else {
       if (!isAdultProvider(providerValue)) {
-        watchProgressStorage.setProgress(stickyMenu.link, 1, 1);
+        watchProgressStorage.setProgress(stickyMenu.link, 1, 1, providerValue);
       }
       setProgressVersion(version => version + 1);
       setStickyMenu({active: false});
@@ -1482,7 +1489,7 @@ const SeasonListContent: React.FC<SeasonListProps> = ({
       markEpisodes([episode], false, episode);
     } else {
       if (!isAdultProvider(providerValue)) {
-        watchProgressStorage.setProgress(stickyMenu.link, 0, 1);
+        watchProgressStorage.setProgress(stickyMenu.link, 0, 1, providerValue);
       }
       setProgressVersion(version => version + 1);
       setStickyMenu({active: false});
@@ -1957,11 +1964,11 @@ const SeasonListContent: React.FC<SeasonListProps> = ({
   );
 
   // Last played episode of this title, re-read whenever the screen regains focus.
+  const seriesEpisode = LinkList.find(group => group.directLinks?.length)?.directLinks?.[0]?.link;
   const syncedContinueEpisodeKey = useContinueWatchingStore(state => {
     const entry = state.items.find(
       item =>
-        item.infoUrl === routeParams.link &&
-        item.providerValue === providerValue &&
+        matchesHistoryTitle(item, providerValue, routeParams.link, seriesEpisode) &&
         item.episode?.link,
     );
     return entry
@@ -1979,8 +1986,7 @@ const SeasonListContent: React.FC<SeasonListProps> = ({
     // the local record, it is the newer one.
     const item = useContinueWatchingStore.getState().items.find(
       entry =>
-        entry.infoUrl === routeParams.link &&
-        entry.providerValue === providerValue &&
+        matchesHistoryTitle(entry, providerValue, routeParams.link, seriesEpisode) &&
         entry.episode?.link,
     );
     if (!item) return stored;
@@ -1994,7 +2000,7 @@ const SeasonListContent: React.FC<SeasonListProps> = ({
       link,
       title: item.episode.title,
     };
-  }, [lastPlayedKey, syncedContinueEpisodeKey, routeParams.link, providerValue]);
+  }, [lastPlayedKey, syncedContinueEpisodeKey, routeParams.link, providerValue, seriesEpisode]);
   const [lastPlayed, setLastPlayed] = useState<LastPlayed | null>(readLastPlayed);
   useEffect(() => {
     setLastPlayed(readLastPlayed());
@@ -2033,25 +2039,21 @@ const SeasonListContent: React.FC<SeasonListProps> = ({
       };
     }
     const index = lastPlayed
-      ? chronologicalSeasonItems.findIndex(
-          item => item.link === lastPlayed.link,
-        )
+      ? chronologicalSeasonItems.findIndex(item => sameEpisodeLink(item.link, lastPlayed.link, providerValue))
       : -1;
     if (index >= 0) {
       const item = chronologicalSeasonItems[index];
-      const {position = 0, duration = 0} = readProgress(item.link);
+      const {position = 0, duration = 0} = readProgress(item.link, providerValue);
       const fraction = duration > 0 ? position / duration : 0;
       if (fraction > 0.85) {
-        const next = chronologicalSeasonItems
-          .slice(index + 1)
-          .find(candidate => {
-            const progress = readProgress(candidate.link);
-            return !(
-              progress.duration &&
-              progress.position !== undefined &&
-              progress.position / progress.duration > 0.85
-            );
-          });
+        const next = chronologicalSeasonItems.slice(index + 1).find(candidate => {
+          const progress = readProgress(candidate.link, providerValue);
+          return !(
+            progress.duration &&
+            progress.position !== undefined &&
+            progress.position / progress.duration > 0.85
+          );
+        });
         return next ? {mode: 'next', title: next.title, link: next.link} : null;
       }
       return {
@@ -2071,7 +2073,7 @@ const SeasonListContent: React.FC<SeasonListProps> = ({
       };
     }
     return null;
-  }, [lastPlayed, lastSeason, progressVersion, chronologicalSeasonItems]);
+  }, [lastPlayed, lastSeason, progressVersion, chronologicalSeasonItems, providerValue]);
 
   const playLink = useCallback(
     (link: string) => {
@@ -2127,21 +2129,20 @@ const SeasonListContent: React.FC<SeasonListProps> = ({
     if (lastPlayed?.season && lastPlayed.season !== activeSeason?.title) return;
     setPendingResume(null);
     const index = chronologicalSeasonItems.findIndex(
-      item => item.link === pendingResume,
+      item => sameEpisodeLink(item.link, pendingResume, providerValue),
     );
     if (index < 0) {
       Toast.show('Episode not found in this season', Toast.SHORT);
       return;
     }
-    const {position = 0, duration = 0} = readProgress(pendingResume);
+    const {position = 0, duration = 0} = readProgress(pendingResume, providerValue);
     const next = chronologicalSeasonItems[index + 1];
     playLink(
-      duration > 0 && position / duration > 0.85 && next
-        ? next.link
-        : pendingResume,
+      duration > 0 && position / duration > 0.85 && next ? next.link : chronologicalSeasonItems[index].link,
     );
   }, [
     pendingResume,
+    providerValue,
     episodeLoading,
     lastPlayed,
     activeSeason?.title,

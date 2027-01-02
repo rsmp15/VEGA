@@ -31,7 +31,7 @@ jest.mock('../src/lib/zustand/downloadsStore', () => ({
 }));
 jest.mock('react-native-video', () => ({TextTrackType: {}}));
 
-import {useStream} from '../src/lib/hooks/useStream';
+import {getStreamQueryKey, useStream} from '../src/lib/hooks/useStream';
 import {
   NEXT_EPISODE_PREFETCH_SECONDS,
   shouldPrefetchNextEpisode,
@@ -39,9 +39,15 @@ import {
 } from '../src/lib/hooks/useNextEpisodePrefetch';
 import {canPromptWaf} from '../src/lib/services/wafSession';
 
-const params = {primaryTitle: 'Show', type: 'series', providerValue: 'source'};
-const episode1 = {link: 'https://provider.test/e1', title: 'Episode 1'};
-const episode2 = {link: 'https://provider.test/e2', title: 'Episode 2'};
+const episode1 = {id: 'series-id', link: 'https://provider.test/e1', title: 'Episode 1'};
+const episode2 = {id: 'series-id', link: 'https://provider.test/e2', title: 'Episode 2'};
+const params = {
+  primaryTitle: 'Show',
+  type: 'series',
+  providerValue: 'source',
+  episodeList: [episode1, episode2],
+  linkIndex: 0,
+};
 const server = ({link}: {link: string}) => ({
   server: 'Remote',
   link: `${link}.mp4`,
@@ -155,7 +161,7 @@ describe('useNextEpisodePrefetch', () => {
     jest.restoreAllMocks();
   });
 
-  it('opens a prefetched next episode without asking the provider again', async () => {
+  it('reuses the next episode prefetch even when the provider reused an episode ID', async () => {
     mockGetStream.mockImplementation(async ({link}) => [server({link})]);
     await mount();
     act(() => prefetch(100, 1500));
@@ -176,6 +182,27 @@ describe('useNextEpisodePrefetch', () => {
     await rerender();
     expect(mockGetStream).toHaveBeenCalledTimes(2);
     expect(streams.isLoading).toBe(false);
+    expect(streams.selectedStream).toEqual(server(episode2));
+  });
+
+  it('clears the previous source while a next episode with the same ID is loading', async () => {
+    let resolveNext!: (streams: ReturnType<typeof server>[]) => void;
+    mockGetStream.mockImplementation(({link}) =>
+      link === episode1.link
+        ? Promise.resolve([server(episode1)])
+        : new Promise(resolve => { resolveNext = resolve; }),
+    );
+    await mount();
+    expect(streams.selectedStream).toEqual(server(episode1));
+
+    active = episode2;
+    await rerender();
+    expect(streams.isLoading).toBe(true);
+    expect(streams.selectedStream.link).toBe('');
+    expect(mockGetStream).toHaveBeenLastCalledWith(expect.objectContaining({link: episode2.link}));
+
+    await act(async () => resolveNext([server(episode2)]));
+    await flush();
     expect(streams.selectedStream).toEqual(server(episode2));
   });
 
@@ -226,6 +253,40 @@ describe('useNextEpisodePrefetch', () => {
     expect(signal?.aborted).toBe(true);
   });
 
+  it('currently waits for the full server list when opening an episode during prefetch', async () => {
+    const first = server(episode2);
+    const second = {...first, server: 'Backup', link: `${episode2.link}-backup.mp4`};
+    let reportFirst!: () => void;
+    let finish!: (list: (typeof first)[]) => void;
+    mockGetStream.mockImplementation(({link, onStream}) => {
+      if (link !== episode2.link) return Promise.resolve([server(episode1)]);
+      reportFirst = () => onStream?.(first);
+      return new Promise(resolve => { finish = resolve; });
+    });
+
+    await mount();
+    await nearEnd();
+    expect(streams.selectedStream).toEqual(server(episode1));
+
+    active = episode2;
+    await rerender();
+    expect(mockGetStream).toHaveBeenCalledTimes(2);
+    expect(mockGetStream.mock.calls[1][0].onStream).toBeUndefined();
+
+    act(() => reportFirst());
+    await flush();
+    expect(streams.isLoading).toBe(true);
+    expect(streams.selectedStream.link).toBe('');
+    expect(client.getQueryData(getStreamQueryKey(episode2, params, 'test'))).toBeUndefined();
+
+    await act(async () => finish([first, second]));
+    await flush();
+    expect(streams.isLoading).toBe(false);
+    expect(streams.selectedStream).toEqual(first);
+    expect(streams.streamData).toEqual([first, second]);
+    expect(mockGetStream).toHaveBeenCalledTimes(2);
+  });
+
   it('stops a pending prefetch without retrying when the player closes', async () => {
     mockGetStream.mockImplementation(({link, signal}) =>
       link === episode2.link
@@ -258,7 +319,7 @@ describe('useNextEpisodePrefetch', () => {
 
     enabled = true;
     client.setQueryData(
-      ['stream', episode2.link, params.type, 'test'],
+      getStreamQueryKey(episode2, params, 'test'),
       [server(episode2)],
     );
     await rerender();

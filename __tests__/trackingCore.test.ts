@@ -409,6 +409,54 @@ describe('trakt client, credentials, oauth, and api', () => {
     });
   });
 
+  it('creates private Trakt lists, renames by ID and deletes only the selected list', async () => {
+    write('trakt:session', {access_token: 'token', username: 'viewer',
+      created_at: Date.now() / 1000, expires_in: 7200});
+    fetchMock.mockResolvedValueOnce(jsonResponse({name: 'Weekend', ids: {trakt: 7}}))
+      .mockResolvedValueOnce(jsonResponse({name: 'Later', ids: {trakt: 7}}))
+      .mockResolvedValueOnce(jsonResponse(undefined, 204));
+    const list = await trakt.changeList!({kind: 'create', name: 'Weekend'});
+    expect(list).toEqual({id: '7', name: 'Weekend'});
+    expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body))).toEqual({name: 'Weekend', privacy: 'private'});
+    await trakt.changeList!({kind: 'rename', list: list!, name: 'Later'});
+    await trakt.changeList!({kind: 'delete', list: list!});
+    expect(fetchMock.mock.calls.map(([url, options]) => [url, options?.method])).toEqual([
+      ['https://api.trakt.tv/users/me/lists', 'POST'],
+      ['https://api.trakt.tv/users/me/lists/7', 'PUT'],
+      ['https://api.trakt.tv/users/me/lists/7', 'DELETE'],
+    ]);
+  });
+
+  it('loads owned Trakt lists and adds a show to the selected list', async () => {
+    write('trakt:session', {access_token: 'token', username: 'viewer',
+      created_at: Date.now() / 1000, expires_in: 7200});
+    fetchMock.mockResolvedValueOnce(jsonResponse([{name: 'Weekend', ids: {trakt: 7}}]));
+    expect(await trakt.customLists!()).toEqual([{id: '7', name: 'Weekend'}]);
+    expect(fetchMock.mock.calls[0][0]).toBe('https://api.trakt.tv/users/me/lists');
+    fetchMock.mockResolvedValueOnce(jsonResponse({added: {shows: 1}}));
+    const target = {kind: 'series' as const, id: '42'};
+    expect(await trakt.addToList!(target, '7')).toBe('saved');
+    const [url, request] = fetchMock.mock.calls[1];
+    expect(url).toBe('https://api.trakt.tv/users/me/lists/7/items');
+    expect(JSON.parse(String(request?.body))).toEqual({shows: [{ids: {trakt: 42}}]});
+    fetchMock.mockResolvedValueOnce(jsonResponse({existing: {shows: 1}}));
+    expect(await trakt.addToList!(target, '7')).toBe('existing');
+    fetchMock.mockResolvedValueOnce(jsonResponse({not_found: {shows: [target]}}));
+    await expect(trakt.addToList!(target, '7')).rejects.toThrow('match');
+  });
+
+  it.each(['movie', 'series'] as const)('adds a %s to the Trakt watchlist', async kind => {
+    write('trakt:session', {access_token: 'token', username: 'viewer',
+      created_at: Date.now() / 1000, expires_in: 7200});
+    fetchMock.mockResolvedValue(jsonResponse({not_found: {}}));
+    await trakt.addToList!({kind, id: '42'});
+    const [url, request] = fetchMock.mock.calls[0];
+    expect(url).toBe('https://api.trakt.tv/sync/watchlist');
+    expect(JSON.parse(String(request?.body))).toEqual({
+      [kind === 'movie' ? 'movies' : 'shows']: [{ids: {trakt: 42}}],
+    });
+  });
+
   it('supports lookup, search, progress, setWatched, ratings, rate, and scrobble', async () => {
     const now = Math.floor(Date.now() / 1000);
     write('trakt:session', {
@@ -920,6 +968,53 @@ describe('anime list tracking', () => {
     }), true, undefined, expect.any(String));
   });
 
+  it('tracks exact offsets independently in combined mode and reviews uncertain offsets', async () => {
+    const services = [myAnimeList, aniList];
+    const content = {...showContent, isAnime: true, title: 'Split season'};
+    const item = {link: 'test', title: 'Episode 11', seasonNumber: 6, episodeNumber: 11};
+    for (const service of services) {
+      write(service.id + ':session', {name: 'viewer'});
+      setTitleEnabled(service, content, true);
+    }
+    setCombined(true);
+    const rows = [
+      {service: 'mal', target: 45, input: '1-', output: '1-'},
+      {service: 'anilist', target: 67, input: '2-12', output: '1-11'},
+    ];
+    const exact = {
+      myanimelist: mappings.convertEpisode(rows, 'mal', 11),
+      anilist: mappings.convertEpisode(rows, 'anilist', 11),
+    };
+    jest.spyOn(mappings, 'mappedAnime').mockReturnValue(true);
+    const lookup = jest.spyOn(mappings, 'mappedEpisodes').mockReturnValue(exact);
+    const mal = jest.spyOn(myAnimeList, 'setWatched').mockResolvedValue(undefined);
+    const ani = jest.spyOn(aniList, 'setWatched').mockResolvedValue(undefined);
+    const session = createPlayback(services, content, item);
+    session.progress(95, 100);
+    expect(session.needsConfirmation()).toBe(false);
+    expect(session.finish()).toEqual([]);
+    await Promise.all(services.map(drain));
+    expect(mal.mock.calls[0][0]).toMatchObject({id: '45', episode: {season: 1, episode: 11}});
+    expect(ani.mock.calls[0][0]).toMatchObject({id: '67', episode: {season: 1, episode: 10}});
+
+    const inferred = createPlayback(services, content, {link: 'test', title: 'S06E11'});
+    inferred.progress(95, 100);
+    expect(trackingChoices(inferred.finish())).toEqual([combinedAnime]);
+
+    lookup.mockReturnValueOnce({...exact, anilist: {id: '67', episode: 5, review: true}});
+    const uncertain = createPlayback(services, content, item);
+    uncertain.progress(95, 100);
+    expect(trackingChoices(uncertain.finish())).toEqual([combinedAnime]);
+
+    write(matchKey(aniList, {...content, mappingScope: '6:67:45'}), {...matchOne, id: '99'});
+    const override = createPlayback(services, content, item);
+    override.progress(95, 100);
+    expect(trackingChoices(override.finish())).toEqual([combinedAnime]);
+    await Promise.all(services.map(drain));
+    expect(mal).toHaveBeenCalledTimes(1);
+    expect(ani).toHaveBeenCalledTimes(1);
+  });
+
   it('reviews an incomplete pair once and queues complete pairs independently', async () => {
     const services = [myAnimeList, aniList];
     const content = {...showContent, isAnime: true};
@@ -1007,6 +1102,64 @@ describe('anime list tracking', () => {
     write('anime-only:anilist', false);
     expect(visibleFor(aniList, showContent)).toBe(true);
     expect(visibleFor(myAnimeList, showContent)).toBe(false);
+  });
+
+  it('appends to fresh AniList names and deletes by name', async () => {
+    write('anilist:session', {access_token: 'token', name: 'viewer', expires: Date.now() + 120000});
+    const settings = (...customLists: string[]) => ({mediaListOptions: {animeList: {customLists}}});
+    fetchMock.mockResolvedValueOnce(jsonResponse({data: {Viewer: settings('Old')}}))
+      .mockResolvedValueOnce(jsonResponse({data: {UpdateUser: settings('Old', 'New')}}))
+      .mockResolvedValueOnce(jsonResponse({data: {DeleteCustomList: {deleted: true}}}));
+    const list = await aniList.changeList!({kind: 'create', name: 'New'});
+    expect(list).toEqual({id: 'New', name: 'New'});
+    expect(JSON.parse(String(fetchMock.mock.calls[1][1]?.body)).variables).toEqual({names: ['Old', 'New']});
+    await aniList.changeList!({kind: 'delete', list: list!});
+    expect(JSON.parse(String(fetchMock.mock.calls[2][1]?.body)).variables).toEqual({name: 'New'});
+    expect(myAnimeList.changeList).toBeUndefined();
+  });
+
+  it('loads AniList custom lists and preserves existing memberships and status', async () => {
+    write('anilist:session', {access_token: 'token', name: 'viewer', expires: Date.now() + 120000});
+    const Viewer = {mediaListOptions: {animeList: {customLists: ['Favorites', 'Weekend']}}};
+    fetchMock.mockResolvedValueOnce(jsonResponse({data: {Viewer}}));
+    expect(await aniList.customLists!()).toEqual([
+      {id: 'Favorites', name: 'Favorites'}, {id: 'Weekend', name: 'Weekend'},
+    ]);
+    const target = {kind: 'series' as const, id: '42'};
+    const membership = (customLists: Record<string, boolean> | null) => jsonResponse({data: {
+      Viewer, Media: {mediaListEntry: customLists && {id: 1, customLists}},
+    }});
+    const saved = jsonResponse({data: {SaveMediaListEntry: {id: 1}}});
+    const lastVariables = () => JSON.parse(String(fetchMock.mock.calls.at(-1)?.[1]?.body)).variables;
+    fetchMock.mockResolvedValueOnce(membership({Favorites: true, Weekend: false})).mockResolvedValueOnce(saved);
+    expect(await aniList.addToList!(target, 'Weekend')).toBe('saved');
+    expect(lastVariables()).toEqual({id: 42, lists: ['Favorites', 'Weekend']});
+    fetchMock.mockResolvedValueOnce(membership(null)).mockResolvedValueOnce(saved);
+    expect(await aniList.addToList!(target, 'Weekend')).toBe('saved');
+    expect(lastVariables()).toEqual({id: 42, lists: ['Weekend'], status: 'PLANNING'});
+    fetchMock.mockClear().mockResolvedValueOnce(membership({Weekend: true}));
+    expect(await aniList.addToList!(target, 'Weekend')).toBe('existing');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    fetchMock.mockResolvedValueOnce(membership(null));
+    await expect(aniList.addToList!(target, 'Deleted')).rejects.toThrow('renamed or deleted');
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([aniList, myAnimeList])('adds new $name entries and preserves existing progress', async tracker => {
+    write(tracker.id + ':session', {access_token: 'token', name: 'viewer', expires: Date.now() + 120000});
+    const ani = tracker === aniList;
+    const target = {kind: 'series' as const, id: '42'};
+    fetchMock.mockResolvedValueOnce(jsonResponse(ani ? {data: {Media: {}}} : {}))
+      .mockResolvedValueOnce(jsonResponse(ani ? {data: {SaveMediaListEntry: {id: 1}}} : {}));
+    await expect(tracker.addToList!(target)).resolves.toBe('saved');
+    const body = String(fetchMock.mock.calls[1][1]?.body);
+    if (ani) expect(JSON.parse(body).variables).toEqual({id: 42, status: 'PLANNING'});
+    else expect(body).toContain('status=plan_to_watch');
+    fetchMock.mockClear().mockResolvedValue(jsonResponse(ani
+      ? {data: {Media: {mediaListEntry: {status: 'CURRENT', progress: 3}}}}
+      : {my_list_status: {status: 'watching', num_episodes_watched: 3}}));
+    await expect(tracker.addToList!(target)).resolves.toBe('existing');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it.each([aniList, myAnimeList])('updates $name status and preserves completed replays', async tracker => {

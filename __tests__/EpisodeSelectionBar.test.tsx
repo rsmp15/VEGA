@@ -1,6 +1,7 @@
 import React from 'react';
 import renderer, {act} from 'react-test-renderer';
 import {BackHandler, Clipboard, ToastAndroid} from 'react-native';
+import {Toast} from '../src/platform/feedback';
 
 jest.mock('@expo/vector-icons/MaterialCommunityIcons', () => 'Icon');
 jest.mock('../src/lib/tv/useTVFocusBorderColor', () => ({
@@ -137,7 +138,7 @@ describe('useEpisodeSelection', () => {
   let toast: jest.SpyInstance;
   beforeEach(() => {
     setString = jest.spyOn(Clipboard, 'setString').mockImplementation(() => {});
-    toast = jest.spyOn(ToastAndroid, 'show').mockImplementation(() => {});
+    toast = jest.spyOn(Toast, 'show').mockImplementation(() => {});
     setString.mockClear();
     toast.mockClear();
   });

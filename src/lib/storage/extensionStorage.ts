@@ -1,3 +1,5 @@
+import {syncCachePolicy} from '../providers/cachePolicy';
+import type {LinkIdentity} from '../utils/providerLinks';
 import {mainStorage} from './StorageService';
 import {sourceTokenStorage} from './sourceTokenStorage';
 import {
@@ -31,7 +33,9 @@ export interface ProviderExtension {
   icon: string;
   disabled: boolean;
   adult?: boolean;
+  disableCache?: boolean;
   capabilities?: ProviderCapability[];
+  linkIdentity?: LinkIdentity;
   type: 'global' | 'english' | 'india' | 'italy' | 'anime' | 'drama';
   installed: boolean;
   hasSettings?: boolean;
@@ -355,11 +359,9 @@ export class ExtensionStorage {
    * Get installed providers
    */
   getInstalledProviders(): ProviderExtension[] {
-    return (
-      mainStorage.getArray<ProviderExtension>(
-        ExtensionKeys.INSTALLED_PROVIDERS,
-      ) || []
-    );
+    const providers = mainStorage.getArray<ProviderExtension>(ExtensionKeys.INSTALLED_PROVIDERS) || [];
+    syncCachePolicy(providers);
+    return providers;
   }
 
   /**
@@ -367,6 +369,7 @@ export class ExtensionStorage {
    */
   setInstalledProviders(providers: ProviderExtension[]): void {
     mainStorage.setArray(ExtensionKeys.INSTALLED_PROVIDERS, providers);
+    syncCachePolicy(providers);
   }
 
   /**
@@ -398,10 +401,16 @@ export class ExtensionStorage {
       const available = availableByValue.get(provider.value);
       if (!available) return provider;
       const adult = available.adult === true;
-      // Capabilities must change atomically with the installed code.
-      if (adult === (provider.adult === true)) return provider;
+      // Older app builds did not retain link rules. Backfill only from
+      // the manifest matching the code the user already installed.
+      const linkIdentity = provider.linkIdentity ??
+        (available.version === provider.version ? available.linkIdentity : undefined);
+      const disableCache = available.version === provider.version
+        ? available.disableCache === true : provider.disableCache === true;
+      if (adult === (provider.adult === true) && linkIdentity === provider.linkIdentity &&
+          disableCache === (provider.disableCache === true)) return provider;
       changed = true;
-      return {...provider, adult};
+      return {...provider, adult, linkIdentity, disableCache};
     });
     if (changed) this.setInstalledProviders(updated);
   }
@@ -420,7 +429,9 @@ export class ExtensionStorage {
     if (existing) {
       // Update existing provider
       existing.version = provider.version;
+      existing.disableCache = provider.disableCache === true;
       existing.capabilities = provider.capabilities;
+      existing.linkIdentity = provider.linkIdentity;
       existing.source = provider.source;
       existing.hasSettings = provider.hasSettings ?? existing.hasSettings;
       existing.adult = provider.adult ?? existing.adult;
@@ -641,6 +652,7 @@ export class ExtensionStorage {
     });
 
     mainStorage.delete(ExtensionKeys.PROVIDER_SOURCES);
+    syncCachePolicy([]);
   }
 }
 

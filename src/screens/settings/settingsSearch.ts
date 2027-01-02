@@ -9,6 +9,7 @@ type SearchEntry = {
   standalone?: boolean;
   phoneOnly?: boolean;
   androidOnly?: boolean;
+  requiresPlayStoreP2pConsent?: boolean;
 };
 
 const ANDROID_ONLY_PLAYER_SETTINGS = new Set([
@@ -18,9 +19,9 @@ const ANDROID_ONLY_PLAYER_SETTINGS = new Set([
   'Ambient spread',
   'Ambient responsiveness',
   'Volume boost',
-  'Enable P2P torrents',
-  'Allow torrent seeding',
-  'Download full torrent',
+  'Dialogue boost',
+  'Stable volume',
+  'Detect chapters in online videos',
   'Forward buffer',
   'Back buffer',
   'Faster playback on slow servers',
@@ -28,13 +29,20 @@ const ANDROID_ONLY_PLAYER_SETTINGS = new Set([
 
 const entries: SearchEntry[] = [
   {label: 'DNS', page: 'Network', route: 'Settings', keywords: 'dns over https doh network', androidOnly: true},
-  {label: 'Route torrents via WARP', page: 'Network', route: 'Settings', keywords: 'warp torrent p2p socks5 vpn proxy network', androidOnly: true},
-  {label: 'Torrent WARP kill switch', page: 'Network', route: 'Settings', keywords: 'warp torrent kill switch leak ip vpn p2p block pause network', androidOnly: true},
   {label: 'Provider Manager', page: 'Provider tools', route: 'Extensions', keywords: 'extensions install sources repositories'},
   ...['Combine MAL & AniList', 'Automatic tracking', 'Require per-title opt-in', 'Confirm guessed episodes'].map(
     (label): SearchEntry => ({label, page: 'Social & Tracking', route: 'DiscordPresence', keywords: 'trakt anilist myanimelist mal anime tracking'}),
   ),
   {label: 'Social & Tracking', page: 'Social & Tracking', route: 'DiscordPresence', keywords: 'trakt anilist myanimelist mal anime tracking scrobble account login ratings history'},
+  {label: 'Watch history', page: 'Watch history', route: 'WatchHistory', keywords: 'history watched log episodes clear delete nsfw adult'},
+  ...['Record watch history', 'Record NSFW history'].map(
+    (label): SearchEntry => ({
+      label,
+      page: 'Watch history',
+      route: 'WatchHistory',
+      keywords: 'watch history log watched episodes nsfw adult 18+ clear delete',
+    }),
+  ),
   {
     label: 'Discord Presence',
     page: 'Social & Tracking',
@@ -101,7 +109,7 @@ const entries: SearchEntry[] = [
   {label: 'Bottom bar style', page: 'Appearance', route: 'Appearance', keywords: 'ios glass material navigation style', phoneOnly: true},
   {label: 'Hide glass bar on subpages', page: 'Appearance', route: 'Appearance', keywords: 'glass bottom bar navigation hide subpages detail pages', phoneOnly: true},
   ...['Preferences', 'Auto update providers', 'Hide NSFW providers', 'Hide NSFW from Continue Watching', 'Provider verification windows', 'Haptic feedback',
-    'Hold to preview', 'Hero Add to Library', 'Disable drawer', 'External downloader', 'Skip in-app webview', 'Excluded qualities',
+    'Hold to preview', 'Hero Add to Library', 'Swipe to open drawer', 'External downloader', 'Skip in-app webview', 'Excluded qualities',
     'TMDB API key', 'Download location', 'Reset download location', 'Connections per download',
     'Automatically try next server'].map(
     (label): SearchEntry => ({
@@ -112,7 +120,9 @@ const entries: SearchEntry[] = [
       keywords:
         label === 'Hold to preview'
           ? 'preview trailer gif video hold long press'
-          : undefined,
+          : label === 'Swipe to open drawer'
+            ? 'disable drawer gesture left edge provider menu'
+            : undefined,
       androidOnly: label === 'Connections per download',
     }),
   ),
@@ -121,20 +131,42 @@ const entries: SearchEntry[] = [
     'Ambient intensity', 'Ambient spread', 'Ambient responsiveness', 'External player',
     'Fallback to external player',
     'Notification media controls', 'Hide seek buttons', 'Seek interval', 'Auto play next episode',
-    'Show remaining time', 'Swipe gestures', 'Volume boost',
-    'Enable P2P torrents', 'Allow torrent seeding', 'Download full torrent',
+    'Show remaining time', 'Smart resume', 'Undo seek', 'Instant replay with subtitles', 'Show chapters', 'Swipe gestures', 'Swipe horizontally to seek', 'Swipe seek sensitivity', 'Extra dimming', 'Border opacity', 'Volume boost',
+    'Dialogue boost', 'Stable volume', 'Detect chapters in online videos',
     'Forward buffer', 'Back buffer', 'Faster playback on slow servers'].map(
     (label): SearchEntry => ({
       label,
       page: 'Player settings',
       route: 'PlayerSettings',
       keywords:
-        label === 'Enable P2P torrents' || label === 'Allow torrent seeding'
-          ? 'torrent p2p magnet seed leech upload ip privacy'
-          : undefined,
+        label === 'Stable volume'
+          ? 'reduce loud sounds night mode audio leveling compressor quiet dialogue loud explosions'
+          : label === 'Dialogue boost'
+            ? 'voice speech clarity audio'
+            : undefined,
       androidOnly: ANDROID_ONLY_PLAYER_SETTINGS.has(label),
     }),
   ),
+  {
+    label: 'Enable P2P',
+    page: 'Player settings',
+    route: 'PlayerSettings',
+    keywords: 'torrent p2p magnet seed leech upload ip privacy',
+    androidOnly: true,
+    requiresPlayStoreP2pConsent: true,
+  },
+  ...[
+    {label: 'Allow P2P seeding', keywords: 'torrent p2p magnet seed leech upload ip privacy'},
+    {label: 'Full P2P download', keywords: 'torrent p2p magnet buffer'},
+    {label: 'Route P2P traffic via WARP', keywords: 'warp torrent p2p socks5 vpn proxy network'},
+    {label: 'P2P WARP kill switch', keywords: 'warp torrent kill switch vpn p2p block pause network'},
+  ].map((entry): SearchEntry => ({
+    ...entry,
+    page: 'Player settings',
+    route: 'PlayerSettings',
+    androidOnly: true,
+    standalone: true,
+  })),
   {label: 'Auto-rotate', page: 'Player settings', route: 'PlayerSettings', keywords: 'auto rotate orientation portrait landscape', phoneOnly: true},
   ...['Ask for local file first', 'Always cast mode'].map(
     (label): SearchEntry => ({label, page: 'Player settings', route: 'PlayerSettings', phoneOnly: true}),
@@ -172,7 +204,7 @@ const entries: SearchEntry[] = [
 
 export function searchSettings(
   query: string,
-  platform: {isTV: boolean; isPlayStore: boolean; isIOS?: boolean},
+  platform: {isTV: boolean; isPlayStore: boolean; isIOS?: boolean; playStoreP2pUnlocked?: boolean},
 ) {
   const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
   if (!terms.length) return [];
@@ -182,6 +214,7 @@ export function searchSettings(
       entry =>
         !(entry.phoneOnly && platform.isTV) &&
         !(entry.standalone && platform.isPlayStore) &&
+        !(entry.requiresPlayStoreP2pConsent && platform.isPlayStore && !platform.playStoreP2pUnlocked) &&
         !(entry.androidOnly && platform.isIOS),
     )
     .map(entry => {

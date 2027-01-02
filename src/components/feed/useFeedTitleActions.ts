@@ -3,6 +3,8 @@ import ReactNativeHapticFeedback, {
   HapticFeedbackTypes,
 } from 'react-native-haptic-feedback';
 import type {FeedItem} from '../../lib/feed/feedTypes';
+import {externalContent} from '../../lib/library/externalContent';
+import type {Content} from '../../lib/tracking/types';
 import {
   canonicalAttachmentKeys,
   resolveExternalAttachment,
@@ -41,7 +43,10 @@ export function useFeedTitleActions(navigation: FeedNavigator) {
 
   const [attachTarget, setAttachTarget] = useState<ExternalListRouteContext>();
   const [menuTarget, setMenuTarget] = useState<ExternalListItem>();
-  const [saveDialogItem, setSaveDialogItem] = useState<WatchListItem>();
+  const [saveDialogItem, setSaveDialogItem] = useState<{
+    item: WatchListItem;
+    content?: Content;
+  }>();
 
   const installedProviderNames = useMemo(() => {
     const map = new Map<string, string>();
@@ -150,7 +155,13 @@ export function useFeedTitleActions(navigation: FeedNavigator) {
       if (attachment) {
         openAttachedInfo(routeItem, attachment);
       } else {
-        setAttachTarget(routeItem);
+        const {link, provider} = externalContent(feedItem.item);
+        navigation.navigate('Info', {
+          link,
+          provider,
+          poster: routeItem.poster,
+          externalItem: routeItem,
+        });
       }
     },
     [navigation, openAttachedInfo, resolveValidAttachment],
@@ -160,11 +171,16 @@ export function useFeedTitleActions(navigation: FeedNavigator) {
     (feedItem: FeedItem) => {
       triggerTick();
       if (feedItem.kind === 'library' || feedItem.kind === 'provider') {
-        setSaveDialogItem({
+        const item = {
           title: feedItem.title,
           poster: feedItem.poster || '',
           link: feedItem.link,
           provider: feedItem.provider,
+        };
+        setSaveDialogItem({
+          item,
+          content: feedItem.kind === 'provider' && feedItem.heroItem
+            ? {...externalContent(feedItem.heroItem), ...item} : undefined,
         });
         return;
       }
@@ -217,13 +233,20 @@ export function useFeedTitleActions(navigation: FeedNavigator) {
         );
       },
       onSaveToLibrary: () => {
-        if (!menuTarget || !menuAttachmentInfo.attachment) return;
-        setSaveDialogItem({
+        if (!menuTarget) return;
+        const content = externalContent(menuTarget);
+        const {attachment} = menuAttachmentInfo;
+        const item: WatchListItem = {
           title: menuTarget.title,
-          poster: menuAttachmentInfo.attachment.poster || menuTarget.poster || '',
-          link: menuAttachmentInfo.attachment.link,
-          provider: menuAttachmentInfo.attachment.provider,
-        });
+          poster: attachment?.poster || menuTarget.poster || '',
+          link: attachment?.link ?? content.link,
+          provider: attachment?.provider ?? content.provider,
+          ...(!attachment && {externalItem: toExternalRouteContext(menuTarget)}),
+        };
+        setSaveDialogItem({item, content: {
+          ...content, link: item.link,
+          provider: attachment?.provider ?? menuTarget.providerValue ?? content.provider,
+        }});
       },
       onRemoveAttachment: () => {
         if (!menuTarget) return;

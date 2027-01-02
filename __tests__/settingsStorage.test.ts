@@ -54,6 +54,7 @@ describe('settings defaults', () => {
   });
 
   it('keeps intentional default-off preferences disabled', () => {
+    expect(settingsStorage.isHorizontalSwipeSeekEnabled()).toBe(false);
     expect(settingsStorage.hideAdultProviders()).toBe(false);
     expect(settingsStorage.hideDownloadsTab()).toBe(false);
     expect(settingsStorage.showTabBarLabels()).toBe(false);
@@ -112,6 +113,16 @@ describe('settings defaults', () => {
 
     settingsStorage.setDownloadConcurrency(0);
     expect(settingsStorage.getDownloadConcurrency()).toBe(1);
+  });
+
+  it('saves swipe seek sensitivity in fifteen-second steps up to fifteen minutes', () => {
+    expect(settingsStorage.getHorizontalSwipeSeekSeconds()).toBe(120);
+    settingsStorage.setHorizontalSwipeSeekSeconds(887);
+    expect(settingsStorage.getHorizontalSwipeSeekSeconds()).toBe(885);
+    settingsStorage.setHorizontalSwipeSeekSeconds(900);
+    expect(mockNumberValues.get(SettingsKeys.HORIZONTAL_SWIPE_SEEK_SECONDS)).toBe(900);
+    settingsStorage.setHorizontalSwipeSeekSeconds(1200);
+    expect(settingsStorage.getHorizontalSwipeSeekSeconds()).toBe(900);
   });
 
   it('defaults the seek interval to ten seconds', () => {
@@ -258,7 +269,7 @@ describe('settings defaults', () => {
     settingsStorage.setPlayerControlLayout(layout);
     expect(settingsStorage.getPlayerControlLayout()).toEqual(layout);
     mockStringValues.set(SettingsKeys.PLAYER_CONTROL_LAYOUT, '{broken');
-    expect(settingsStorage.getPlayerControlLayout().top).toEqual(['sleep', 'lock', 'cast', 'decoder']);
+    expect(settingsStorage.getPlayerControlLayout().top).toEqual(['lock', 'cast', 'settings']);
   });
 
   it('remembers a playback speed from the picker list', () => {
@@ -271,6 +282,16 @@ describe('settings defaults', () => {
   it.each([0.25, 0.3, 0.75, 1.1, 1.35, 1.95, 2])('persists stepped playback speed %s', speed => {
     settingsStorage.setPlaybackSpeed(speed);
     expect(settingsStorage.getPlaybackSpeed()).toBe(speed);
+  });
+
+  it('keeps title playback speeds separate from the global default', () => {
+    settingsStorage.setPlaybackSpeed(1.25);
+    settingsStorage.setPlaybackSpeed(1.5, 'show-a');
+    settingsStorage.setPlaybackSpeed(0.75, 'show-b');
+    expect(settingsStorage.getPlaybackSpeed('show-a')).toBe(1.5);
+    expect(settingsStorage.getPlaybackSpeed('show-b')).toBe(0.75);
+    expect(settingsStorage.getPlaybackSpeed('show-c')).toBe(1.25);
+    expect(settingsStorage.getPlaybackSpeed()).toBe(1.25);
   });
 
   it('ignores playback speeds that the picker does not offer', () => {

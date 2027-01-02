@@ -1,6 +1,7 @@
 import {afterEach, beforeEach, describe, expect, it, jest} from '@jest/globals';
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 import React from 'react';
+import {RefreshControl, Share} from 'react-native';
 import renderer, {act} from 'react-test-renderer';
 
 jest.mock('../src/lib/uriPermission', () => ({
@@ -11,6 +12,7 @@ const mockNavigate = jest.fn();
 const mockParentNavigate = jest.fn();
 const mockGetSearchPosts = jest.fn<(...args: any[]) => Promise<any[]>>();
 const mockShowAppDialog = jest.fn();
+const mockRemoveTraktItems = jest.fn(async (..._args: unknown[]) => {});
 const mockFetchConnectedList = jest.fn<(...args: any[]) => Promise<any>>();
 const mockFetchImportedList = jest.fn<(...args: any[]) => Promise<any>>();
 const mockPreviewAndResolveImport = jest.fn<(...args: any[]) => Promise<any>>();
@@ -233,6 +235,8 @@ jest.mock('../src/lib/services/ProviderManager', () => ({
   },
 }));
 jest.mock('../src/lib/library/externalListApi', () => ({
+  traktRemovalPath: (tab: {id: string}) => tab.id === 'watchlist' ? 'sync/watchlist/remove' : undefined,
+  removeTraktItems: (...args: unknown[]) => mockRemoveTraktItems(...args),
   fetchConnectedList: (...args: any[]) => mockFetchConnectedList(...args),
   fetchImportedList: (...args: any[]) => mockFetchImportedList(...args),
   fetchLazyExternalTab: jest.fn(async () => []),
@@ -250,6 +254,7 @@ import useLocalContentStore from '../src/lib/zustand/localContentStore';
 import {localContentLink} from '../src/lib/localContent/library';
 import {releasePersistableUriPermission} from '../src/lib/uriPermission';
 import Library from '../src/screens/Library';
+import {TrackerLogo} from '../src/components/tracking/TrackerLogo';
 
 const flush = () => act(async () => {
   await new Promise(resolve => setTimeout(resolve, 25));
@@ -265,9 +270,11 @@ const textOf = (node: any): string => {
 describe('External DB lists UI in Library and Info menus', () => {
   let client: QueryClient;
   let tree: renderer.ReactTestRenderer | undefined;
+  let shareSpy: jest.SpiedFunction<typeof Share.share>;
 
   beforeEach(() => {
     jest.clearAllMocks();
+    shareSpy = jest.spyOn(Share, 'share').mockResolvedValue({action: Share.sharedAction});
     mockTrackingStore.clear();
     mockMainStore.clear();
     __resetTrackingStorageForTests();
@@ -298,6 +305,7 @@ describe('External DB lists UI in Library and Info menus', () => {
   });
 
   afterEach(() => {
+    shareSpy.mockRestore();
     if (tree) {
       const mounted = tree;
       tree = undefined;
@@ -362,6 +370,127 @@ describe('External DB lists UI in Library and Info menus', () => {
     expect(button('All, 0 titles').accessibilityState.selected).toBe(true);
     act(() => useLocalContentStore.getState().saveTitles([title]));
     expect(button('Local, 1 titles').accessibilityState.selected).toBe(false);
+  });
+
+  it('selects Trakt titles and removes them only after confirmation', async () => {
+    mockTrackingStore.set('trakt:session', JSON.stringify({username: 'alice', access_token: 'tok',
+      created_at: Date.now() / 1000, expires_in: 3600}));
+    __resetTraktAuthForTests();
+    useExternalListStore.getState().setActiveSource({type: 'connected', service: 'trakt'});
+    const items = ['Arrival', 'Severance'].map((title, index) => ({
+      title, key: title, service: 'trakt', kind: index ? 'series' : 'movie', remoteId: String(index + 1),
+    }));
+    const watchlist = {id: 'watchlist', name: 'Watchlist', items};
+    mockFetchConnectedList.mockResolvedValue({tabs: [watchlist, {id: 'watched', name: 'Watched', items}],
+      defaultTabId: 'watchlist'});
+    await act(async () => {
+      tree = renderer.create(<QueryClientProvider client={client}><Library/></QueryClientProvider>);
+    });
+    await flush();
+    const button = (label: string) => tree!.root.findAllByProps({accessibilityLabel: label})[0];
+    expect(tree!.root.findAllByProps({accessibilityLabel: 'Refresh list'})).toHaveLength(0);
+    for (const label of ['Manage Trakt lists', 'Select items', 'Share list']) {
+      const target = button(label);
+      expect(target.props.style).toMatchObject({
+        backgroundColor: '#222222',
+        borderRadius: 18,
+        height: 36,
+        width: 36,
+      });
+      expect(target.findByType('MaterialCommunityIcons' as any).props.color).toBe('#aabbcc');
+    }
+    await act(async () => button('Share list').props.onPress());
+    expect(shareSpy).toHaveBeenCalledWith({
+      title: 'Trakt · Watchlist',
+      message: 'https://trakt.tv/users/alice/watchlist',
+    });
+    const card = tree!.root.findAll(
+      node =>
+        !!node.props.onLongPress &&
+        (node.props.accessibilityLabel?.includes('Arrival') ||
+          textOf(node).includes('Arrival')),
+    )[0];
+    act(() => card.props.onLongPress());
+    expect(textOf(tree!.toJSON())).toContain('1 selected');
+    act(() => button('Select all').props.onPress());
+    act(() => button('Remove selected titles').props.onPress());
+    expect(mockRemoveTraktItems).not.toHaveBeenCalled();
+    const dialog = mockShowAppDialog.mock.calls.at(-1)![0] as {actions: {onPress: () => void}[]};
+    await act(async () => dialog.actions[1].onPress());
+    await flush();
+    expect(mockRemoveTraktItems).toHaveBeenCalledWith('alice', watchlist, items);
+    act(() => button('Watched').props.onPress());
+    expect(button('Select items')).toBeUndefined();
+  });
+
+  it('hides Share list on local Library, warns before sharing private Trakt lists, and enables pull-to-refresh on empty external lists', async () => {
+    await act(async () => {
+      tree = renderer.create(<QueryClientProvider client={client}><Library /></QueryClientProvider>);
+    });
+    expect(tree!.root.findAllByProps({accessibilityLabel: 'Share list'})).toHaveLength(0);
+    expect(tree!.root.findAllByProps({accessibilityLabel: 'Refresh list'})).toHaveLength(0);
+    act(() => tree!.unmount());
+    tree = undefined;
+
+    mockTrackingStore.set('trakt:session', JSON.stringify({
+      username: 'alice',
+      access_token: 'tok',
+      created_at: Date.now() / 1000,
+      expires_in: 3600,
+    }));
+    __resetTraktAuthForTests();
+    useExternalListStore.getState().setActiveSource({type: 'connected', service: 'trakt'});
+    mockFetchConnectedList.mockResolvedValue({
+      tabs: [{
+        id: 'list:weekend',
+        name: 'Weekend',
+        items: [],
+        shareUrl: 'https://trakt.tv/users/alice-slug/lists/weekend',
+        privacy: 'private',
+      }],
+      defaultTabId: 'list:weekend',
+    });
+    await act(async () => {
+      tree = renderer.create(<QueryClientProvider client={client}><Library /></QueryClientProvider>);
+    });
+    await flush();
+
+    expect(tree!.root.findAllByType(RefreshControl)).toHaveLength(1);
+    const shareButton = tree!.root.findAllByProps({accessibilityLabel: 'Share list'})[0];
+    act(() => shareButton.props.onPress());
+    expect(shareSpy).not.toHaveBeenCalled();
+    const dialog = mockShowAppDialog.mock.calls.at(-1)![0] as {
+      title: string;
+      actions: {label: string; onPress?: () => void}[];
+    };
+    expect(dialog.title).toMatch(/private/i);
+    await act(async () => dialog.actions[1].onPress!());
+    expect(shareSpy).toHaveBeenCalledWith({
+      title: 'Trakt · Weekend',
+      message: 'https://trakt.tv/users/alice-slug/lists/weekend',
+    });
+  });
+
+  it('shows the MyAnimeList icon with a MAL accessibility label in the Library header', async () => {
+    mockTrackingStore.set('myanimelist:session', JSON.stringify({
+      access_token: 'mal-tok',
+      expires_in: 3600,
+      expires: Date.now() + 3600_000,
+      name: 'bob',
+    }));
+    useExternalListStore.getState().setActiveSource({type: 'connected', service: 'myanimelist'});
+    mockFetchConnectedList.mockResolvedValue({
+      tabs: [{id: '__all__', name: 'All', count: 0, items: []}],
+      defaultTabId: '__all__',
+    });
+    await act(async () => {
+      tree = renderer.create(<QueryClientProvider client={client}><Library /></QueryClientProvider>);
+    });
+    await flush();
+
+    const selector = tree!.root.findAllByProps({accessibilityLabel: 'Library source: MAL. Switch source'})[0];
+    expect(selector.findByType(TrackerLogo).props.id).toBe('myanimelist');
+    expect(textOf(selector)).toBe('MAL');
   });
 
   it('switches library source via header selector, hides + New on external tabs, attaches provider, and supports changing/removing via long press', async () => {
@@ -613,11 +742,18 @@ describe('External DB lists UI in Library and Info menus', () => {
     expect(tree!.root.findAllByProps({accessibilityLabel: 'All, 1 titles'}).length).toBeGreaterThan(0);
     expect(tree!.root.findAllByProps({accessibilityLabel: 'Movies, 1 titles'}).length).toBeGreaterThan(0);
     expect(tree!.root.findAllByProps({accessibilityLabel: 'Library source: Top Picks. Switch source'}).length).toBeGreaterThan(0);
+    expect(tree!.root.findAllByProps({accessibilityLabel: 'Refresh list'})).toHaveLength(0);
+    await act(async () => {
+      tree!.root.findAllByProps({accessibilityLabel: 'Share list'})[0].props.onPress();
+    });
+    expect(shareSpy).toHaveBeenCalledWith({
+      title: 'Top Picks',
+      message: 'https://trakt.tv/users/alice/lists/top-picks',
+    });
   });
 
-  it('offers external link, share, Change linked source, and Unlink source in Info metadata dialogs when provided', async () => {
+  it('offers external link, Change linked source, and Unlink source in Info metadata dialogs when provided', async () => {
     const onOpenExternal = jest.fn();
-    const onShareTitle = jest.fn();
     const onChange = jest.fn();
     const onUnlink = jest.fn();
     const onClose = jest.fn();
@@ -633,7 +769,6 @@ describe('External DB lists UI in Library and Info menus', () => {
           link="https://p1/show"
           externalServiceLabel="AniList"
           onOpenExternal={onOpenExternal}
-          onShareTitle={onShareTitle}
           onChangeLinkedSource={onChange}
           onUnlinkSource={onUnlink}
         />,
@@ -647,12 +782,6 @@ describe('External DB lists UI in Library and Info menus', () => {
     });
     expect(onOpenExternal).toHaveBeenCalledTimes(1);
 
-    await act(async () => {
-      providerTree.root
-        .findAllByProps({accessibilityLabel: 'Share title'})[0]
-        .props.onPress();
-    });
-    expect(onShareTitle).toHaveBeenCalledTimes(1);
 
     await act(async () => {
       providerTree.root
@@ -665,7 +794,7 @@ describe('External DB lists UI in Library and Info menus', () => {
       providerTree.root.findAllByProps({accessibilityLabel: 'Unlink source'})[0].props.onPress();
     });
     expect(onUnlink).toHaveBeenCalledTimes(1);
-    expect(onClose).toHaveBeenCalledTimes(4);
+    expect(onClose).toHaveBeenCalledTimes(3);
     act(() => providerTree.unmount());
 
     let localTree!: renderer.ReactTestRenderer;
@@ -684,7 +813,6 @@ describe('External DB lists UI in Library and Info menus', () => {
           }}
           externalServiceLabel="AniList"
           onOpenExternal={onOpenExternal}
-          onShareTitle={onShareTitle}
           onChangeLinkedSource={onChange}
           onUnlinkSource={onUnlink}
         />,
@@ -698,12 +826,6 @@ describe('External DB lists UI in Library and Info menus', () => {
     });
     expect(onOpenExternal).toHaveBeenCalledTimes(2);
 
-    await act(async () => {
-      localTree.root
-        .findAllByProps({accessibilityLabel: 'Share title'})[0]
-        .props.onPress();
-    });
-    expect(onShareTitle).toHaveBeenCalledTimes(2);
 
     await act(async () => {
       localTree.root
@@ -711,7 +833,7 @@ describe('External DB lists UI in Library and Info menus', () => {
         .props.onPress();
     });
     expect(onChange).toHaveBeenCalledTimes(2);
-    expect(onClose).toHaveBeenCalledTimes(7);
+    expect(onClose).toHaveBeenCalledTimes(5);
     act(() => localTree.unmount());
   });
 });

@@ -75,9 +75,12 @@ import {
   fetchConnectedList,
   fetchImportedList,
   fetchLazyExternalTab,
+  removeTraktItems,
+  traktRemovalPath,
   previewAndResolveImport,
 } from '../src/lib/library/externalListApi';
-import {externalItemKey, importedForProvider} from '../src/lib/library/externalListTypes';
+import {externalItemKey, importedForProvider, indexProviderImports} from '../src/lib/library/externalListTypes';
+import {resolveExternalListShareTarget} from '../src/lib/library/externalListShare';
 import {aniList, myAnimeList} from '../src/lib/tracking/anime';
 import {trakt} from '../src/lib/tracking/trakt';
 import {__resetTraktAuthForTests} from '../src/lib/tracking/trakt/auth';
@@ -412,7 +415,13 @@ describe('external list APIs', () => {
         ]);
       }
       if (url.includes('users/me/lists')) {
-        return jsonResponse([{name: 'Sci-Fi', item_count: 1, ids: {trakt: 55, slug: 'sci-fi'}}]);
+        return jsonResponse([{
+          name: 'Sci-Fi',
+          item_count: 1,
+          privacy: 'private',
+          ids: {trakt: 55, slug: 'sci-fi'},
+          user: {username: 'Alice', ids: {slug: 'alice-slug'}},
+        }]);
       }
       if (url.includes('users/likes/lists')) return jsonResponse([]);
       return jsonResponse([], 404);
@@ -427,9 +436,28 @@ describe('external list APIs', () => {
     );
 
     const lazyTab = data.tabs[2];
+    expect(data.tabs[0].shareUrl).toBe('https://trakt.tv/users/alice-slug/watchlist');
+    expect(data.tabs[1].shareUrl).toBe('https://trakt.tv/users/alice-slug/history');
+    expect(lazyTab.shareUrl).toBe('https://trakt.tv/users/alice-slug/lists/sci-fi');
+    expect(lazyTab.privacy).toBe('private');
     expect(lazyTab.lazyLoader).toBeDefined();
     const lazyItems = await fetchLazyExternalTab(lazyTab.lazyLoader!);
     expect(lazyItems.map(i => i.title)).toEqual(['Arrival']);
+    expect(traktRemovalPath(data.tabs[1])).toBeUndefined();
+    expect(traktRemovalPath({id: 'liked:abc', name: 'Liked',
+      lazyLoader: {kind: 'trakt-user-list', listId: 'abc'}})).toBeUndefined();
+    expect(traktRemovalPath({id: 'favorites', name: 'Favorites'})).toBe('sync/favorites/remove');
+    await expect(removeTraktItems('bob', lazyTab, lazyItems)).rejects.toThrow('Reopen');
+    fetchMock.mockResolvedValueOnce(jsonResponse({deleted: {movies: 1, shows: 1}}));
+    await removeTraktItems('alice', data.tabs[0], [...data.tabs[0].items!, ...lazyItems]);
+    const [url, options] = fetchMock.mock.calls.at(-1)!;
+    expect(url).toBe('https://api.trakt.tv/sync/watchlist/remove');
+    expect(JSON.parse(String(options?.body))).toEqual({
+      movies: [{ids: {trakt: 300}}], shows: [{ids: {trakt: 100}}],
+    });
+    fetchMock.mockResolvedValueOnce(jsonResponse({deleted: {movies: 0}}));
+    await expect(removeTraktItems('alice', lazyTab, lazyItems)).rejects.toThrow('confirm every removal');
+    expect(fetchMock.mock.calls.at(-1)?.[0]).toBe('https://api.trakt.tv/users/me/lists/sci-fi/items/remove');
   });
 
   it('previews public Trakt list with All, Movies, and Shows tabs when mixed', async () => {
@@ -453,6 +481,232 @@ describe('external list APIs', () => {
     );
     expect(preview.configDraft.name).toBe('Top Picks');
     expect(preview.initialData.tabs.map(t => t.name)).toEqual(['All', 'Movies', 'Shows']);
+    expect(preview.initialData.tabs.every(t => t.shareUrl === 'https://trakt.tv/users/alice/lists/top-picks')).toBe(true);
+  });
+
+  it('resolves share targets for connected and imported lists and round-trips URLs through parser', () => {
+    expect(resolveExternalListShareTarget({activeSource: {type: 'local'}})).toBeUndefined();
+
+    const traktWatchlist = resolveExternalListShareTarget({
+      activeSource: {type: 'connected', service: 'trakt'},
+      connectedAccount: 'alice',
+      activeTab: {id: 'watchlist', name: 'Watchlist'},
+    });
+    expect(traktWatchlist).toEqual({
+      title: 'Trakt · Watchlist',
+      url: 'https://trakt.tv/users/alice/watchlist',
+      privacy: undefined,
+    });
+    expect(parseExternalListInput('trakt', traktWatchlist!.url).target).toEqual({
+      type: 'trakt-user',
+      username: 'alice',
+    });
+
+    expect(resolveExternalListShareTarget({
+      activeSource: {type: 'connected', service: 'trakt'},
+      connectedAccount: 'alice',
+      activeTab: {id: 'favorites', name: 'Favorites'},
+    })).toEqual({
+      title: 'Trakt · Favorites',
+      url: 'https://trakt.tv/users/alice/favorites',
+      privacy: undefined,
+    });
+
+    expect(resolveExternalListShareTarget({
+      activeSource: {type: 'connected', service: 'trakt'},
+      connectedAccount: 'alice',
+      activeTab: {id: 'watched', name: 'Watched'},
+    })).toEqual({
+      title: 'Trakt · Watched',
+      url: 'https://trakt.tv/users/alice/history',
+      privacy: undefined,
+    });
+
+    const traktPersonal = resolveExternalListShareTarget({
+      activeSource: {type: 'connected', service: 'trakt'},
+      connectedAccount: 'alice',
+      activeTab: {
+        id: 'list:weekend',
+        name: 'Weekend',
+        privacy: 'private',
+        lazyLoader: {kind: 'trakt-my-list', listId: 'weekend'},
+      },
+    });
+    expect(traktPersonal).toEqual({
+      title: 'Trakt · Weekend',
+      url: 'https://trakt.tv/users/alice/lists/weekend',
+      privacy: 'private',
+    });
+    expect(parseExternalListInput('trakt', traktPersonal!.url).target).toEqual({
+      type: 'trakt-user-list',
+      username: 'alice',
+      listSlug: 'weekend',
+    });
+
+    expect(resolveExternalListShareTarget({
+      activeSource: {type: 'connected', service: 'trakt'},
+      connectedAccount: 'alice',
+      activeTab: {
+        id: 'liked:99',
+        name: 'Curated',
+        lazyLoader: {kind: 'trakt-public-list', listId: '99'},
+      },
+    })).toEqual({
+      title: 'Trakt · Curated',
+      url: 'https://trakt.tv/lists/99',
+      privacy: undefined,
+    });
+
+    expect(resolveExternalListShareTarget({
+      activeSource: {type: 'connected', service: 'anilist'},
+      connectedAccount: 'carol',
+      activeTab: {id: '__all__', name: 'All'},
+    })).toEqual({
+      title: 'AniList',
+      url: 'https://anilist.co/user/carol/animelist',
+      privacy: undefined,
+    });
+
+    const anilistCustom = resolveExternalListShareTarget({
+      activeSource: {type: 'connected', service: 'anilist'},
+      connectedAccount: 'carol',
+      activeTab: {id: 'Top Picks', name: 'Top Picks'},
+    });
+    expect(anilistCustom).toEqual({
+      title: 'AniList · Top Picks',
+      url: 'https://anilist.co/user/carol/animelist/Top%20Picks',
+      privacy: undefined,
+    });
+    expect(parseExternalListInput('anilist', anilistCustom!.url).target).toEqual({
+      type: 'anilist-user',
+      username: 'carol',
+      listFilter: 'Top Picks',
+    });
+
+    expect(resolveExternalListShareTarget({
+      activeSource: {type: 'connected', service: 'myanimelist'},
+      connectedAccount: 'bob',
+      activeTab: {id: '__all__', name: 'All'},
+    })).toEqual({
+      title: 'MyAnimeList',
+      url: 'https://myanimelist.net/animelist/bob',
+      privacy: undefined,
+    });
+
+    const malWatching = resolveExternalListShareTarget({
+      activeSource: {type: 'connected', service: 'myanimelist'},
+      connectedAccount: 'bob',
+      activeTab: {id: 'Watching', name: 'Watching'},
+    });
+    expect(malWatching).toEqual({
+      title: 'MyAnimeList · Watching',
+      url: 'https://myanimelist.net/animelist/bob?status=1',
+      privacy: undefined,
+    });
+    expect(parseExternalListInput('myanimelist', malWatching!.url).target).toEqual({
+      type: 'mal-user',
+      username: 'bob',
+    });
+
+    expect(resolveExternalListShareTarget({
+      activeSource: {type: 'imported', id: 'imp-trakt-user'},
+      importedConfig: {
+        id: 'imp-trakt-user',
+        service: 'trakt',
+        name: 'alice (Trakt)',
+        target: {type: 'trakt-user', username: 'alice'},
+        createdAt: 1,
+      },
+      activeTab: {
+        id: 'list:sci-fi',
+        name: 'Sci-Fi',
+        lazyLoader: {kind: 'trakt-user-list', username: 'alice', listId: 'sci-fi'},
+      },
+    })).toEqual({
+      title: 'alice (Trakt) · Sci-Fi',
+      url: 'https://trakt.tv/users/alice/lists/sci-fi',
+      privacy: undefined,
+    });
+
+    expect(resolveExternalListShareTarget({
+      activeSource: {type: 'imported', id: 'imp-trakt-list'},
+      importedConfig: {
+        id: 'imp-trakt-list',
+        service: 'trakt',
+        name: 'Top Picks',
+        target: {type: 'trakt-user-list', username: 'alice', listSlug: 'top-picks'},
+        createdAt: 1,
+      },
+      activeTab: {id: 'movies', name: 'Movies'},
+    })).toEqual({
+      title: 'Top Picks',
+      url: 'https://trakt.tv/users/alice/lists/top-picks',
+      privacy: undefined,
+    });
+
+    expect(resolveExternalListShareTarget({
+      activeSource: {type: 'imported', id: 'imp-trakt-id'},
+      importedConfig: {
+        id: 'imp-trakt-id',
+        service: 'trakt',
+        name: 'Staff Picks',
+        target: {type: 'trakt-list-id', listId: '98765'},
+        createdAt: 1,
+      },
+      activeTab: {id: '__all__', name: 'All'},
+    })).toEqual({
+      title: 'Staff Picks',
+      url: 'https://trakt.tv/lists/98765',
+      privacy: undefined,
+    });
+
+    expect(resolveExternalListShareTarget({
+      activeSource: {type: 'imported', id: 'imp-ani'},
+      importedConfig: {
+        id: 'imp-ani',
+        service: 'anilist',
+        name: 'Carol · Favorites',
+        target: {type: 'anilist-user', username: 'carol', listFilter: 'Favorites'},
+        createdAt: 1,
+      },
+      activeTab: {id: 'Favorites', name: 'Favorites'},
+    })).toEqual({
+      title: 'Carol · Favorites · Favorites',
+      url: 'https://anilist.co/user/carol/animelist/Favorites',
+      privacy: undefined,
+    });
+
+    expect(resolveExternalListShareTarget({
+      activeSource: {type: 'imported', id: 'imp-ani-all'},
+      importedConfig: {
+        id: 'imp-ani-all',
+        service: 'anilist',
+        name: 'Carol',
+        target: {type: 'anilist-user', username: 'carol'},
+        createdAt: 1,
+      },
+      activeTab: {id: '__all__', name: 'All'},
+    })).toEqual({
+      title: 'Carol',
+      url: 'https://anilist.co/user/carol/animelist',
+      privacy: undefined,
+    });
+
+    expect(resolveExternalListShareTarget({
+      activeSource: {type: 'imported', id: 'imp-mal'},
+      importedConfig: {
+        id: 'imp-mal',
+        service: 'myanimelist',
+        name: 'Bob (MAL)',
+        target: {type: 'mal-user', username: 'bob'},
+        createdAt: 1,
+      },
+      activeTab: {id: 'Completed', name: 'Completed'},
+    })).toEqual({
+      title: 'Bob (MAL) · Completed',
+      url: 'https://myanimelist.net/animelist/bob?status=2',
+      privacy: undefined,
+    });
   });
 });
 
@@ -499,6 +753,16 @@ describe('externalListStore & tracker linking', () => {
       service: 'trakt', kind: 'series', remoteId: '77', imdbId: 'tt123', tmdbId: 42,
     });
     expect(importedForProvider(records, 'other', 'show')).toBeUndefined();
+    const lookup = indexProviderImports({
+      ...records,
+      'tmdb:series:15': {...record, attachedAt: 0},
+      'tmdb:series:16': {...record, provider: 'local'},
+      'tmdb:series:17': {...record, provider: 'other'},
+    });
+    expect(lookup('p', 'show')).toEqual(importedForProvider(records, 'p', 'show'));
+    expect(lookup('other', 'show')?.tmdbId).toBe(17);
+    expect(lookup('local', 'show')).toBeUndefined();
+    expect(lookup('p', 'other')).toBeUndefined();
   });
 
   it('attaches items and seeds tracker match without bypassing per-title opt-in', () => {

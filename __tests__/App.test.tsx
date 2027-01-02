@@ -104,6 +104,36 @@ jest.mock('../src/lib/services/otaUpdateService', () => ({}));
 jest.mock('../src/lib/remote/vegaCastService', () => ({}));
 jest.mock('../src/lib/downloadReconciliation', () => ({}));
 jest.mock('../src/lib/sync/syncService', () => ({}));
+jest.mock('react-native-mmkv-storage', () => {
+  const createStore = () => ({
+    getString: jest.fn(() => undefined),
+    setString: jest.fn(),
+    getBool: jest.fn(() => false),
+    setBool: jest.fn(),
+    getInt: jest.fn(() => 0),
+    setInt: jest.fn(),
+    getArray: jest.fn(() => []),
+    setArray: jest.fn(),
+    getMap: jest.fn(() => null),
+    setMap: jest.fn(),
+    removeItem: jest.fn(),
+    clearStore: jest.fn(),
+    indexer: {
+      strings: {getAll: jest.fn(() => [])},
+      booleans: {getAll: jest.fn(() => [])},
+      numbers: {getAll: jest.fn(() => [])},
+      arrays: {getAll: jest.fn(() => [])},
+      maps: {getAll: jest.fn(() => [])},
+    },
+  });
+  return {
+    MMKVLoader: jest.fn().mockImplementation(() => ({
+      withInstanceID: jest.fn().mockReturnThis(),
+      withEncryption: jest.fn().mockReturnThis(),
+      initialize: jest.fn(() => createStore()),
+    })),
+  };
+});
 
 it('mounts the root routes, starts update checks and cleans up on unmount', async () => {
   jest.useFakeTimers();

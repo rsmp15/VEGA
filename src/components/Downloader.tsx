@@ -2,7 +2,9 @@ import {openExternalApp as launchDownloadApp, usesExternalApp} from '../lib/exte
 import React, { useEffect, useState } from 'react';
 import {Platform, View, TouchableOpacity, Pressable, UIManager, findNodeHandle} from 'react-native';
 import {Toast} from '../platform/feedback';
-import {isTorrentStream} from '../lib/torrentStream';
+import {downloadOptions, selectDownload, type DownloadStream} from '../lib/downloadOptions';
+import {formatP2pText, isTorrentStream} from '../lib/torrentStream';
+import {mergeStreamUpdates} from '../lib/player/streamUpdates';
 import {ensureTorrentEnabled} from '../lib/zustand/torrentConsentStore';
 import { ifExists } from '../lib/file/ifExists';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
@@ -127,37 +129,7 @@ const DownloadProgress = ({
   );
 };
 
-type PendingDownload = {
-  downloadConnections?: number;
-  downloadId: string;
-  title: string;
-  showName?: string;
-  episodeName?: string;
-  seasonTitle?: string;
-  episodeIndex?: number;
-  mediaType: 'movie' | 'series';
-  isAnime?: boolean;
-  imdbId?: string;
-  tmdbId?: number | string;
-  seasonNumber?: number;
-  episodeNumber?: number;
-  poster?: string;
-  background?: string;
-  synopsis?: string;
-  provider?: string;
-  server?: string;
-  quality?: string;
-  isSubtitle?: boolean;
-  infoUrl?: string;
-  sourceLink?: string;
-  url: string;
-  fileName: string;
-  fileType: string;
-  headers?: Record<string, string>;
-  subtitles?: Array<{ url: string; language: string; format?: string }>;
-  skip?: SkipInterval[];
-  deleteDownload: () => void;
-};
+type PendingDownload = Parameters<typeof downloadManager>[0];
 
 const DownloadComponent = ({
   link,
@@ -214,6 +186,7 @@ const DownloadComponent = ({
   const videoDownload = useDownloadsStore(state =>
     findEpisodeDownload(Object.values(state.downloads), {
       downloadId,
+      provider: providerValue || provider.value,
       infoUrl,
       link,
       seasonTitle,
@@ -226,6 +199,7 @@ const DownloadComponent = ({
       findEpisodeSubtitleDownloads(Object.values(state.downloads), {
         downloadId,
         videoDownloadId: videoDownload?.id,
+        provider: providerValue || provider.value,
         infoUrl,
         link,
         seasonTitle,
@@ -241,6 +215,7 @@ const DownloadComponent = ({
       useDownloadsStore.getState().downloads,
       {
         downloadId,
+        provider: providerValue || provider.value,
         infoUrl,
         link,
         seasonTitle,
@@ -255,8 +230,15 @@ const DownloadComponent = ({
   const [downloadModal, setDownloadModal] = useState(false);
   const [quickPreview, setQuickPreview] = useState<Stream | null>(null);
   const downloadButtonRef = React.useRef<View>(null);
+  const serverRequest = React.useRef<AbortController | null>(null);
   const setDownloadModalWithFocus = (visible: boolean) => {
     setDownloadModal(visible);
+    if (!visible && serverRequest.current) {
+      serverRequest.current.abort();
+      serverRequest.current = null;
+      setServerLoading(false);
+      setServers([]);
+    }
     if (!visible) setQuickPreview(null);
     if (!visible && isTV) {
       setTimeout(() => {
@@ -270,6 +252,15 @@ const DownloadComponent = ({
   const [servers, setServers] = useState<Stream[]>([]);
   const [serverLoading, setServerLoading] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
+  useEffect(() => {
+    setServers([]);
+    setServerError(null);
+    setServerLoading(false);
+    return () => {
+      serverRequest.current?.abort();
+      serverRequest.current = null;
+    };
+  }, [link, providerValue, provider.value, type]);
   const [pendingDownload, setPendingDownload] =
     useState<PendingDownload | null>(null);
   const [locationDialogVisible, setLocationDialogVisible] = useState(false);
@@ -464,7 +455,7 @@ const DownloadComponent = ({
     );
   };
 
-  const downloadSingleVideoStream = async (server: Stream, downloadConnections?: number): Promise<boolean> => {
+  const downloadSingleVideoStream = async (server: DownloadStream, downloadConnections?: number): Promise<boolean> => {
     if (isTorrentStream(server) && !settingsStorage.isTorrentEnabled()) {
       const allowed = await ensureTorrentEnabled('download');
       if (!allowed) return false;
@@ -501,6 +492,7 @@ const DownloadComponent = ({
       provider: providerValue || provider.value,
       server: server.server,
       quality: server.quality,
+      downloadOption: server.downloadOption,
       infoUrl,
       sourceLink: link,
       url: server.link,
@@ -518,7 +510,7 @@ const DownloadComponent = ({
     return true;
   };
 
-  const downloadQuickStream = async (server: Stream, connections?: number) => {
+  const downloadQuickStream = async (server: DownloadStream, connections?: number) => {
     const started = await downloadSingleVideoStream(server, connections);
     if (!started) return;
 
@@ -554,11 +546,12 @@ const DownloadComponent = ({
   };
 
   const selectQuickStream = async (server: Stream) => {
-    if (Platform.OS === 'ios' && !isTV) {
+    const options = downloadOptions(server);
+    if (options.length > 1 || (Platform.OS === 'ios' && !isTV)) {
       setQuickPreview(server);
       setDownloadModal(true);
     } else {
-      await downloadQuickStream(server);
+      await downloadQuickStream(options.length ? selectDownload(server, options[0]) : server);
     }
   };
 
@@ -579,25 +572,34 @@ const DownloadComponent = ({
     const cachedQuickStream = Platform.OS === 'ios'
       ? servers.find(stream => !isTorrentStream(stream))
       : servers[0];
-    if (shouldUseQuickDownload && cachedQuickStream && !serverLoading) {
+    if (shouldUseQuickDownload && cachedQuickStream && !serverLoading && !serverError) {
       await selectQuickStream(cachedQuickStream);
       return;
     }
 
-    if (serverLoading || (!shouldUseQuickDownload && !isLongPress && servers.length > 0)) {
+    if (serverRequest.current || (!shouldUseQuickDownload && !isLongPress && servers.length > 0 && !serverError)) {
       return;
     }
 
     setServerLoading(true);
     setServerError(null);
+    const request = new AbortController();
+    serverRequest.current = request;
+    let partial: Stream[] = [];
     try {
       const availableServers = await providerManager.getStream({
         link,
         type,
-        signal: new AbortController().signal,
+        signal: request.signal,
         providerValue: providerValue || provider.value,
         isDownload: true,
+        ...(!shouldUseQuickDownload && {onStream: (stream: Stream) => {
+          if (request.signal.aborted || serverRequest.current !== request) return;
+          partial = mergeStreamUpdates(partial, [stream]);
+          setServers(partial);
+        }}),
       });
+      if (request.signal.aborted || serverRequest.current !== request) return;
       const validServers = Platform.OS === 'ios' && shouldUseQuickDownload
         ? (availableServers || []).filter(stream => !isTorrentStream(stream))
         : availableServers || [];
@@ -611,15 +613,19 @@ const DownloadComponent = ({
         await selectQuickStream(validServers[0]);
       }
     } catch (error: any) {
+      if (request.signal.aborted || serverRequest.current !== request) return;
       console.error('Error fetching servers:', error);
-      const errorMessage = error?.message || 'Failed to fetch servers';
+      const errorMessage = formatP2pText(error?.message || 'Failed to fetch servers');
       setServerError(errorMessage);
-      setServers([]);
+      setServers(partial);
       if (shouldUseQuickDownload) {
         setDownloadModal(true);
       }
     } finally {
-      setServerLoading(false);
+      if (serverRequest.current === request) {
+        serverRequest.current = null;
+        setServerLoading(false);
+      }
     }
   };
 
@@ -812,10 +818,11 @@ const DownloadComponent = ({
         isSubDownloaded={isSubDownloaded}
         onDeleteSub={deleteSubtitleDownload}
         subtitleSearchQuery={imdbId || showName || title}
-        onPressVideo={(server: Stream, connections?: number) => {
+        onPressVideo={(server: DownloadStream, connections?: number) => {
           const isQuick =
             quickPreview !== null &&
             (server === quickPreview ||
+              (server.downloadOption && quickPreview.downloadOptions?.includes(server.downloadOption)) ||
               (server.link === quickPreview.link &&
                 server.server === quickPreview.server));
           const action = isQuick
@@ -823,7 +830,7 @@ const DownloadComponent = ({
             : downloadSingleVideoStream(server, connections);
           action.catch(err => {
             Toast.show(
-              err instanceof Error ? err.message : 'Unable to start download',
+              err instanceof Error ? formatP2pText(err.message) : 'Unable to start download',
               Toast.LONG,
             );
           });

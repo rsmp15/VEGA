@@ -1,3 +1,4 @@
+import {parseLinkIdentity} from '../utils/providerLinks';
 import type * as DocumentPickerType from 'expo-document-picker';
 import type * as FileSystemType from 'expo-file-system/legacy';
 import {
@@ -323,7 +324,9 @@ const normalizeProviderEntry = (
     display_name: displayName,
     disabled: Boolean(item.disabled),
     adult: item.adult === true,
+    ...(item.disableCache === true ? {disableCache: true} : {}),
     ...(capabilities ? {capabilities} : {}),
+    linkIdentity: parseLinkIdentity(item.linkIdentity),
     source: {author: source.author, url: source.url},
     version,
     icon: typeof item.icon === 'string' ? item.icon : '',

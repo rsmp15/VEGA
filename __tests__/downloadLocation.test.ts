@@ -30,6 +30,14 @@ jest.mock('react-native', () => ({
   },
 }));
 
+jest.mock('../src/platform/feedback', () => ({
+  Toast: {
+    show: jest.fn(),
+    LONG: 1,
+    SHORT: 0,
+  },
+}));
+
 import {
   deleteDownloadedFileByBaseName,
   ensureDownloadLocationAccess,
@@ -46,12 +54,13 @@ import {
 import * as FileSystem from 'expo-file-system/legacy';
 import {NativeModules, Platform, ToastAndroid} from 'react-native';
 import * as RNFS from '@dr.pogodin/react-native-fs';
+import {Toast} from '../src/platform/feedback';
 
 const mockReadDirectory = FileSystem.StorageAccessFramework
   .readDirectoryAsync as jest.Mock;
 const mockRequestDirectory = FileSystem.StorageAccessFramework
   .requestDirectoryPermissionsAsync as jest.Mock;
-const mockToastShow = ToastAndroid.show as jest.Mock;
+const mockToastShow = Toast.show as jest.Mock;
 
 describe('Android SAF download location', () => {
   beforeEach(() => {

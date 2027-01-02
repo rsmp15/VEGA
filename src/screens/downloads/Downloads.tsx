@@ -3,6 +3,7 @@ import {
   RoundAction,
   screenHeading,
 } from '../../components/ui/Cinema';
+import StorageManager from './StorageManager';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import {
   useFocusEffect,
@@ -175,6 +176,7 @@ const Downloads = () => {
     useShallow(selectCurrentDownloads),
   );
   const [expandedQueue, setExpandedQueue] = useState<string>();
+  const [storageOpen, setStorageOpen] = useState(false);
   const queue = useMemo(() => {
     const map = new Map<string, typeof currentDownloads>();
     for (const item of currentDownloads) {
@@ -506,6 +508,16 @@ const Downloads = () => {
           isTV || (Platform.OS === 'ios' && !isSelectionMode) ? 0 : insets.top,
       }}>
       <ThemeBackdrop />
+      {storageOpen && (
+        <StorageManager
+          groups={groups}
+          close={() => setStorageOpen(false)}
+          open={id => {
+            setStorageOpen(false);
+            handleCardPress(id);
+          }}
+        />
+      )}
       <FocusedStatusBar style={statusBarStyle} />
 
       {isSelectionMode ? (
@@ -610,6 +622,29 @@ const Downloads = () => {
                   </TVFocusable>
                 ) : null}
               </View>
+              {!!groups.length && (
+                <TVFocusable
+                  accessibilityRole="button"
+                  accessibilityLabel="Storage manager"
+                  onPress={() => setStorageOpen(true)}
+                  borderRadius={18}
+                  focusBorderColor={focusBorderColor}
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 10,
+                    padding: 14,
+                    marginBottom: 14,
+                    borderRadius: 18,
+                    backgroundColor: colors.surfaceContainerHigh,
+                  }}>
+                  <MaterialCommunityIcons name="harddisk" size={20} color={colors.primary} />
+                  <AppText role="labelLargeEmphasized" style={{color: colors.primary, flex: 1}}>
+                    Storage manager
+                  </AppText>
+                  <MaterialCommunityIcons name="chevron-right" size={20} color={colors.primary} />
+                </TVFocusable>
+              )}
               {!isTV &&
                 queue.map(([id, list]) => {
                   const first = list[0];

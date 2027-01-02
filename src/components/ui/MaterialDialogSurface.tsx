@@ -1,4 +1,5 @@
 import CupertinoMaterialDialogSurface from './MaterialDialogSurface.ios';
+import AppToastHost from '../AppToastHost';
 import {BasicAlertDialog, Host, RNHostView} from '@expo/ui/jetpack-compose';
 import React, {useEffect, useRef} from 'react';
 import {
@@ -114,6 +115,7 @@ const MaterialDialogSurface = ({
             {children}
           </TVFocusGuideView>
         </View>
+        <AppToastHost modal />
       </Modal>
     );
   }

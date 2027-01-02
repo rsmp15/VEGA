@@ -18,6 +18,7 @@ export type PlayerControlStyle = {
   controlOpacity: number;
   backgroundOpacity: number;
   titleBackground: boolean;
+  outlineOpacity?: number;
   seekbarScale: number;
   scale: number;
 };

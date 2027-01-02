@@ -60,12 +60,11 @@ Build 237 passed TypeScript and 1,718 automated tests. The signed APK was instal
 To reproduce the preview with an authorized EAS project and Android credentials, run `npx eas-cli build --platform android --profile preview`. The checked-in profile produces an ARM64 APK. See the [native module credits and licenses](modules/vega-chrome/NOTICE.md) for BitChord source attribution.
 
 ### Features
-- Stream and Download.
-- Cast support: Google Cast/DLNA with custom remuxer supports embedded audio and sub track change support.
-- WatchList.
+- Play and Download.
+- Cast support: Google Cast/DLNA with custom remuxer supports embedded audio and subtitle track change support.
+- Tracking and Rating support on Trakt, MyAnimeList, Anilist, etc.
 - External player and Downloader support.
-- Sync with desktop app
-- Create custom plugins.
+- Sync with desktop app.
 <br>
 
 [![Discord](https://custom-icon-badges.demolab.com/badge/-Join_Discord-6567a5?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/cr42m6maWy)
@@ -95,7 +94,9 @@ https://web.vega-app.in
 ##
 <!--  ![Screenshots](https://github.com/user-attachments/assets/b86af756-e66e-4ae7-b2af-61b25cfd8d4e) -->
 <!-- <img width="2712" height="1220" alt="Screenshot_2026-08-11-20-07-17-817_com vega" src="https://github.com/user-attachments/assets/e7de4085-fcb1-4504-92e3-a4f011adc879" />  -->
-<img width="2712" height="1220" alt="Local File Episode List" src="https://github.com/user-attachments/assets/a4db2edf-90ac-4822-ad64-cb26234cf2bf" />
+<!-- <img width="2712" height="1220" alt="Local File Episode List" src="https://github.com/user-attachments/assets/a4db2edf-90ac-4822-ad64-cb26234cf2bf" /> -->
+<img width="1608" height="730" alt="Screenshot_2026-12-28-22-25-31-29_11fe5ff35dd1fae673697ec5eb78287f" src="https://github.com/user-attachments/assets/b6d4ac34-9267-41e0-bd53-56c5f5a9c51a" />
+
 
 
 Play any local or remote video
@@ -154,7 +155,7 @@ https://reactnative.dev/docs/signed-apk-android
 
 ---
 > [!IMPORTANT]
-> Vega App does not host, store, or provide any media content. It is not affiliated with or connected to any external providers or extensions. All content accessed through the app is managed and sourced directly by the user via third-party tools or integrations. Vega App has no control over it.
+> Providers must always be used to connect to a personal server or LAN you are authorised to use.
 
 ***
 

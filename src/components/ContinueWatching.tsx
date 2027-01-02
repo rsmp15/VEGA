@@ -1,20 +1,20 @@
 import {tvScrollAnimationEnabled} from '../lib/tv/performance';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import {useNavigation, type CompositeNavigationProp} from '@react-navigation/native';
+import {useNavigation} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import React, {useCallback, useMemo, useRef, useState} from 'react';
 import {FlatList, TouchableOpacity, View, findNodeHandle} from 'react-native';
+import {Gesture, GestureDetector, type PanGesture} from 'react-native-gesture-handler';
 import ReactNativeHapticFeedback, {
   HapticFeedbackTypes,
 } from 'react-native-haptic-feedback';
-import type {HomeStackParamList, RootStackParamList} from '../App';
+import type {HomeStackParamList} from '../App';
 import {useImageAccent} from '../lib/hooks/useImageAccent';
-import {resolveContinueWatchingOfflinePlayback} from '../lib/player/offlineContinueWatching';
+import {latestHistoryTitles} from '../lib/player/historyTitles';
 import {getContinueWatchingRow} from '../lib/player/upNext';
 import {settingsStorage} from '../lib/storage';
 import {showAppDialog} from '../lib/zustand/appDialogStore';
-import useDownloadsStore from '../lib/zustand/downloadsStore';
 import useContinueWatchingStore, {
   type ContinueWatchingItem,
 } from '../lib/zustand/continueWatchingStore';
@@ -35,6 +35,7 @@ interface ContinueWatchingCardProps {
   item: ContinueWatchingItem;
   width?: number;
   isLast?: boolean;
+  nextFocusUp?: number;
   selected?: boolean;
   selectionMode?: boolean;
   onOpen: (item: ContinueWatchingItem) => void;
@@ -47,6 +48,7 @@ const ContinueWatchingCard = React.memo(({
   item,
   width = 124,
   isLast = false,
+  nextFocusUp,
   selected = false,
   selectionMode = false,
   onOpen,
@@ -87,6 +89,7 @@ const ContinueWatchingCard = React.memo(({
         ref={isTV && isLast ? setCardNodeRef : undefined}
         onLayout={isTV && isLast ? onCardLayout : undefined}
         nextFocusRight={isTV && isLast ? (cardHandle ?? undefined) : undefined}
+        nextFocusUp={nextFocusUp}
         title={item.title}
         subtitle={episodeTitle}
         poster={poster}
@@ -117,17 +120,40 @@ const ContinueWatchingCard = React.memo(({
   );
 });
 
-const ContinueWatching = ({localOnly = false}: {localOnly?: boolean}) => {
+interface ContinueWatchingProps {
+  localOnly?: boolean;
+  feed?: {
+    title: string;
+    pageGesture?: PanGesture;
+    nextFocusUp?: number | null;
+  };
+}
+
+const ContinueWatching = ({localOnly = false, feed}: ContinueWatchingProps) => {
+  const title = feed?.title ?? 'Continue watching';
+  const horizontalInset = feed && isTV ? 48 : 20;
+  const pageGesture = feed?.pageGesture;
+  const rowGesture = useMemo(
+    () =>
+      pageGesture
+        ? Gesture.Native().disallowInterruption(true).blocksExternalGesture(pageGesture)
+        : undefined,
+    [pageGesture],
+  );
   const colors = useM3Colors();
   const navigation = useNavigation<
-    CompositeNavigationProp<
-      NativeStackNavigationProp<HomeStackParamList>,
-      NativeStackNavigationProp<RootStackParamList>
-    >
+    NativeStackNavigationProp<Pick<HomeStackParamList, 'Info'>>
   >();
   const storedItems = useContinueWatchingStore(state => state.items);
   const localTitles = useLocalContentStore(state => state.titles);
   const installedProviders = useContentStore(state => state.installedProviders);
+  // A provider update may introduce a link rule after history hydrated.
+  React.useEffect(() => {
+    if (!installedProviders.some(provider => provider.linkIdentity)) return;
+    const current = useContinueWatchingStore.getState().items;
+    const items = latestHistoryTitles(current);
+    if (items.length < current.length) useContinueWatchingStore.setState({items});
+  }, [installedProviders]);
   const hideAdultFromContinueWatching = useNavigationPreferencesStore(
     state => state.hideAdultFromContinueWatching,
   );
@@ -201,7 +227,7 @@ const ContinueWatching = ({localOnly = false}: {localOnly?: boolean}) => {
   );
 
   const handleCardPress = useCallback(
-    async (item: ContinueWatchingItem) => {
+    (item: ContinueWatchingItem) => {
       if (isSelectionMode) {
         triggerHaptic(HapticFeedbackTypes.effectTick);
         setSelectedIds(prev => {
@@ -214,15 +240,6 @@ const ContinueWatching = ({localOnly = false}: {localOnly?: boolean}) => {
           return next;
         });
       } else {
-        const offlinePlayerParams = await resolveContinueWatchingOfflinePlayback(
-          item,
-          useDownloadsStore.getState().downloads,
-          {alwaysCast: !isTV && settingsStorage.isAlwaysCastMode()},
-        );
-        if (offlinePlayerParams) {
-          navigation.navigate('Player', offlinePlayerParams);
-          return;
-        }
         navigation.navigate('Info', {
           link: item.infoUrl,
           provider: item.providerValue,
@@ -298,19 +315,59 @@ const ContinueWatching = ({localOnly = false}: {localOnly?: boolean}) => {
   }, [selectedIds, removeItem, triggerHaptic]);
 
   if (items.length === 0) {
-    return null;
+    return feed ? (
+      <View style={{gap: 10, marginTop: 22, paddingHorizontal: horizontalInset}}>
+        <AppText role="titleMediumEmphasized" style={{color: colors.onBackground}}>
+          {title}
+        </AppText>
+        <AppText role="bodyMedium" style={{color: colors.onSurfaceVariant}}>
+          Videos you start watching will appear here.
+        </AppText>
+      </View>
+    ) : null;
   }
 
-  const isAllSelected = items.length > 0 && selectedIds.size === items.length;
+  const isAllSelected = selectedIds.size === items.length;
+  const row = (
+    <FlatList
+      scrollAnimationEnabled={tvScrollAnimationEnabled}
+      initialNumToRender={isTV ? 7 : 6}
+      windowSize={3}
+      maxToRenderPerBatch={4}
+      horizontal
+      data={items}
+      keyExtractor={item => item.id}
+      showsHorizontalScrollIndicator={false}
+      style={{overflow: 'visible'}}
+      contentContainerStyle={{
+        paddingVertical: 12,
+        paddingHorizontal: horizontalInset,
+        overflow: 'visible',
+      }}
+      ItemSeparatorComponent={ContinueWatchingSeparator}
+      renderItem={({item, index}) => (
+        <ContinueWatchingCard
+          item={item}
+          width={feed && isTV ? 156 : undefined}
+          isLast={index === items.length - 1}
+          nextFocusUp={feed?.nextFocusUp ?? undefined}
+          selected={selectedIds.has(item.id)}
+          selectionMode={isSelectionMode}
+          onOpen={handleCardPress}
+          onLongPress={handleCardLongPress}
+        />
+      )}
+    />
+  );
 
   return (
-    <View style={{gap: 14, marginTop: 28}}>
+    <View style={{gap: 14, marginTop: feed ? 22 : 28}}>
       <View
         style={{
           alignItems: 'center',
           flexDirection: 'row',
           justifyContent: 'space-between',
-          paddingHorizontal: 20,
+          paddingHorizontal: horizontalInset,
         }}>
         {isSelectionMode ? (
           <View
@@ -351,7 +408,7 @@ const ContinueWatching = ({localOnly = false}: {localOnly?: boolean}) => {
               role="titleLargeEmphasized"
               numberOfLines={1}
               style={{color: colors.onBackground, flex: 1}}>
-              Continue watching
+              {title}
             </AppText>
           </View>
         ) : (
@@ -359,7 +416,7 @@ const ContinueWatching = ({localOnly = false}: {localOnly?: boolean}) => {
             role="titleLargeEmphasized"
             numberOfLines={1}
             style={{color: colors.onBackground, flex: 1}}>
-            Continue watching
+            {title}
           </AppText>
         )}
 
@@ -475,34 +532,8 @@ const ContinueWatching = ({localOnly = false}: {localOnly?: boolean}) => {
         ) : null}
       </View>
 
-      <TVFocusGuide autoFocus={true}>
-        <FlatList
-          scrollAnimationEnabled={tvScrollAnimationEnabled}
-          initialNumToRender={isTV ? 7 : 6}
-          windowSize={3}
-          maxToRenderPerBatch={4}
-          horizontal
-          data={items}
-          keyExtractor={item => item.id}
-          showsHorizontalScrollIndicator={false}
-          style={{overflow: 'visible'}}
-          contentContainerStyle={{
-            paddingVertical: 12,
-            paddingHorizontal: 20,
-            overflow: 'visible',
-          }}
-          ItemSeparatorComponent={ContinueWatchingSeparator}
-          renderItem={({item, index}) => (
-            <ContinueWatchingCard
-              item={item}
-              isLast={index === items.length - 1}
-              selected={selectedIds.has(item.id)}
-              selectionMode={isSelectionMode}
-              onOpen={handleCardPress}
-              onLongPress={handleCardLongPress}
-            />
-          )}
-        />
+      <TVFocusGuide autoFocus={!feed}>
+        {rowGesture ? <GestureDetector gesture={rowGesture}>{row}</GestureDetector> : row}
       </TVFocusGuide>
     </View>
   );
